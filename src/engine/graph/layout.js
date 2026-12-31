@@ -364,7 +364,21 @@ export function treeLayout(nodes, edges, options = {}) {
 /** Grid layout in reading order of current positions. */
 export function gridLayout(nodes, options = {}) {
   const gap = options.gap ?? 40;
-  const sorted = [...nodes].sort((a, b) => (a.y ?? 0) - (b.y ?? 0) || (a.x ?? 0) - (b.x ?? 0) || (a.id < b.id ? -1 : 1));
+  // Reading order: band nodes into rows (tops within half the median height), then left to right.
+  const heights = nodes.map((n) => n.h).sort((a, b) => a - b);
+  const band = Math.max(1, (heights[heights.length >> 1] ?? 1) / 2);
+  const byY = [...nodes].sort((a, b) => (a.y ?? 0) - (b.y ?? 0) || (a.id < b.id ? -1 : 1));
+  const rowOf = new Map();
+  let row = -1;
+  let rowTop = -Infinity;
+  for (const n of byY) {
+    if ((n.y ?? 0) - rowTop > band) {
+      row++;
+      rowTop = n.y ?? 0;
+    }
+    rowOf.set(n.id, row);
+  }
+  const sorted = byY.sort((a, b) => rowOf.get(a.id) - rowOf.get(b.id) || (a.x ?? 0) - (b.x ?? 0) || (a.id < b.id ? -1 : 1));
   const cols = Math.max(1, options.columns ?? Math.ceil(Math.sqrt(sorted.length)));
   const colW = [];
   const rowH = [];

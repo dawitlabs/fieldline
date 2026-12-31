@@ -94,6 +94,22 @@ function readNode(s) {
   return { id, shape, label, rest };
 }
 
+/** Splits a line on ";" statement separators that are not inside double quotes. */
+function splitStatements(line) {
+  const out = [];
+  let cur = "";
+  let quoted = false;
+  for (const ch of line) {
+    if (ch === '"') quoted = !quoted;
+    if (ch === ";" && !quoted) {
+      if (cur.trim()) out.push(cur.trim());
+      cur = "";
+    } else cur += ch;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+
 /**
  * Parses a flowchart subset:
  *   flowchart|graph TD|TB|LR|RL|BT
@@ -123,7 +139,7 @@ export function parseMermaid(text, { maxNodes = 2000 } = {}) {
     }
   };
   for (const raw of lines.slice(1)) {
-    for (const line of raw.split(";").map((x) => x.trim()).filter(Boolean)) {
+    for (const line of splitStatements(raw)) {
       if (/^(subgraph|end|style|classDef|class|click|linkStyle|direction)\b/i.test(line)) {
         skipped.push(line.slice(0, 60));
         continue;
@@ -139,10 +155,10 @@ export function parseMermaid(text, { maxNodes = 2000 } = {}) {
       while (rest) {
         let label = "";
         let arrow = null;
-        const inline = /^--\s*([^-|>][^>]*?)\s*(-->|---)/.exec(rest);
+        const inline = /^--\s*([^-|>][^>]*?)\s*(-->|---)/.exec(rest) ?? /^-\.\s*([^.]+?)\s*(\.->|\.-)/.exec(rest);
         if (inline) {
           label = unquote(inline[1]);
-          arrow = inline[2];
+          arrow = inline[2].startsWith(".") ? `-${inline[2]}` : inline[2];
           rest = rest.slice(inline[0].length).trim();
         } else {
           arrow = ARROWS.find((a) => rest.startsWith(a));
