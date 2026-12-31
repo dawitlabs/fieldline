@@ -133,6 +133,7 @@ describe("keyboard-only workflow", () => {
       await page.focus(".fl-editor");
       for (const t of ["Insert service", "Insert database"]) {
         await page.keyboard.press("Control+k");
+        await page.waitForSelector(".palette[open] input");
         await page.keyboard.type(t);
         await page.keyboard.press("Enter");
       }

@@ -1,12 +1,10 @@
 import { createEditor } from "../engine/editor.js";
 import { createDocumentMeta } from "../engine/state/store.js";
 import { registerExporters } from "../formats/exporters.js";
-import { ImportError, parseBoardFile, serializeBoard, FILE_EXTENSION, safeFileName } from "../formats/native.js";
 import { BoardRepository, RepositoryAssetSource } from "../storage/repository.js";
 import { SaveQueue } from "../storage/save-queue.js";
 import { TabCoordinator } from "../storage/tabs.js";
 import { buildEditorView } from "../ui/editor-view.js";
-import { renderLibrary } from "../ui/library-view.js";
 import { download, pickFiles } from "../ui/dom.js";
 import { toast } from "../ui/overlays.js";
 import { registerAppCommands } from "./app-commands.js";
@@ -54,6 +52,19 @@ export class App {
     });
     this.registerServiceWorker();
     await this.route();
+    this.prefetchLazyModules();
+  }
+
+  /**
+   * Loads on-demand UI modules once the browser is idle, so the first Ctrl+K or export opens
+   * instantly while startup stays within the size budget.
+   */
+  prefetchLazyModules() {
+    const load = () => {
+      for (const m of ["../ui/palette.js", "../ui/dialogs.js", "../ui/components.js", "../ui/presentation.js", "../formats/png.js"]) import(m).catch(() => {});
+    };
+    if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 3000 });
+    else setTimeout(load, 1500);
   }
 
   // Theme -----------------------------------------------------------------------------------
@@ -114,6 +125,7 @@ export class App {
   async showLibrary() {
     await this.closeBoard();
     this.root.dataset.view = "library";
+    const { renderLibrary } = await import("../ui/library-view.js");
     this.root.replaceChildren();
     renderLibrary(this, this.root);
     document.title = "Boards · Fieldline";
@@ -212,7 +224,8 @@ export class App {
     editor.focus();
   }
 
-  #showCorruptBoard(loaded, error) {
+  async #showCorruptBoard(loaded, error) {
+    const { safeFileName } = await import("../formats/native.js");
     toast(`This board failed validation and was opened read-only: ${error.message}. Download it to keep a copy.`, { tone: "danger" });
     this.board = loaded.board;
     this.setReadOnlyReason("invalid");
@@ -416,6 +429,7 @@ export class App {
 
   async downloadBoard() {
     if (!this.editor) return;
+    const { serializeBoard, safeFileName, FILE_EXTENSION } = await import("../formats/native.js");
     const snapshot = this.editor.getSnapshot();
     const text = await serializeBoard(snapshot, { includeAssets: true, getBlob: (id) => this.assetSource.get(id) });
     download(new Blob([text], { type: "application/json" }), safeFileName(snapshot.meta.title, FILE_EXTENSION));
@@ -446,6 +460,7 @@ export class App {
       toast("Importing needs browser storage, which is unavailable.", { tone: "danger" });
       return;
     }
+    const { ImportError, parseBoardFile } = await import("../formats/native.js");
     let parsed;
     try {
       const text = await file.text();

@@ -4,12 +4,8 @@ import { mountInspector } from "./inspector.js";
 import { mountOutline } from "./outline.js";
 import { mountNavigator } from "./navigator.js";
 import { mountToolbar } from "./toolbar.js";
-import { mountComponents } from "./components.js";
-import { createPresentation } from "./presentation.js";
-import { openPalette } from "./palette.js";
 import { contextMenuItems } from "./context-menu.js";
 import { closeMenu, showMenu, toast } from "./overlays.js";
-import { importMermaidText, importSvgFile } from "./importers.js";
 import { isTypingTarget } from "../engine/input/keymap.js";
 
 const SAVE_LABELS = {
@@ -69,7 +65,7 @@ export function buildEditorView(app) {
     undoBtn,
     redoBtn,
     h("span", { class: "sep" }),
-    iconButton("command", "Command palette", { keys: ["Mod+K"], onclick: () => openPalette(app) }),
+    iconButton("command", "Command palette", { keys: ["Mod+K"], onclick: () => view.editor?.dispatch("app.palette") }),
     iconButton("export", "Export", { cls: "hide-mobile", keys: ["Mod+Shift+E"], onclick: () => view.editor?.dispatch("app.export") }),
     iconButton("present", "Present", { cls: "hide-mobile", keys: ["Mod+Alt+P"], onclick: () => view.editor?.dispatch("app.present") }),
     inspectorBtn,
@@ -98,9 +94,7 @@ export function buildEditorView(app) {
       view.panels.toolbar = mountToolbar(app, view);
       view.panels.inspector = mountInspector(app, view);
       view.panels.outline = mountOutline(app, view);
-      view.panels.components = mountComponents(app, view);
       view.panels.navigator = mountNavigator(app, view);
-      view.presentation = createPresentation(app, view);
       for (const p of Object.values(view.panels)) if (p?.el) el.append(p.el);
       for (const p of view.panels.toolbar.extra ?? []) el.append(p);
       view.panels.navigator.mount(el);
@@ -201,13 +195,21 @@ export function buildEditorView(app) {
         });
       } else if (view.banner?.dataset.kind === "readonly") view.hideBanner();
     },
-    startPresentation() {
+    async startPresentation() {
+      if (!view.presentation) view.presentation = (await import("./presentation.js")).createPresentation(app, view);
       view.presentation.start();
     },
     stopPresentation(restore = true) {
       view.presentation?.stop(restore);
     },
-    togglePanel(name, force) {
+    async togglePanel(name, force) {
+      if (name === "components" && !view.panels.components) {
+        if (force === false) return;
+        const { mountComponents } = await import("./components.js");
+        if (!view.editor || view.panels.components) return;
+        view.panels.components = mountComponents(app, view);
+        el.append(view.panels.components.el);
+      }
       const panel = view.panels[name];
       if (!panel) return;
       const open = force ?? panel.el.hidden;
@@ -223,8 +225,8 @@ export function buildEditorView(app) {
       }
       if (open && name !== "inspector") panel.focus?.();
     },
-    importSvgFile: (file) => importSvgFile(app, file),
-    importMermaidText: (text) => importMermaidText(app, text),
+    importSvgFile: async (file) => (await import("./importers.js")).importSvgFile(app, file),
+    importMermaidText: async (text) => (await import("./importers.js")).importMermaidText(app, text),
     dispose() {
       document.removeEventListener("keydown", view.onGlobalKey);
       closeMenu();

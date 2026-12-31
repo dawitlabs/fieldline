@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../public/icons/icon.svg" type="image/svg+xml">
+<title>Fieldline extension example</title>
+<link rel="stylesheet" href="../../styles/engine.css">
+<link rel="stylesheet" href="../embed/example.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header>
+  <h1>A trusted extension: custom shape, tool and command</h1>
+  <p>This page registers a "status badge" shape with its own geometry and data validation, a tool to draw it (press B), and a command that cycles its status (press Alt+S). Extensions are JavaScript you load yourself; they run with full page privileges and are not a sandbox.</p>
+</header>
+<main style="grid-template-columns: 1fr">
+  <section>
+    <div class="bar">
+      <button type="button" id="tool">Badge tool (B)</button>
+      <button type="button" id="cycle">Cycle status (Alt+S)</button>
+      <button type="button" id="export">Export JSON</button>
+      <button type="button" id="uninstall">Uninstall extension</button>
+    </div>
+    <div class="host" id="host"></div>
+  </section>
+</main>
+<pre id="log" aria-live="polite"></pre>
+</body>
+</html>

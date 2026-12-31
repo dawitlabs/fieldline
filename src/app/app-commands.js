@@ -1,15 +1,11 @@
-import { anchorToOriginal, gridLayout, layeredLayout, overlaps, treeLayout } from "../engine/graph/layout.js";
-import { buildGraph, reachable } from "../engine/graph/analysis.js";
 import { moveElements, movingSet, selectionRoots, txView } from "../engine/state/operations.js";
 import { translateElement } from "../engine/scene/transform.js";
-import { graphToElements } from "../formats/graph.js";
-import { openExportDialog, openGraphInsights, openHistory, openSettings, openShortcuts, openTemplates, saveCheckpoint } from "../ui/dialogs.js";
 import { createDialog, promptDialog, toast } from "../ui/overlays.js";
-import { openPalette } from "../ui/palette.js";
-import { insertGraph, importMermaidText } from "../ui/importers.js";
 import { h, pickFiles } from "../ui/dom.js";
 
 const WORKER_THRESHOLD = 1200;
+const dialogs = () => import("../ui/dialogs.js");
+const importers = () => import("../ui/importers.js");
 
 /** App-level commands: dialogs, panels, navigation, graph tools and layouts. */
 export function registerAppCommands(app) {
@@ -17,8 +13,8 @@ export function registerAppCommands(app) {
   const c = (cmd) => editor.commands.register(cmd);
   const view = () => app.view;
 
-  c({ id: "app.palette", label: "Command palette", category: "App", keys: ["Mod+K", "Mod+Shift+P"], palette: false, run: () => openPalette(app) });
-  c({ id: "app.export", label: "Export…", category: "File", aliases: ["png", "svg", "mermaid", "download", "image"], keys: ["Mod+Shift+E"], run: (e, args) => openExportDialog(app, args ?? {}) });
+  c({ id: "app.palette", label: "Command palette", category: "App", keys: ["Mod+K", "Mod+Shift+P"], palette: false, run: async () => (await import("../ui/palette.js")).openPalette(app) });
+  c({ id: "app.export", label: "Export…", category: "File", aliases: ["png", "svg", "mermaid", "download", "image"], keys: ["Mod+Shift+E"], run: async (e, args) => (await dialogs()).openExportDialog(app, args ?? {}) });
   c({ id: "app.download", label: "Download board file", category: "File", aliases: ["backup", "save as"], run: () => app.downloadBoard() });
   c({
     id: "app.save",
@@ -45,28 +41,29 @@ export function registerAppCommands(app) {
     d.foot.append(h("button", { class: "btn btn-outline", type: "button", onclick: () => d.close() }, "Cancel"), h("button", { class: "btn btn-primary", type: "button", onclick: () => {
       const text = ta.value;
       d.close();
-      importMermaidText(app, text);
+      importers().then((m) => m.importMermaidText(app, text));
     } }, "Import"));
   } });
   c({ id: "app.import-graph", label: "Import graph JSON…", category: "File", mutates: true, run: async () => {
     const files = await pickFiles({ accept: ".json,application/json" });
     if (!files[0]) return;
     try {
+      const { graphToElements } = await import("../formats/graph.js");
       const parsed = graphToElements(JSON.parse(await files[0].text()));
-      insertGraph(app, parsed, { label: "Import graph" });
+      (await importers()).insertGraph(app, parsed, { label: "Import graph" });
       for (const w of parsed.warnings) toast(w);
     } catch (error) {
       toast(`Graph import failed: ${error.message}`, { tone: "danger" });
     }
   } });
   c({ id: "app.present", label: "Present frames", category: "View", aliases: ["slides", "presentation"], keys: ["Mod+Alt+P"], run: () => view().startPresentation() });
-  c({ id: "app.settings", label: "Settings", category: "App", aliases: ["preferences", "theme"], keys: ["Mod+,"], run: () => openSettings(app) });
-  c({ id: "app.shortcuts", label: "Keyboard shortcuts", category: "Help", aliases: ["help", "keys"], keys: ["?"], run: () => openShortcuts(app) });
-  c({ id: "app.templates", label: "New board from template…", category: "File", run: () => openTemplates(app) });
+  c({ id: "app.settings", label: "Settings", category: "App", aliases: ["preferences", "theme"], keys: ["Mod+,"], run: async () => (await dialogs()).openSettings(app) });
+  c({ id: "app.shortcuts", label: "Keyboard shortcuts", category: "Help", aliases: ["help", "keys"], keys: ["?"], run: async () => (await dialogs()).openShortcuts(app) });
+  c({ id: "app.templates", label: "New board from template…", category: "File", run: async () => (await dialogs()).openTemplates(app) });
   c({ id: "app.new-board", label: "New board", category: "File", run: () => app.createBoard() });
   c({ id: "app.library", label: "All boards", category: "File", aliases: ["library", "home"], run: () => (location.hash = "#/library") });
-  c({ id: "app.history", label: "Version history…", category: "File", aliases: ["revisions", "checkpoints", "restore"], run: () => openHistory(app) });
-  c({ id: "app.checkpoint", label: "Save checkpoint…", category: "File", run: () => saveCheckpoint(app) });
+  c({ id: "app.history", label: "Version history…", category: "File", aliases: ["revisions", "checkpoints", "restore"], run: async () => (await dialogs()).openHistory(app) });
+  c({ id: "app.checkpoint", label: "Save checkpoint…", category: "File", run: async () => (await dialogs()).saveCheckpoint(app) });
   c({ id: "app.duplicate-board", label: "Duplicate board", category: "File", run: () => app.duplicateCurrent() });
   c({ id: "app.theme", label: "Toggle dark theme", category: "View", run: () => app.setPref("theme", app.effectiveTheme() === "dark" ? "light" : "dark") });
 
@@ -74,10 +71,11 @@ export function registerAppCommands(app) {
   c({ id: "view.toggle-components", label: "Toggle components", category: "View", aliases: ["library", "symbols"], run: () => view().togglePanel("components") });
   c({ id: "view.toggle-inspector", label: "Toggle properties panel", category: "View", aliases: ["inspector"], keys: ["Mod+Alt+I"], run: () => view().togglePanel("inspector") });
 
-  c({ id: "graph.inspect", label: "Graph insights", category: "Diagram", aliases: ["cycles", "orphans", "analysis"], run: () => openGraphInsights(app) });
-  const highlight = (dir) => (e) => {
+  c({ id: "graph.inspect", label: "Graph insights", category: "Diagram", aliases: ["cycles", "orphans", "analysis"], run: async () => (await dialogs()).openGraphInsights(app) });
+  const highlight = (dir) => async (e) => {
     const sel = e.getSelectedElements().filter((x) => e.registry.get(x.type)?.bindable);
     if (!sel.length) return;
+    const { buildGraph, reachable } = await import("../engine/graph/analysis.js");
     const graph = buildGraph([...e.store.elements.values()], (t) => e.registry.get(t));
     const ids = new Set(sel.map((x) => x.id));
     for (const s of sel) {
@@ -111,11 +109,11 @@ export function registerAppCommands(app) {
   } });
 
   for (const [id, label, compute] of [
-    ["layout.layered-tb", "Auto layout: top to bottom", (n, e) => layeredLayout(n, e, { direction: "TB" })],
-    ["layout.layered-lr", "Auto layout: left to right", (n, e) => layeredLayout(n, e, { direction: "LR" })],
-    ["layout.tree", "Auto layout: tree", (n, e) => treeLayout(n, e, { direction: "TB" })],
-    ["layout.mindmap", "Auto layout: mind map", (n, e) => treeLayout(n, e, { mode: "mindmap", undirected: true })],
-    ["layout.grid", "Arrange in a grid", (n) => gridLayout(n)],
+    ["layout.layered-tb", "Auto layout: top to bottom", (L, n, e) => L.layeredLayout(n, e, { direction: "TB" })],
+    ["layout.layered-lr", "Auto layout: left to right", (L, n, e) => L.layeredLayout(n, e, { direction: "LR" })],
+    ["layout.tree", "Auto layout: tree", (L, n, e) => L.treeLayout(n, e, { direction: "TB" })],
+    ["layout.mindmap", "Auto layout: mind map", (L, n, e) => L.treeLayout(n, e, { mode: "mindmap", undirected: true })],
+    ["layout.grid", "Arrange in a grid", (L, n) => L.gridLayout(n)],
   ]) {
     c({ id, label, category: "Layout", aliases: ["arrange", "organize", "tidy"], mutates: true, run: () => runLayout(app, label, compute, id) });
   }
@@ -172,8 +170,8 @@ export function registerAppCommands(app) {
     label: "Save selection as component",
     category: "Diagram",
     when: (e) => (e.selection.length ? true : "Select something first"),
-    run: () => {
-      view().togglePanel("components", true);
+    run: async () => {
+      await view().togglePanel("components", true);
       view().panels.components.el.querySelector('[data-tab="library"]')?.click();
     },
   });
@@ -185,6 +183,7 @@ export function registerAppCommands(app) {
  */
 async function runLayout(app, label, compute, id) {
   const editor = app.editor;
+  const [L, { buildGraph }] = await Promise.all([import("../engine/graph/layout.js"), import("../engine/graph/analysis.js")]);
   const all = [...editor.store.elements.values()];
   const graph = buildGraph(all, (t) => editor.registry.get(t));
   const selected = editor.getSelectedElements().filter((x) => editor.registry.get(x.type)?.bindable && x.type !== "frame");
@@ -202,12 +201,12 @@ async function runLayout(app, label, compute, id) {
   const edges = graph.edges.filter((e) => ids.has(e.source) && ids.has(e.target)).map((e) => ({ source: e.source, target: e.target }));
   let positions;
   try {
-    positions = nodes.length > WORKER_THRESHOLD ? await layoutInWorker(id, plain, edges) : compute(plain, edges);
+    positions = nodes.length > WORKER_THRESHOLD ? await layoutInWorker(id, plain, edges) : compute(L, plain, edges);
   } catch (error) {
     toast(`Layout failed: ${error.message}`, { tone: "danger" });
     return;
   }
-  positions = anchorToOriginal(plain, positions);
+  positions = L.anchorToOriginal(plain, positions);
   const revision = editor.store.revision;
   const tx = txView(editor.store);
   const overrides = new Map();
@@ -218,7 +217,7 @@ async function runLayout(app, label, compute, id) {
     for (const mid of movingSet(tx, [n.id])) overrides.set(mid, translateElement(editor.store.get(mid), dx, dy, ids));
   }
   editor.setPreview(overrides);
-  const overlapCount = overlaps(plain, positions).length;
+  const overlapCount = L.overlaps(plain, positions).length;
   const notes = [];
   if (locked.length) notes.push(`${locked.length} locked element${locked.length === 1 ? " stays" : "s stay"} in place.`);
   if (overlapCount) notes.push(`${overlapCount} overlap${overlapCount === 1 ? "" : "s"} remain.`);

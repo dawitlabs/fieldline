@@ -799,7 +799,12 @@ export class Editor {
     return this.registry.installExtension(ext, { tools: this.tools, commands: this.commands });
   }
 
+  /** Removes an extension. Refused while the document still contains elements of its types. */
   uninstallExtension(id) {
+    const prefix = `${id}:`;
+    const inUse = [...this.store.elements.values()].filter((el) => el.type.startsWith(prefix)).length;
+    if (inUse) throw new Error(`The board still has ${inUse} element${inUse === 1 ? "" : "s"} from extension "${id}". Delete or convert them first.`);
+    if (this.toolId.startsWith(prefix)) this.setTool("select", { force: true });
     return this.registry.uninstallExtension(id, { tools: this.tools, commands: this.commands });
   }
 
