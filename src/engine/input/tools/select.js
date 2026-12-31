@@ -138,7 +138,8 @@ export const selectTool = {
       },
 
       onDoubleClick(e) {
-        const hit = editor.hitTest(e.world, { tolerancePx: e.coarse ? 12 : 6 });
+        // Interiors count here even when unfilled: double-clicking inside a hollow shape labels it.
+        const hit = editor.hitTest(e.world, { tolerancePx: e.coarse ? 12 : 6, fillHitsEmpty: true });
         if (!hit) {
           if (!editor.readOnly) {
             const r = editor.createElement("text", { x: e.world.x, y: e.world.y - 12, text: "" });
