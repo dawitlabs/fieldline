@@ -101,3 +101,17 @@ describe("path commands", () => {
     assert.match(toSvgPathData([["E", 10, 10, 5, 3]]), /^M5 10A5 3 0 1 0 15 10A5 3 0 1 0 5 10Z$/);
   });
 });
+
+describe("text layout", () => {
+  it("wraps at spaces, then hyphens, then characters, and keeps explicit newlines", async () => {
+    const { TextMeasurer } = await import("../../src/engine/render/text-layout.js");
+    const m = new TextMeasurer();
+    const style = { fontFamily: "sans", fontSize: 16, fontWeight: 400, fontStyle: "normal", lineHeight: 1.3 };
+    assert.deepEqual(m.layout("order-events", style, 70).lines.map((l) => l.text), ["order-", "events"]);
+    assert.deepEqual(m.layout("a b\nc", style, 1000).lines.map((l) => l.text), ["a b", "c"]);
+    for (const line of m.layout("supercalifragilistic expialidocious", style, 60).lines) assert.ok(line.width <= 60 + 1e-9);
+    const auto = m.layout("one two three", style, Infinity);
+    assert.equal(auto.lines.length, 1);
+    assert.equal(auto.height, 16 * 1.3);
+  });
+});

@@ -69,9 +69,22 @@ export class TextMeasurer {
           line = token;
           return;
         }
-        for (const ch of token) {
-          if (line !== "" && this.width(line + ch, font) > maxWidth) flush();
-          line += ch;
+        // Too long for one line: break after hyphens first, then between characters.
+        const parts = token.includes("-") ? token.split(/(?<=-)/) : [token];
+        for (const part of parts) {
+          if (line !== "" && this.width(line + part, font) <= maxWidth) {
+            line += part;
+            continue;
+          }
+          if (line !== "") flush();
+          if (this.width(part, font) <= maxWidth) {
+            line = part;
+            continue;
+          }
+          for (const ch of part) {
+            if (line !== "" && this.width(line + ch, font) > maxWidth) flush();
+            line += ch;
+          }
         }
       };
       for (const token of para.split(/(\s+)/)) {

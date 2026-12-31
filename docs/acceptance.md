@@ -56,12 +56,12 @@ Test files: `tests/unit/*.test.js` (Node), `tests/browser/*.test.js` (Chromium 1
 | AP-03 | Multi-instance and read-only isolation | VERIFIED | engine.test.js (separate registries, documents and shortcuts; read-only blocks every edit path tried) |
 | QA-01 | Accessibility alternatives | IN PROGRESS | Automated: keyboard-only flow, every control named, AA contrast measured from rendered pixels in both themes, reduced motion. Not done: screen reader session (none available here), forced-colors mode. |
 | QA-02 | Security and privacy | VERIFIED | docs/security.md; hostile import, SVG, clipboard and URL tests; same-origin request audit |
-| QA-03 | Unit, integration, browser tests | VERIFIED | 74 unit tests and the browser suites pass (see docs/STATUS.md for the last run) |
+| QA-03 | Unit, integration, browser tests | VERIFIED | 75 unit tests and 29 browser tests pass (last full run in docs/STATUS.md) |
 | QA-04 | Visual and interaction audit | VERIFIED | Screenshots at five viewports and both themes reviewed by eye; defects found and fixed (minimap overlap, tablet bar overlap, stroke-width label, queue label). No pixel-baseline comparison suite. |
 | QA-05 | Browser and viewport matrix | BLOCKED | Chromium verified. Firefox: only a headless load check is possible here (see STATUS). Safari and iOS: not available on this Linux machine. Real touch and stylus devices: not available. |
 | PF-01 | Reproducible benchmarks | VERIFIED | `benchmarks/`, docs/performance.md, raw results in `benchmarks/results/` |
 | PF-02 | Responsive typical scene, bounded resources | VERIFIED | S1 render p95 2.6 ms, commit 4 ms, idle 0 frames/s on the reference laptop |
-| PF-03 | Runtime and size budgets | VERIFIED | size-report: 145.3 KiB gzip initial JS (budget 150); 0 runtime dependencies |
+| PF-03 | Runtime and size budgets | VERIFIED | size-report: 145.4 KiB gzip initial JS (budget 150); 0 runtime dependencies |
 | RL-01 | Repository, CI, reproducible install | BLOCKED | Clean-checkout run verified locally (see STATUS). The CI workflow is written and its YAML parses, but it has never run: there is no remote repository. |
 | RL-02 | Documentation and example boards | VERIFIED | README, user guide, architecture, ADRs, API, format, security, performance, deploy, learning guide, CONTRIBUTING, CHANGELOG; 9 templates |
 | RL-03 | Release audit and owner readiness | BLOCKED | Not release ready: license not chosen, CI never run, browsers other than Chromium unverified (QA-05). |

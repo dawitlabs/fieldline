@@ -30,8 +30,8 @@ Requirements: a current Chromium, Firefox or Safari. Node.js 22+ only for the de
 
 ```sh
 pnpm install                                     # dev-only test driver (playwright-core)
-node --test tests/unit/                          # 72 engine, format and graph tests
-node --test --test-concurrency=1 tests/browser/  # real-browser tests
+node --test tests/unit/                          # 75 engine, format and graph tests
+node --test --test-concurrency=1 tests/browser/  # 29 real-browser tests
 node scripts/check-deps.js                       # zero runtime dependencies
 node scripts/size-report.js                      # startup JS budget
 node benchmarks/run.js                           # performance scenarios S0 to S4

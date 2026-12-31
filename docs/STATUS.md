@@ -1,32 +1,47 @@
 # Status
 
-Handoff file between sessions. Updated 2027-01-01.
+Handoff between sessions. Updated 2027-01-01.
 
-## Where things stand
+## Verdict
 
-- Branch `feat/v1` (local only; nothing pushed, no remote exists). `main` holds only the brief.
-- Run: `node scripts/serve.js` then open http://127.0.0.1:4173/ (port 4173 is approved for this project). Tests: `node --test tests/unit/`.
-- The editor, board library, storage, autosave, templates, exports and UI panels exist and run in Chromium with no console errors in the smoke and exploration scripts.
+**Fieldline 1.0 is NOT release ready.** The product is built and verified in Chromium; three release gates stay open: no license chosen, CI has never run (no remote repository), and browsers other than Chromium are unverified. Details in docs/acceptance.md (51 of 57 requirements VERIFIED, 3 IN PROGRESS, 3 BLOCKED).
 
-## Built (code exists; see docs/acceptance.md for verification state)
+## Repository state
 
-- Engine: geometry, camera, document store with atomic validated transactions, history with coalescing and bounds, z-order keys, spatial grid index, scene index (bounds, routes), orthogonal A* routing with obstacles, straight/curved routes, transforms (resize, rotate, flip, scale), structural operations (group, frame membership, align, distribute, clone with id remap).
-- Rendering: Canvas 2D scene + overlay, culling, frame clipping, LOD for tiny text, sketch style, hatch fill, freehand variable width, arrowheads, labels.
-- Input: pointer state machine with pinch, space/middle pan, wheel policy, double-click on release, long-press menu; tools for select, hand, all shapes, connector, arrow, line/polyline, pen, highlighter, eraser (segment split), text, sticky, frame, architecture components.
-- App: IndexedDB repository (boards, docs, revisions, assets, library, prefs), save queue, multi-tab locks + BroadcastChannel + saveSeq conflict check, board library (search, sort, trash, backup/restore), templates (8), inspector, outline (tree, drag reorder, rename), components panel (built-in symbols, user library), command palette, export dialog (PNG, SVG, native, graph JSON, Mermaid, text), settings, shortcuts, version history (checkpoints, compare, restore), graph insights, auto layouts with preview, presentation mode, context menus, service worker.
+- Branch `feat/v1`, local only. Nothing pushed; no remote exists; nothing deployed. `main` contains only the brief.
+- Run: `node scripts/serve.js` → http://127.0.0.1:4173/ (port 4173 approved for this project).
+- Dev dependency: `playwright-core` 1.66.1 (pinned, drives the installed Chromium). Runtime dependencies: none.
 
-## Next (in order)
+## Last full verification (2027-01-01, reference laptop, Chromium 159 headless)
 
-1. Unit tests for formats: hostile native imports, SVG export escaping, SVG import whitelist, Mermaid round trip, graph export, layouts.
-2. Browser E2E suite in tests/browser (journey 1 architecture diagram, library, multi-tab conflict, offline reload, export dimensions, keyboard-only flow, touch pinch).
-3. Benchmarks S0 to S4 on this laptop (it is the reference HP EliteBook i5-6300U).
-4. Docs: README, ADRs, acceptance matrix, security, format, API, performance, learning guide, CONTRIBUTING, CHANGELOG.
-5. Embed and extension examples; CI workflow; dependency and size scripts.
+| Check | Command | Result |
+|---|---|---|
+| Runtime dependencies | `node scripts/check-deps.js` | pass, 0 dependencies |
+| Unit tests | `node --test tests/unit/` | 75 / 75 pass |
+| Browser tests | `node --test --test-concurrency=1 tests/browser/` | 29 / 29 pass, no console errors asserted in every test |
+| Sub-path hosting | `BASE_PATH=/fieldline/` journey A and offline tests | pass |
+| Startup size | `node scripts/size-report.js` | 145.4 KiB gzip initial JS (budget 150) |
+| Clean checkout | fresh clone, `pnpm install --frozen-lockfile --offline`, gates, journey A | pass (after a lockfile fix found by this check) |
+| Benchmarks | `node benchmarks/run.js --repeat=3` | docs/performance.md, raw in benchmarks/results/ |
+| Firefox 162 | `firefox --headless --screenshot` | Renders the HTML and CSS shell only; the screenshot is taken before scripts run, so app behaviour in Firefox is unverified |
+| CI workflow | `.github/workflows/ci.yml` | YAML parses; never run |
 
-## Known issues
+## Open items, in order
 
-- None confirmed open beyond the items above; fixed during this session: first-visit reload by the service worker, double-click on press, arc loops on short connector jogs, dark-board template connectors.
+1. Decide the license (MIT proposed) and whether and where to publish. Needs Dawit.
+2. Push to a GitHub repository so CI runs (RL-01). Needs Dawit.
+3. Verify in Firefox and Safari by hand, and on a real phone and tablet with touch and a stylus (QA-05). Firefox automation needs a WebDriver BiDi setup that is not installed here.
+4. Failure-injection tests for quota exceeded, aborted transactions and missing image assets (ST-03).
+5. Tests for the service-worker update prompt with unsaved work and for a failed cache install (ST-07).
+6. Screen-reader pass (NVDA, VoiceOver or Orca) and forced-colors mode (QA-01).
+7. Storage scaling: save individual element records incrementally so 10,000-element boards stop pausing about 170 ms per autosave (docs/performance.md, ADR 0006).
+8. Profile the slow frames after loading S4 (heavy pen strokes).
+
+## Fixed during the build (all with tests)
+
+Service worker reloaded the page on first install and lost edits; double-click fired on the second press, blocking "click then drag"; corner arcs looped on short connector jogs; template connectors invisible on dark boards; app shortcuts dead while a panel had focus; hollow shapes could not be labelled by double-click; the eraser missed the middle of long straight strokes; tablet document bar overlapped the action bar; minimap overlapped the touch zoom bar; long hyphenated labels broke mid-word; frozen lockfile did not match the exact dev-dependency pin.
 
 ## Decisions waiting for Dawit
 
-- License (MIT proposed). Public repository and any push. Product name clearance.
+- License, publishing target and repository name; product name clearance (the brief calls "Fieldline" a working name).
+- Whether 10,000-element boards are a supported editing size (then item 7 above becomes a release requirement).

@@ -219,10 +219,10 @@ const architecture = [
     bindable: true,
     graphNode: true,
     editableText: true,
-    defaults: archDefaults("queue", 180, 64),
+    defaults: archDefaults("queue", 200, 64),
     geometry: closedShape(
       (el) => rectCommands(0, 0, el.w, el.h, el.h / 2),
-      (el) => ({ x: el.h * 0.35, y: 4, w: Math.max(0, el.w - el.h * 0.35 - 72), h: el.h - 8 }),
+      (el) => ({ x: el.h * 0.3, y: 4, w: Math.max(0, el.w - el.h * 0.3 - el.h / 2 - 30), h: el.h - 8 }),
       (el) => {
         const r = el.h / 2;
         const lines = [];
