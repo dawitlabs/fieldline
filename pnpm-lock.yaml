@@ -186,7 +186,7 @@ importers:
   .:
     devDependencies:
       playwright-core:
-        specifier: ^1.66.1
+        specifier: 1.66.1
         version: 1.66.1
 
 packages:
