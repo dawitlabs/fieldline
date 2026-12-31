@@ -225,3 +225,33 @@ describe("history", () => {
     }
   });
 });
+
+describe("align, distribute and templates", () => {
+  it("aligns and distributes by world bounds and leaves locked elements in place", async () => {
+    const { alignElements } = await import("../../src/engine/state/operations.js");
+    const { store, env, add, scene } = setup();
+    const a = add("rect", { x: 0, y: 0, w: 100, h: 50 });
+    const b = add("rect", { x: 300, y: 40, w: 100, h: 50 });
+    const c = add("rect", { x: 900, y: 80, w: 100, h: 50, locked: true });
+    const boundsOf = (el) => scene.bounds(el.id);
+    store.transact((tx) => alignElements(tx, env, [a.id, b.id, c.id], "top", boundsOf));
+    assert.equal(store.get(b.id).y, store.get(a.id).y);
+    assert.equal(store.get(c.id).y, 80, "locked element did not move");
+    store.transact((tx) => alignElements(tx, env, [a.id, b.id, c.id], "distribute-h", boundsOf));
+    const xs = [a, b, c].map((e) => store.get(e.id).x);
+    assert.ok(Math.abs(xs[1] - xs[0] - (xs[2] - xs[1])) < 1e-6, "equal gaps");
+  });
+
+  it("every template builds a document that passes import validation", async () => {
+    const { TEMPLATES } = await import("../../src/app/templates.js");
+    const { validateBoard } = await import("../../src/formats/native.js");
+    const { registry } = setup();
+    for (const t of TEMPLATES) {
+      const doc = t.build({ effectiveTheme: () => "light" });
+      const r = validateBoard(doc, registry);
+      assert.equal(r.doc.elements.length, doc.elements.length, t.id);
+      const dark = t.build({ effectiveTheme: () => "dark" });
+      assert.equal(validateBoard(dark, registry).doc.meta.background, "#1b1c20", `${t.id} dark background`);
+    }
+  });
+});

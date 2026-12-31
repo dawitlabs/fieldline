@@ -195,6 +195,28 @@ export function penTool({ id = "pen", label = "Pen", key = "p", highlighter = fa
   };
 }
 
+/**
+ * Inserts points along a stroke so no two consecutive samples are farther apart than `step`.
+ * The eraser cuts at samples, so a long straight segment (two samples after simplification) must be
+ * densified first or erasing across its middle would miss it.
+ */
+function densify(points, step) {
+  const out = [];
+  for (let i = 0; i < points.length; i += 3) {
+    if (i > 0) {
+      const dx = points[i] - points[i - 3];
+      const dy = points[i + 1] - points[i - 2];
+      const n = Math.min(500, Math.floor(Math.hypot(dx, dy) / step));
+      for (let k = 1; k < n; k++) {
+        const t = k / n;
+        out.push(points[i - 3] + dx * t, points[i - 2] + dy * t, points[i - 1] + (points[i + 2] - points[i - 1]) * t);
+      }
+    }
+    out.push(points[i], points[i + 1], points[i + 2]);
+  }
+  return out;
+}
+
 function simplifyKeepPressure(pts, tol) {
   if (pts.length <= 2) return pts;
   const kept = new Set(simplify(pts.map((p, i) => ({ x: p.x, y: p.y, i })), tol).map((p) => p.i));
@@ -221,19 +243,18 @@ export const eraserTool = {
         const el = editor.store.get(id);
         if (!el || doomed.has(id) || editor.isEffectivelyLocked(el) || editor.isEffectivelyHidden(el) || el.type === "group") continue;
         if (el.type === "freehand") {
-          const local = { x: world.x - el.x, y: world.y - el.y };
           if (el.rotation !== 0 || el.flipX || el.flipY) {
             if (editor.hitElement(el, world, r)) doomed.add(id);
             continue;
           }
-          const pts = el.data.points;
-          let set = cuts.get(id);
-          for (let i = 0; i < pts.length; i += 3) {
-            if (Math.hypot(pts[i] - local.x, pts[i + 1] - local.y) <= r + el.style.strokeWidth / 2) {
-              if (!set) cuts.set(id, (set = new Set()));
-              set.add(i / 3);
-            }
+          let cut = cuts.get(id);
+          if (!cut) cuts.set(id, (cut = { dense: densify(el.data.points, Math.max(1, r / 2)), erased: new Set() }));
+          const local = { x: world.x - el.x, y: world.y - el.y };
+          const reach = r + el.style.strokeWidth / 2;
+          for (let i = 0; i < cut.dense.length; i += 3) {
+            if (Math.hypot(cut.dense[i] - local.x, cut.dense[i + 1] - local.y) <= reach) cut.erased.add(i / 3);
           }
+          if (!cut.erased.size) cuts.delete(id);
           continue;
         }
         if (editor.hitElement(el, world, r, { fillHitsEmpty: false })) doomed.add(id);
@@ -265,12 +286,12 @@ export const eraserTool = {
         editor.overlayState = {};
         if (!toDelete.length && !toCut.size) return;
         editor.transaction("Erase", (tx, env) => {
-          for (const [id, erased] of toCut) {
+          for (const [id, { dense, erased }] of toCut) {
             const el = tx.get(id);
             if (!el) continue;
             const pieces = [];
             let cur = [];
-            for (let i = 0; i < el.data.points.length / 3; i++) {
+            for (let i = 0; i < dense.length / 3; i++) {
               if (erased.has(i)) {
                 if (cur.length) pieces.push(cur);
                 cur = [];
@@ -280,7 +301,10 @@ export const eraserTool = {
             tx.remove(id);
             for (const piece of pieces) {
               if (piece.length < 2) continue;
-              const world = piece.map((i) => ({ x: el.x + el.data.points[i * 3], y: el.y + el.data.points[i * 3 + 1], p: el.data.points[i * 3 + 2] }));
+              const world = simplifyKeepPressure(
+                piece.map((i) => ({ x: el.x + dense[i * 3], y: el.y + dense[i * 3 + 1], p: dense[i * 3 + 2] })),
+                0.35 / editor.camera.zoom,
+              );
               const b = fromPoints(world);
               const points = [];
               for (const p of world) points.push(p.x - b.minX, p.y - b.minY, p.p);

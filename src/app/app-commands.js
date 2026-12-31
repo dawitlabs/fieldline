@@ -1,11 +1,9 @@
-import { moveElements, movingSet, selectionRoots, txView } from "../engine/state/operations.js";
-import { translateElement } from "../engine/scene/transform.js";
-import { createDialog, promptDialog, toast } from "../ui/overlays.js";
-import { h, pickFiles } from "../ui/dom.js";
+import { movingSet, selectionRoots, txView } from "../engine/state/operations.js";
+import { promptDialog, toast } from "../ui/overlays.js";
+import { pickFiles } from "../ui/dom.js";
 
-const WORKER_THRESHOLD = 1200;
 const dialogs = () => import("../ui/dialogs.js");
-const importers = () => import("../ui/importers.js");
+const actions = () => import("./app-actions.js");
 
 /** App-level commands: dialogs, panels, navigation, graph tools and layouts. */
 export function registerAppCommands(app) {
@@ -34,60 +32,10 @@ export function registerAppCommands(app) {
     const rest = files.filter((f) => !images.includes(f));
     if (rest.length) app.importFiles(rest);
   } });
-  c({ id: "app.import-mermaid", label: "Paste Mermaid flowchart…", category: "File", mutates: true, run: () => {
-    const d = createDialog("Import Mermaid flowchart");
-    const ta = h("textarea", { class: "textarea", rows: 10, placeholder: "flowchart LR\n  A[Client] --> B[API]\n  B --> C[(Database)]", "aria-label": "Mermaid text", style: { fontFamily: "var(--font-mono)" } });
-    d.body.append(h("p", { class: "small muted" }, "Supported: flowchart/graph with node shapes and arrows. Subgraphs and styles are skipped."), ta);
-    d.foot.append(h("button", { class: "btn btn-outline", type: "button", onclick: () => d.close() }, "Cancel"), h("button", { class: "btn btn-primary", type: "button", onclick: () => {
-      const text = ta.value;
-      d.close();
-      importers().then((m) => m.importMermaidText(app, text));
-    } }, "Import"));
-  } });
-  c({ id: "app.import-graph", label: "Import graph JSON…", category: "File", mutates: true, run: async () => {
-    const files = await pickFiles({ accept: ".json,application/json" });
-    if (!files[0]) return;
-    try {
-      const { graphToElements } = await import("../formats/graph.js");
-      const parsed = graphToElements(JSON.parse(await files[0].text()));
-      (await importers()).insertGraph(app, parsed, { label: "Import graph" });
-      for (const w of parsed.warnings) toast(w);
-    } catch (error) {
-      toast(`Graph import failed: ${error.message}`, { tone: "danger" });
-    }
-  } });
+  c({ id: "app.import-mermaid", label: "Paste Mermaid flowchart…", category: "File", mutates: true, run: async () => (await actions()).importMermaidDialog(app) });
+  c({ id: "app.import-graph", label: "Import graph JSON…", category: "File", mutates: true, run: async () => (await actions()).importGraphFile(app) });
   c({ id: "app.present", label: "Present frames", category: "View", aliases: ["slides", "presentation"], keys: ["Mod+Alt+P"], run: () => view().startPresentation() });
-  c({
-    id: "app.print",
-    label: "Print…",
-    category: "File",
-    aliases: ["pdf", "paper"],
-    keys: ["Mod+P"],
-    run: async (e, args) => {
-      const scope = args?.frameId ? { frameId: args.frameId } : e.selection.length ? "selection" : "all";
-      let blob;
-      try {
-        blob = await e.export("png", { scope, scale: 2, maxWidth: 4000, maxHeight: 4000, background: true });
-      } catch (error) {
-        toast(error.message, { tone: "danger" });
-        return;
-      }
-      const url = URL.createObjectURL(blob);
-      const title = scope.frameId ? e.store.get(scope.frameId)?.name || "Frame" : e.store.meta.title;
-      const view = h("div", { class: "print-view" }, h("h1", {}, title), h("img", { src: url, alt: title }));
-      document.body.append(view);
-      await view.querySelector("img").decode().catch(() => {});
-      const cleanup = () => {
-        view.remove();
-        URL.revokeObjectURL(url);
-        window.removeEventListener("afterprint", cleanup);
-      };
-      window.addEventListener("afterprint", cleanup);
-      window.print();
-      // Some browsers return from print() before the dialog closes and never fire afterprint.
-      setTimeout(() => document.body.contains(view) && cleanup(), 60_000);
-    },
-  });
+  c({ id: "app.print", label: "Print…", category: "File", aliases: ["pdf", "paper"], keys: ["Mod+P"], run: async (e, args) => (await actions()).printBoard(app, args) });
   c({ id: "app.settings", label: "Settings", category: "App", aliases: ["preferences", "theme"], keys: ["Mod+,"], run: async () => (await dialogs()).openSettings(app) });
   c({ id: "app.shortcuts", label: "Keyboard shortcuts", category: "Help", aliases: ["help", "keys"], keys: ["?"], run: async () => (await dialogs()).openShortcuts(app) });
   c({ id: "app.templates", label: "New board from template…", category: "File", run: async () => (await dialogs()).openTemplates(app) });
@@ -97,6 +45,9 @@ export function registerAppCommands(app) {
   c({ id: "app.checkpoint", label: "Save checkpoint…", category: "File", run: async () => (await dialogs()).saveCheckpoint(app) });
   c({ id: "app.duplicate-board", label: "Duplicate board", category: "File", run: () => app.duplicateCurrent() });
   c({ id: "app.theme", label: "Toggle dark theme", category: "View", run: () => app.setPref("theme", app.effectiveTheme() === "dark" ? "light" : "dark") });
+
+  c({ id: "view.bookmark-add", label: "Bookmark this view…", category: "View", aliases: ["save view", "named view"], run: async () => (await actions()).addBookmark(app) });
+  c({ id: "view.bookmarks", label: "Go to bookmark or frame…", category: "View", aliases: ["bookmarks", "views", "jump", "navigate"], run: async () => (await actions()).showBookmarks(app) });
 
   c({ id: "view.toggle-outline", label: "Toggle outline", category: "View", aliases: ["layers"], keys: ["Mod+Shift+O"], run: () => view().togglePanel("outline") });
   c({ id: "view.toggle-components", label: "Toggle components", category: "View", aliases: ["library", "symbols"], run: () => view().togglePanel("components") });
@@ -146,7 +97,7 @@ export function registerAppCommands(app) {
     ["layout.mindmap", "Auto layout: mind map", (L, n, e) => L.treeLayout(n, e, { mode: "mindmap", undirected: true })],
     ["layout.grid", "Arrange in a grid", (L, n) => L.gridLayout(n)],
   ]) {
-    c({ id, label, category: "Layout", aliases: ["arrange", "organize", "tidy"], mutates: true, run: () => runLayout(app, label, compute, id) });
+    c({ id, label, category: "Layout", aliases: ["arrange", "organize", "tidy"], mutates: true, run: async () => (await actions()).runLayout(app, label, compute, id) });
   }
 
   c({
@@ -205,112 +156,5 @@ export function registerAppCommands(app) {
       await view().togglePanel("components", true);
       view().panels.components.el.querySelector('[data-tab="library"]')?.click();
     },
-  });
-}
-
-/**
- * Computes a layout for the selection (or the whole graph), previews it, and applies it as one
- * undo step when confirmed. Large graphs compute in a worker so the editor stays responsive.
- */
-async function runLayout(app, label, compute, id) {
-  const editor = app.editor;
-  const [L, { buildGraph }] = await Promise.all([import("../engine/graph/layout.js"), import("../engine/graph/analysis.js")]);
-  const all = [...editor.store.elements.values()];
-  const graph = buildGraph(all, (t) => editor.registry.get(t));
-  const selected = editor.getSelectedElements().filter((x) => editor.registry.get(x.type)?.bindable && x.type !== "frame");
-  const isGrid = id === "layout.grid";
-  let nodes = selected.length >= 2 ? selected : isGrid ? editor.getSelectedElements() : [...graph.nodes.values()];
-  nodes = nodes.filter((n) => n.type !== "connector" && n.type !== "group" && !editor.registry.get(n.type)?.derivedBounds);
-  const locked = nodes.filter((n) => n.locked);
-  nodes = nodes.filter((n) => !n.locked);
-  if (nodes.length < 2) {
-    toast(isGrid ? "Select two or more elements to arrange." : "Connect at least two shapes, or select them, to lay out a diagram.");
-    return;
-  }
-  const ids = new Set(nodes.map((n) => n.id));
-  const plain = nodes.map((n) => ({ id: n.id, w: n.w, h: n.h, x: n.x, y: n.y }));
-  const edges = graph.edges.filter((e) => ids.has(e.source) && ids.has(e.target)).map((e) => ({ source: e.source, target: e.target }));
-  let positions;
-  try {
-    positions = nodes.length > WORKER_THRESHOLD ? await layoutInWorker(id, plain, edges) : compute(L, plain, edges);
-  } catch (error) {
-    toast(`Layout failed: ${error.message}`, { tone: "danger" });
-    return;
-  }
-  positions = L.anchorToOriginal(plain, positions);
-  const revision = editor.store.revision;
-  const tx = txView(editor.store);
-  const overrides = new Map();
-  for (const n of nodes) {
-    const p = positions.get(n.id);
-    const dx = p.x - n.x;
-    const dy = p.y - n.y;
-    for (const mid of movingSet(tx, [n.id])) overrides.set(mid, translateElement(editor.store.get(mid), dx, dy, ids));
-  }
-  editor.setPreview(overrides);
-  const overlapCount = L.overlaps(plain, positions).length;
-  const notes = [];
-  if (locked.length) notes.push(`${locked.length} locked element${locked.length === 1 ? " stays" : "s stay"} in place.`);
-  if (overlapCount) notes.push(`${overlapCount} overlap${overlapCount === 1 ? "" : "s"} remain.`);
-  app.view.showBanner({
-    kind: "layout",
-    text: `Preview: ${label.replace("Auto layout: ", "")} for ${nodes.length} elements. ${notes.join(" ")}`,
-    actions: [
-      {
-        label: "Apply",
-        run: () => {
-          app.view.hideBanner();
-          editor.clearPreview();
-          if (editor.store.revision !== revision) {
-            toast("The board changed during the preview. Run the layout again.");
-            return;
-          }
-          editor.transaction(label, (t) => {
-            for (const n of nodes) {
-              const p = positions.get(n.id);
-              moveElements(t, [n.id], p.x - n.x, p.y - n.y);
-            }
-            for (const e of graph.edges) {
-              if (!ids.has(e.source) && !ids.has(e.target)) continue;
-              const conn = t.get(e.id);
-              if (conn?.data.waypoints.length) t.update(e.id, { data: { waypoints: [] } });
-            }
-          });
-          editor.fit("all", { maxZoom: editor.camera.zoom });
-        },
-      },
-      { label: "Cancel", run: () => {
-        app.view.hideBanner();
-        editor.clearPreview();
-      } },
-    ],
-  });
-}
-
-function layoutInWorker(kind, nodes, edges) {
-  return new Promise((resolve, reject) => {
-    let worker;
-    try {
-      worker = new Worker(new URL("../workers/layout-worker.js", import.meta.url), { type: "module" });
-    } catch (error) {
-      reject(error);
-      return;
-    }
-    const timer = setTimeout(() => {
-      worker.terminate();
-      reject(new Error("Layout took longer than 20 seconds and was cancelled"));
-    }, 20_000);
-    worker.onmessage = (e) => {
-      clearTimeout(timer);
-      worker.terminate();
-      if (e.data?.error) reject(new Error(e.data.error));
-      else resolve(new Map(e.data.positions));
-    };
-    worker.onerror = (e) => {
-      clearTimeout(timer);
-      worker.terminate();
-      reject(new Error(e.message || "Layout worker failed"));
-    };
-    worker.postMessage({ kind, nodes, edges });
   });
 }

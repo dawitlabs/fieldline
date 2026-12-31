@@ -18,6 +18,7 @@ export const DEFAULT_APP_PREFS = Object.freeze({
   librarySort: "updated",
   libraryLayout: "grid",
   recentCommands: [],
+  bookmarks: {},
   seenWelcome: false,
 });
 

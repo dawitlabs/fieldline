@@ -1,0 +1,2261 @@
+{
+  "env": {
+    "date": "2026-12-31T23:04:34.043Z",
+    "commit": "6a7cdb0",
+    "cpu": "Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz",
+    "cores": 4,
+    "memoryGB": 15.5,
+    "os": "linux 7.3.11-arch1-2",
+    "browser": "Chromium 159.0.8154.112 (headless)",
+    "viewport": "1366x768 @1x"
+  },
+  "results": [
+    {
+      "scenario": "S0",
+      "name": "S0 small (30 shapes, 20 connectors)",
+      "elements": 50,
+      "buildMs": 1.3,
+      "loadMs": 37.3,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 2.2,
+          "p95": 4.4,
+          "p99": 6,
+          "max": 6
+        },
+        "missedFrames": 0,
+        "visible": 18
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 33.3,
+          "max": 33.3
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.3,
+          "p95": 3,
+          "p99": 20.1,
+          "max": 20.1
+        },
+        "missedFrames": 1,
+        "visible": 11
+      },
+      "fitZoom": 0.2831,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 2.6,
+          "p95": 5.6,
+          "p99": 7.1,
+          "max": 7.1
+        },
+        "missedFrames": 0,
+        "visible": 50
+      },
+      "dragNode": {
+        "connectors": 4,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.9,
+          "p95": 3,
+          "p99": 4.1,
+          "max": 4.1
+        },
+        "missedFrames": 0,
+        "visible": 18,
+        "commitMs": 6.7
+      },
+      "undoMs": 6.6,
+      "redoMs": 6.5,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 1.2
+      },
+      "marquee": {
+        "ms": 1.3,
+        "selected": 17
+      },
+      "snapshot": {
+        "ms": 1,
+        "bytes": 31817
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 0,
+        "maxMs": 0
+      },
+      "heapMB": 4.9,
+      "run": 1
+    },
+    {
+      "scenario": "S0",
+      "name": "S0 small (30 shapes, 20 connectors)",
+      "elements": 50,
+      "buildMs": 0.7,
+      "loadMs": 10.2,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 1.9,
+          "p95": 3,
+          "p99": 3.3,
+          "max": 3.3
+        },
+        "missedFrames": 0,
+        "visible": 18
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.6,
+          "p95": 5.7,
+          "p99": 7.5,
+          "max": 7.5
+        },
+        "missedFrames": 0,
+        "visible": 11
+      },
+      "fitZoom": 0.2831,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 2.2,
+          "p95": 4.2,
+          "p99": 4.5,
+          "max": 4.5
+        },
+        "missedFrames": 0,
+        "visible": 50
+      },
+      "dragNode": {
+        "connectors": 4,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 2,
+          "p95": 3.1,
+          "p99": 4.2,
+          "max": 4.2
+        },
+        "missedFrames": 0,
+        "visible": 18,
+        "commitMs": 4.7
+      },
+      "undoMs": 6.7,
+      "redoMs": 6.9,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.2
+      },
+      "marquee": {
+        "ms": 0.1,
+        "selected": 17
+      },
+      "snapshot": {
+        "ms": 1,
+        "bytes": 31817
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 0,
+        "maxMs": 0
+      },
+      "heapMB": 5.3,
+      "run": 2
+    },
+    {
+      "scenario": "S0",
+      "name": "S0 small (30 shapes, 20 connectors)",
+      "elements": 50,
+      "buildMs": 0.9,
+      "loadMs": 13.3,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 1.8,
+          "p95": 3.2,
+          "p99": 4.8,
+          "max": 4.8
+        },
+        "missedFrames": 0,
+        "visible": 18
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 33.4,
+          "max": 33.4
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.6,
+          "p95": 3.6,
+          "p99": 14.9,
+          "max": 14.9
+        },
+        "missedFrames": 2,
+        "visible": 11
+      },
+      "fitZoom": 0.2831,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 2.1,
+          "p95": 3.4,
+          "p99": 7.1,
+          "max": 7.1
+        },
+        "missedFrames": 0,
+        "visible": 50
+      },
+      "dragNode": {
+        "connectors": 4,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 2.1,
+          "p95": 3.3,
+          "p99": 5.9,
+          "max": 5.9
+        },
+        "missedFrames": 0,
+        "visible": 18,
+        "commitMs": 2.4
+      },
+      "undoMs": 2.2,
+      "redoMs": 1.8,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0,
+        "p95": 0,
+        "p99": 0.1,
+        "max": 0.1
+      },
+      "marquee": {
+        "ms": 0.1,
+        "selected": 17
+      },
+      "snapshot": {
+        "ms": 0.9,
+        "bytes": 31817
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 0,
+        "maxMs": 0
+      },
+      "heapMB": 5.8,
+      "run": 3
+    },
+    {
+      "scenario": "S1",
+      "name": "S1 typical architecture (200 shapes, 150 connectors, 4 frames)",
+      "elements": 354,
+      "buildMs": 1,
+      "loadMs": 100.2,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 2.1,
+          "p95": 2.6,
+          "p99": 4.1,
+          "max": 4.1
+        },
+        "missedFrames": 0,
+        "visible": 64
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.6,
+          "p95": 3.2,
+          "p99": 4.9,
+          "max": 4.9
+        },
+        "missedFrames": 0,
+        "visible": 51
+      },
+      "fitZoom": 0.0778,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 3.3,
+          "p95": 4.8,
+          "p99": 11.2,
+          "max": 11.2
+        },
+        "missedFrames": 0,
+        "visible": 354
+      },
+      "dragNode": {
+        "connectors": 6,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.9,
+          "p95": 2.8,
+          "p99": 3.3,
+          "max": 3.3
+        },
+        "missedFrames": 0,
+        "visible": 24,
+        "commitMs": 4
+      },
+      "undoMs": 2.4,
+      "redoMs": 3.8,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.4
+      },
+      "marquee": {
+        "ms": 0.1,
+        "selected": 23
+      },
+      "snapshot": {
+        "ms": 5,
+        "bytes": 227267
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 0,
+        "maxMs": 0
+      },
+      "heapMB": 7.7,
+      "run": 1
+    },
+    {
+      "scenario": "S1",
+      "name": "S1 typical architecture (200 shapes, 150 connectors, 4 frames)",
+      "elements": 354,
+      "buildMs": 3,
+      "loadMs": 75.9,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 1.9,
+          "p95": 2.6,
+          "p99": 3.5,
+          "max": 3.5
+        },
+        "missedFrames": 0,
+        "visible": 64
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.7,
+          "p95": 2.9,
+          "p99": 4.4,
+          "max": 4.4
+        },
+        "missedFrames": 0,
+        "visible": 51
+      },
+      "fitZoom": 0.0778,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 2.6,
+          "p95": 4.5,
+          "p99": 7.2,
+          "max": 7.2
+        },
+        "missedFrames": 0,
+        "visible": 354
+      },
+      "dragNode": {
+        "connectors": 6,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.9,
+          "p95": 2.3,
+          "p99": 2.6,
+          "max": 2.6
+        },
+        "missedFrames": 0,
+        "visible": 24,
+        "commitMs": 4.1
+      },
+      "undoMs": 2.8,
+      "redoMs": 6.9,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.2
+      },
+      "marquee": {
+        "ms": 0.2,
+        "selected": 23
+      },
+      "snapshot": {
+        "ms": 9.3,
+        "bytes": 227267
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 0,
+        "maxMs": 0
+      },
+      "heapMB": 9.8,
+      "run": 2
+    },
+    {
+      "scenario": "S1",
+      "name": "S1 typical architecture (200 shapes, 150 connectors, 4 frames)",
+      "elements": 354,
+      "buildMs": 0.7,
+      "loadMs": 65,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 2.2,
+          "p95": 2.6,
+          "p99": 3.1,
+          "max": 3.1
+        },
+        "missedFrames": 0,
+        "visible": 64
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.7,
+          "p95": 4,
+          "p99": 4.7,
+          "max": 4.7
+        },
+        "missedFrames": 0,
+        "visible": 51
+      },
+      "fitZoom": 0.0778,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 3,
+          "p95": 5.1,
+          "p99": 7.3,
+          "max": 7.3
+        },
+        "missedFrames": 0,
+        "visible": 354
+      },
+      "dragNode": {
+        "connectors": 6,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.6,
+          "p95": 2,
+          "p99": 2.6,
+          "max": 2.6
+        },
+        "missedFrames": 0,
+        "visible": 24,
+        "commitMs": 4.5
+      },
+      "undoMs": 2.9,
+      "redoMs": 5.7,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.1
+      },
+      "marquee": {
+        "ms": 0.1,
+        "selected": 23
+      },
+      "snapshot": {
+        "ms": 5.1,
+        "bytes": 227267
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 0,
+        "maxMs": 0
+      },
+      "heapMB": 8.7,
+      "run": 3
+    },
+    {
+      "scenario": "S2-1k",
+      "name": "S2 1,000 elements, uniform",
+      "elements": 1000,
+      "buildMs": 3.4,
+      "loadMs": 155.5,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 2.4,
+          "p95": 3.6,
+          "p99": 4.1,
+          "max": 4.1
+        },
+        "missedFrames": 0,
+        "visible": 106
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 2,
+          "p95": 4.1,
+          "p99": 4.3,
+          "max": 4.3
+        },
+        "missedFrames": 0,
+        "visible": 95
+      },
+      "fitZoom": 0.0464,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 5.8,
+          "p95": 9.1,
+          "p99": 23.8,
+          "max": 23.8
+        },
+        "missedFrames": 0,
+        "visible": 1000
+      },
+      "dragNode": {
+        "connectors": 4,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.9,
+          "p95": 2.5,
+          "p99": 2.9,
+          "max": 2.9
+        },
+        "missedFrames": 0,
+        "visible": 34,
+        "commitMs": 4.7
+      },
+      "undoMs": 2.4,
+      "redoMs": 3.5,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.4
+      },
+      "marquee": {
+        "ms": 0.1,
+        "selected": 32
+      },
+      "snapshot": {
+        "ms": 13.9,
+        "bytes": 617032
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 0,
+        "maxMs": 0
+      },
+      "heapMB": 12.3,
+      "run": 1
+    },
+    {
+      "scenario": "S2-1k",
+      "name": "S2 1,000 elements, uniform",
+      "elements": 1000,
+      "buildMs": 3.5,
+      "loadMs": 176.1,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.7,
+          "max": 16.7
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 2.4,
+          "p95": 2.9,
+          "p99": 7,
+          "max": 7
+        },
+        "missedFrames": 0,
+        "visible": 106
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 2,
+          "p95": 3.5,
+          "p99": 4.7,
+          "max": 4.7
+        },
+        "missedFrames": 0,
+        "visible": 95
+      },
+      "fitZoom": 0.0464,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 5.9,
+          "p95": 7.5,
+          "p99": 24.2,
+          "max": 24.2
+        },
+        "missedFrames": 0,
+        "visible": 1000
+      },
+      "dragNode": {
+        "connectors": 4,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.7,
+          "max": 16.7
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.5,
+          "p95": 2.6,
+          "p99": 3.2,
+          "max": 3.2
+        },
+        "missedFrames": 0,
+        "visible": 34,
+        "commitMs": 5.4
+      },
+      "undoMs": 2.2,
+      "redoMs": 3.7,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.2
+      },
+      "marquee": {
+        "ms": 0.1,
+        "selected": 32
+      },
+      "snapshot": {
+        "ms": 12.8,
+        "bytes": 617032
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 0,
+        "maxMs": 0
+      },
+      "heapMB": 35.5,
+      "run": 2
+    },
+    {
+      "scenario": "S2-1k",
+      "name": "S2 1,000 elements, uniform",
+      "elements": 1000,
+      "buildMs": 5.6,
+      "loadMs": 144.9,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 2,
+          "p95": 3.4,
+          "p99": 5.2,
+          "max": 5.2
+        },
+        "missedFrames": 0,
+        "visible": 106
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 2.2,
+          "p95": 4.2,
+          "p99": 5.5,
+          "max": 5.5
+        },
+        "missedFrames": 0,
+        "visible": 95
+      },
+      "fitZoom": 0.0464,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 33.4,
+          "max": 33.4
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 5.5,
+          "p95": 8.6,
+          "p99": 22,
+          "max": 22
+        },
+        "missedFrames": 1,
+        "visible": 1000
+      },
+      "dragNode": {
+        "connectors": 4,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.5,
+          "p95": 2.3,
+          "p99": 4.2,
+          "max": 4.2
+        },
+        "missedFrames": 0,
+        "visible": 34,
+        "commitMs": 5.5
+      },
+      "undoMs": 2.2,
+      "redoMs": 3.6,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0,
+        "p95": 0.1,
+        "p99": 0.1,
+        "max": 0.1
+      },
+      "marquee": {
+        "ms": 0.1,
+        "selected": 32
+      },
+      "snapshot": {
+        "ms": 13.9,
+        "bytes": 617032
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 0,
+        "maxMs": 0
+      },
+      "heapMB": 21.9,
+      "run": 3
+    },
+    {
+      "scenario": "S2-10k",
+      "name": "S2 10,000 elements, clustered",
+      "elements": 10000,
+      "buildMs": 23.3,
+      "loadMs": 382.9,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 33.4,
+          "p99": 50,
+          "max": 50
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 6.5,
+          "p95": 9.6,
+          "p99": 13.2,
+          "max": 13.2
+        },
+        "missedFrames": 25,
+        "visible": 857
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 33.4,
+          "p99": 33.5,
+          "max": 33.5
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 6.6,
+          "p95": 10.7,
+          "p99": 12.5,
+          "max": 12.5
+        },
+        "missedFrames": 8,
+        "visible": 841
+      },
+      "fitZoom": 0.02,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 33.4,
+          "p95": 50.1,
+          "p99": 83.5,
+          "max": 83.5
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 13.6,
+          "p95": 16.8,
+          "p99": 54,
+          "max": 54
+        },
+        "missedFrames": 58,
+        "visible": 9866
+      },
+      "dragNode": {
+        "connectors": 6,
+        "frameInterval": {
+          "n": 60,
+          "median": 33.3,
+          "p95": 50,
+          "p99": 50.1,
+          "max": 50.1
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 6.2,
+          "p95": 8.3,
+          "p99": 9.9,
+          "max": 9.9
+        },
+        "missedFrames": 40,
+        "visible": 818,
+        "commitMs": 8.3
+      },
+      "undoMs": 6,
+      "redoMs": 6,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0.3,
+        "p95": 0.6,
+        "p99": 1,
+        "max": 1.2
+      },
+      "marquee": {
+        "ms": 1.8,
+        "selected": 801
+      },
+      "snapshot": {
+        "ms": 137.2,
+        "bytes": 6210430
+      },
+      "routeRefineMs": 13424,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 2,
+        "maxMs": 341
+      },
+      "heapMB": 55.7,
+      "run": 1
+    },
+    {
+      "scenario": "S2-10k",
+      "name": "S2 10,000 elements, clustered",
+      "elements": 10000,
+      "buildMs": 11.2,
+      "loadMs": 383,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 33.4,
+          "p99": 50,
+          "max": 50
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 6.1,
+          "p95": 8.2,
+          "p99": 48.6,
+          "max": 48.6
+        },
+        "missedFrames": 21,
+        "visible": 857
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 33.4,
+          "p99": 33.4,
+          "max": 33.4
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 6.1,
+          "p95": 9,
+          "p99": 9.7,
+          "max": 9.7
+        },
+        "missedFrames": 7,
+        "visible": 841
+      },
+      "fitZoom": 0.02,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 33.4,
+          "p95": 100,
+          "p99": 133.2,
+          "max": 133.2
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 12.6,
+          "p95": 27.3,
+          "p99": 70,
+          "max": 70
+        },
+        "missedFrames": 57,
+        "visible": 9866
+      },
+      "dragNode": {
+        "connectors": 6,
+        "frameInterval": {
+          "n": 60,
+          "median": 33.3,
+          "p95": 50.1,
+          "p99": 66.6,
+          "max": 66.6
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 6.6,
+          "p95": 10.4,
+          "p99": 11.9,
+          "max": 11.9
+        },
+        "missedFrames": 48,
+        "visible": 818,
+        "commitMs": 10.5
+      },
+      "undoMs": 6.9,
+      "redoMs": 7.8,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0.3,
+        "p95": 0.5,
+        "p99": 0.6,
+        "max": 1.1
+      },
+      "marquee": {
+        "ms": 1.8,
+        "selected": 801
+      },
+      "snapshot": {
+        "ms": 139.8,
+        "bytes": 6210430
+      },
+      "routeRefineMs": 13363,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 22,
+        "maxMs": 330
+      },
+      "heapMB": 56,
+      "run": 2
+    },
+    {
+      "scenario": "S2-10k",
+      "name": "S2 10,000 elements, clustered",
+      "elements": 10000,
+      "buildMs": 26.9,
+      "loadMs": 378.8,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 33.4,
+          "p99": 66.7,
+          "max": 66.7
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 6.2,
+          "p95": 8.3,
+          "p99": 54.6,
+          "max": 54.6
+        },
+        "missedFrames": 21,
+        "visible": 857
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 33.3,
+          "p99": 50.1,
+          "max": 50.1
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 6,
+          "p95": 7.3,
+          "p99": 26.3,
+          "max": 26.3
+        },
+        "missedFrames": 4,
+        "visible": 841
+      },
+      "fitZoom": 0.02,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 33.4,
+          "p95": 50.1,
+          "p99": 83.3,
+          "max": 83.3
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 12.1,
+          "p95": 20.7,
+          "p99": 61.6,
+          "max": 61.6
+        },
+        "missedFrames": 58,
+        "visible": 9866
+      },
+      "dragNode": {
+        "connectors": 6,
+        "frameInterval": {
+          "n": 60,
+          "median": 33.3,
+          "p95": 33.4,
+          "p99": 49.9,
+          "max": 49.9
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 6.1,
+          "p95": 7.2,
+          "p99": 9.3,
+          "max": 9.3
+        },
+        "missedFrames": 41,
+        "visible": 818,
+        "commitMs": 7.2
+      },
+      "undoMs": 8.7,
+      "redoMs": 7.3,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0.3,
+        "p95": 0.6,
+        "p99": 0.8,
+        "max": 1
+      },
+      "marquee": {
+        "ms": 1.1,
+        "selected": 801
+      },
+      "snapshot": {
+        "ms": 139.2,
+        "bytes": 6210430
+      },
+      "routeRefineMs": 13692,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 8,
+        "maxMs": 340
+      },
+      "heapMB": 62,
+      "run": 3
+    },
+    {
+      "scenario": "S2-10k-spread",
+      "name": "S2 10,000 elements, far spread",
+      "elements": 10000,
+      "buildMs": 29,
+      "loadMs": 415.1,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 33.3,
+          "max": 33.3
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 5.3,
+          "p95": 9,
+          "p99": 10.8,
+          "max": 10.8
+        },
+        "missedFrames": 1,
+        "visible": 792
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 5.1,
+          "p95": 8.1,
+          "p99": 10.9,
+          "max": 10.9
+        },
+        "missedFrames": 0,
+        "visible": 777
+      },
+      "fitZoom": 0.02,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 50,
+          "p95": 66.6,
+          "p99": 100,
+          "max": 100
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 6.6,
+          "p95": 9.2,
+          "p99": 55.2,
+          "max": 55.2
+        },
+        "missedFrames": 58,
+        "visible": 2934
+      },
+      "dragNode": {
+        "connectors": 6,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 3,
+          "p95": 5.2,
+          "p99": 6.8,
+          "max": 6.8
+        },
+        "missedFrames": 0,
+        "visible": 293,
+        "commitMs": 1.9
+      },
+      "undoMs": 1.6,
+      "redoMs": 1.7,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0.2,
+        "p95": 0.4,
+        "p99": 0.6,
+        "max": 0.6
+      },
+      "marquee": {
+        "ms": 0.5,
+        "selected": 291
+      },
+      "snapshot": {
+        "ms": 141,
+        "bytes": 6211665
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 15,
+        "maxMs": 269
+      },
+      "heapMB": 58.6,
+      "run": 1
+    },
+    {
+      "scenario": "S2-10k-spread",
+      "name": "S2 10,000 elements, far spread",
+      "elements": 10000,
+      "buildMs": 18.7,
+      "loadMs": 349.6,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 33.3,
+          "max": 33.3
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 5.1,
+          "p95": 8,
+          "p99": 24,
+          "max": 24
+        },
+        "missedFrames": 1,
+        "visible": 792
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 5,
+          "p95": 6.8,
+          "p99": 8.2,
+          "max": 8.2
+        },
+        "missedFrames": 0,
+        "visible": 777
+      },
+      "fitZoom": 0.02,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 50,
+          "p95": 66.7,
+          "p99": 66.7,
+          "max": 66.7
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 6.3,
+          "p95": 9.1,
+          "p99": 10.2,
+          "max": 10.2
+        },
+        "missedFrames": 58,
+        "visible": 2934
+      },
+      "dragNode": {
+        "connectors": 6,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 33.4,
+          "max": 33.4
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 3,
+          "p95": 4.7,
+          "p99": 7.5,
+          "max": 7.5
+        },
+        "missedFrames": 1,
+        "visible": 293,
+        "commitMs": 1.8
+      },
+      "undoMs": 1.6,
+      "redoMs": 1.9,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0.2,
+        "p95": 0.3,
+        "p99": 0.5,
+        "max": 1.2
+      },
+      "marquee": {
+        "ms": 0.6,
+        "selected": 291
+      },
+      "snapshot": {
+        "ms": 142.5,
+        "bytes": 6211665
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 20,
+        "maxMs": 261
+      },
+      "heapMB": 56.5,
+      "run": 2
+    },
+    {
+      "scenario": "S2-10k-spread",
+      "name": "S2 10,000 elements, far spread",
+      "elements": 10000,
+      "buildMs": 40.5,
+      "loadMs": 357.2,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 50,
+          "max": 50
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 5.5,
+          "p95": 8.5,
+          "p99": 26.7,
+          "max": 26.7
+        },
+        "missedFrames": 1,
+        "visible": 792
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 5.2,
+          "p95": 6.9,
+          "p99": 10.7,
+          "max": 10.7
+        },
+        "missedFrames": 0,
+        "visible": 777
+      },
+      "fitZoom": 0.02,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 50,
+          "p95": 83.3,
+          "p99": 83.4,
+          "max": 83.4
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 6.3,
+          "p95": 8,
+          "p99": 11.9,
+          "max": 11.9
+        },
+        "missedFrames": 58,
+        "visible": 2934
+      },
+      "dragNode": {
+        "connectors": 6,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 33.4,
+          "max": 33.4
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 3.2,
+          "p95": 5.3,
+          "p99": 7.4,
+          "max": 7.4
+        },
+        "missedFrames": 1,
+        "visible": 293,
+        "commitMs": 1.7
+      },
+      "undoMs": 1.4,
+      "redoMs": 1.6,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0.2,
+        "p95": 0.3,
+        "p99": 0.5,
+        "max": 1.3
+      },
+      "marquee": {
+        "ms": 0.3,
+        "selected": 291
+      },
+      "snapshot": {
+        "ms": 141.6,
+        "bytes": 6211665
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 22,
+        "maxMs": 264
+      },
+      "heapMB": 56.6,
+      "run": 3
+    },
+    {
+      "scenario": "S3",
+      "name": "S3 100,000 simple rectangles",
+      "elements": 100000,
+      "buildMs": 91,
+      "loadMs": 2587.7,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 1.8,
+          "p95": 3.9,
+          "p99": 4.1,
+          "max": 4.1
+        },
+        "missedFrames": 0,
+        "visible": 4
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.3,
+          "p95": 3.9,
+          "p99": 5.8,
+          "max": 5.8
+        },
+        "missedFrames": 0,
+        "visible": 3
+      },
+      "fitZoom": 0.02,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 50,
+          "p95": 66.7,
+          "p99": 83.4,
+          "max": 83.4
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 37.9,
+          "p95": 53.4,
+          "p99": 60.1,
+          "max": 60.1
+        },
+        "missedFrames": 58,
+        "visible": 11060
+      },
+      "dragNode": {
+        "connectors": 0,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.8,
+          "p95": 2.5,
+          "p99": 5.8,
+          "max": 5.8
+        },
+        "missedFrames": 0,
+        "visible": 6,
+        "commitMs": 13
+      },
+      "undoMs": 13.3,
+      "redoMs": 15.7,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0,
+        "p95": 0,
+        "p99": 0.1,
+        "max": 0.1
+      },
+      "marquee": {
+        "ms": 0.1,
+        "selected": 6
+      },
+      "snapshot": {
+        "ms": 1295.2,
+        "bytes": 55452725
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 15,
+        "maxMs": 1344
+      },
+      "heapMB": 316.8,
+      "run": 1
+    },
+    {
+      "scenario": "S3",
+      "name": "S3 100,000 simple rectangles",
+      "elements": 100000,
+      "buildMs": 116,
+      "loadMs": 2478.4,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 2.1,
+          "p95": 4.2,
+          "p99": 7,
+          "max": 7
+        },
+        "missedFrames": 0,
+        "visible": 4
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.8,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.1,
+          "p95": 4.7,
+          "p99": 6.1,
+          "max": 6.1
+        },
+        "missedFrames": 0,
+        "visible": 3
+      },
+      "fitZoom": 0.02,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 50,
+          "p95": 66.6,
+          "p99": 66.7,
+          "max": 66.7
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 37.8,
+          "p95": 45.8,
+          "p99": 46.5,
+          "max": 46.5
+        },
+        "missedFrames": 58,
+        "visible": 11060
+      },
+      "dragNode": {
+        "connectors": 0,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.7,
+          "p95": 3.4,
+          "p99": 4.3,
+          "max": 4.3
+        },
+        "missedFrames": 0,
+        "visible": 6,
+        "commitMs": 11.6
+      },
+      "undoMs": 12.7,
+      "redoMs": 12.2,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0,
+        "p95": 0,
+        "p99": 0,
+        "max": 0.8
+      },
+      "marquee": {
+        "ms": 0,
+        "selected": 6
+      },
+      "snapshot": {
+        "ms": 1261.6,
+        "bytes": 55452725
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 12,
+        "maxMs": 1305
+      },
+      "heapMB": 645.7,
+      "run": 2
+    },
+    {
+      "scenario": "S3",
+      "name": "S3 100,000 simple rectangles",
+      "elements": 100000,
+      "buildMs": 49.9,
+      "loadMs": 2889.8,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 1.5,
+          "p95": 3.1,
+          "p99": 4.4,
+          "max": 4.4
+        },
+        "missedFrames": 0,
+        "visible": 4
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.5,
+          "p95": 6.7,
+          "p99": 10.6,
+          "max": 10.6
+        },
+        "missedFrames": 0,
+        "visible": 3
+      },
+      "fitZoom": 0.02,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 50,
+          "p95": 50.1,
+          "p99": 50.1,
+          "max": 50.1
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 37.7,
+          "p95": 49.2,
+          "p99": 52.1,
+          "max": 52.1
+        },
+        "missedFrames": 58,
+        "visible": 11060
+      },
+      "dragNode": {
+        "connectors": 0,
+        "frameInterval": {
+          "n": 60,
+          "median": 16.7,
+          "p95": 16.7,
+          "p99": 16.8,
+          "max": 16.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.7,
+          "p95": 2.7,
+          "p99": 3.3,
+          "max": 3.3
+        },
+        "missedFrames": 0,
+        "visible": 6,
+        "commitMs": 12.3
+      },
+      "undoMs": 12,
+      "redoMs": 11.9,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0,
+        "p95": 0,
+        "p99": 0.1,
+        "max": 0.1
+      },
+      "marquee": {
+        "ms": 0.1,
+        "selected": 6
+      },
+      "snapshot": {
+        "ms": 1299,
+        "bytes": 55452725
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 10,
+        "maxMs": 1341
+      },
+      "heapMB": 338.1,
+      "run": 3
+    },
+    {
+      "scenario": "S4",
+      "name": "S4 heavy strokes (200 strokes x 2,000 points)",
+      "elements": 270,
+      "buildMs": 97.5,
+      "loadMs": 330.5,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 83.4,
+          "p95": 116.8,
+          "p99": 133.4,
+          "max": 133.4
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 2,
+          "p95": 3.5,
+          "p99": 12,
+          "max": 12
+        },
+        "missedFrames": 89,
+        "visible": 106
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 50,
+          "p95": 166.7,
+          "p99": 183.3,
+          "max": 183.3
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.1,
+          "p95": 3.4,
+          "p99": 17.1,
+          "max": 17.1
+        },
+        "missedFrames": 59,
+        "visible": 54
+      },
+      "fitZoom": 0.1746,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 183.3,
+          "p95": 200.1,
+          "p99": 233.4,
+          "max": 233.4
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 2.5,
+          "p95": 4.1,
+          "p99": 24.3,
+          "max": 24.3
+        },
+        "missedFrames": 58,
+        "visible": 270
+      },
+      "dragNode": {
+        "connectors": 3,
+        "frameInterval": {
+          "n": 60,
+          "median": 50,
+          "p95": 66.7,
+          "p99": 66.7,
+          "max": 66.7
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 2.2,
+          "p95": 2.9,
+          "p99": 35.7,
+          "max": 35.7
+        },
+        "missedFrames": 59,
+        "visible": 71,
+        "commitMs": 17.3
+      },
+      "undoMs": 7.9,
+      "redoMs": 7.6,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0.2,
+        "p95": 0.9,
+        "p99": 1.7,
+        "max": 2.2
+      },
+      "marquee": {
+        "ms": 13.5,
+        "selected": 61
+      },
+      "snapshot": {
+        "ms": 630.1,
+        "bytes": 16469405
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 199,
+        "maxMs": 870
+      },
+      "heapMB": 131.2,
+      "run": 1
+    },
+    {
+      "scenario": "S4",
+      "name": "S4 heavy strokes (200 strokes x 2,000 points)",
+      "elements": 270,
+      "buildMs": 108.8,
+      "loadMs": 406.3,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 116.6,
+          "p95": 166.7,
+          "p99": 233.4,
+          "max": 233.4
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 2.4,
+          "p95": 4.5,
+          "p99": 74.9,
+          "max": 74.9
+        },
+        "missedFrames": 89,
+        "visible": 106
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 83.2,
+          "p95": 233.3,
+          "p99": 300,
+          "max": 300
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.6,
+          "p95": 10.6,
+          "p99": 111.3,
+          "max": 111.3
+        },
+        "missedFrames": 59,
+        "visible": 54
+      },
+      "fitZoom": 0.1746,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 266.7,
+          "p95": 283.4,
+          "p99": 383.4,
+          "max": 383.4
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 3.9,
+          "p95": 15.5,
+          "p99": 43.3,
+          "max": 43.3
+        },
+        "missedFrames": 58,
+        "visible": 270
+      },
+      "dragNode": {
+        "connectors": 3,
+        "frameInterval": {
+          "n": 60,
+          "median": 50,
+          "p95": 66.7,
+          "p99": 66.8,
+          "max": 66.8
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 2.2,
+          "p95": 3.8,
+          "p99": 5.5,
+          "max": 5.5
+        },
+        "missedFrames": 59,
+        "visible": 71,
+        "commitMs": 25.2
+      },
+      "undoMs": 12.4,
+      "redoMs": 6.9,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0.2,
+        "p95": 0.9,
+        "p99": 1.4,
+        "max": 1.9
+      },
+      "marquee": {
+        "ms": 10.3,
+        "selected": 61
+      },
+      "snapshot": {
+        "ms": 558.4,
+        "bytes": 16469405
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 258,
+        "maxMs": 791
+      },
+      "heapMB": 129.8,
+      "run": 2
+    },
+    {
+      "scenario": "S4",
+      "name": "S4 heavy strokes (200 strokes x 2,000 points)",
+      "elements": 270,
+      "buildMs": 107.9,
+      "loadMs": 510.7,
+      "panSparse": {
+        "frameInterval": {
+          "n": 90,
+          "median": 133.3,
+          "p95": 183.4,
+          "p99": 333.2,
+          "max": 333.2
+        },
+        "renderMs": {
+          "n": 90,
+          "median": 2.4,
+          "p95": 5.5,
+          "p99": 35.2,
+          "max": 35.2
+        },
+        "missedFrames": 89,
+        "visible": 106
+      },
+      "zoomSparse": {
+        "frameInterval": {
+          "n": 60,
+          "median": 66.6,
+          "p95": 216.7,
+          "p99": 233.4,
+          "max": 233.4
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 1.4,
+          "p95": 4.6,
+          "p99": 17.6,
+          "max": 17.6
+        },
+        "missedFrames": 59,
+        "visible": 54
+      },
+      "fitZoom": 0.1746,
+      "panDense": {
+        "frameInterval": {
+          "n": 60,
+          "median": 183.4,
+          "p95": 233.4,
+          "p99": 250.1,
+          "max": 250.1
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 3.1,
+          "p95": 4.5,
+          "p99": 32.8,
+          "max": 32.8
+        },
+        "missedFrames": 58,
+        "visible": 270
+      },
+      "dragNode": {
+        "connectors": 3,
+        "frameInterval": {
+          "n": 60,
+          "median": 33.4,
+          "p95": 50,
+          "p99": 50.1,
+          "max": 50.1
+        },
+        "renderMs": {
+          "n": 60,
+          "median": 2,
+          "p95": 2.7,
+          "p99": 3.2,
+          "max": 3.2
+        },
+        "missedFrames": 59,
+        "visible": 71,
+        "commitMs": 5.3
+      },
+      "undoMs": 3.5,
+      "redoMs": 3.9,
+      "hitTestMs": {
+        "n": 500,
+        "median": 0.1,
+        "p95": 0.5,
+        "p99": 0.8,
+        "max": 1.3
+      },
+      "marquee": {
+        "ms": 5.4,
+        "selected": 61
+      },
+      "snapshot": {
+        "ms": 329.8,
+        "bytes": 16469405
+      },
+      "routeRefineMs": 0,
+      "idleFramesPerSecond": 0,
+      "longTasks": {
+        "count": 195,
+        "maxMs": 459
+      },
+      "heapMB": 129.2,
+      "run": 3
+    }
+  ]
+}
