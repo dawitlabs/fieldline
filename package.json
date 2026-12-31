@@ -17,5 +17,7 @@
     "node": ">=22"
   },
   "packageManager": "pnpm@12.31.0",
-  "devDependencies": {}
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
 }

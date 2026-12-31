@@ -31,6 +31,24 @@ export function createElement(tx, env, type, props = {}) {
   return tx.create(el);
 }
 
+/** Copy of a preview element without identity and stacking, ready for createElement(). */
+export function creationProps(el) {
+  const props = { ...el };
+  delete props.id;
+  delete props.z;
+  delete props.parentId;
+  return props;
+}
+
+/** Read-only Transaction-like view over the committed store, for helpers that take a tx. */
+export function txView(store) {
+  return {
+    get: (id) => store.get(id),
+    children: (pid) => [...store.childrenOf(pid)].map((id) => store.get(id)),
+    bindingsTo: (id) => [...store.bindingsOf(id)].map((cid) => store.get(cid)),
+  };
+}
+
 /** All descendants of id (depth-first), using pending transaction state. */
 export function descendants(tx, id, out = []) {
   for (const child of tx.children(id)) {

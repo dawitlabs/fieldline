@@ -46,6 +46,32 @@ function facingSide(target, toward) {
 }
 
 /**
+ * When two unrotated shapes face each other on opposite sides and their extents overlap, slide
+ * both floating attachments to the middle of the overlap so the connector is one straight
+ * segment instead of a tiny elbow.
+ */
+function alignFacingSides(a, b, sa, sb) {
+  const MIN_OVERLAP = 8;
+  const horizontal = sa.ny === 0.5 && sb.ny === 0.5 && sa.nx !== sb.nx;
+  const vertical = sa.nx === 0.5 && sb.nx === 0.5 && sa.ny !== sb.ny;
+  if (horizontal) {
+    const lo = Math.max(a.y, b.y);
+    const hi = Math.min(a.y + a.h, b.y + b.h);
+    if (hi - lo < MIN_OVERLAP) return null;
+    const y = (lo + hi) / 2;
+    return [{ x: a.x + sa.nx * a.w, y }, { x: b.x + sb.nx * b.w, y }];
+  }
+  if (vertical) {
+    const lo = Math.max(a.x, b.x);
+    const hi = Math.min(a.x + a.w, b.x + b.w);
+    if (hi - lo < MIN_OVERLAP) return null;
+    const x = (lo + hi) / 2;
+    return [{ x, y: a.y + sa.ny * a.h }, { x, y: b.y + sb.ny * b.h }];
+  }
+  return null;
+}
+
+/**
  * Resolves both endpoints in world space.
  * @returns {{start: Pt, end: Pt, startTarget: object|null, endTarget: object|null, startDir: Pt|null, endDir: Pt|null}}
  */
@@ -62,8 +88,12 @@ export function resolveEndpoints(conn, get, registry) {
   let endAnchor = d.end.anchor;
   if (ortho && st && !startAnchor) startAnchor = facingSide(st, towardStart);
   if (ortho && et && !endAnchor) endAnchor = facingSide(et, towardEnd);
-  const start = st ? anchorPoint(st, startAnchor, towardStart, registry) : { x: d.start.x, y: d.start.y };
-  const end = et ? anchorPoint(et, endAnchor, towardEnd, registry) : { x: d.end.x, y: d.end.y };
+  let start = st ? anchorPoint(st, startAnchor, towardStart, registry) : { x: d.start.x, y: d.start.y };
+  let end = et ? anchorPoint(et, endAnchor, towardEnd, registry) : { x: d.end.x, y: d.end.y };
+  if (ortho && st && et && st !== et && !d.start.anchor && !d.end.anchor && !d.waypoints.length && st.rotation === 0 && et.rotation === 0 && !st.flipX && !st.flipY && !et.flipX && !et.flipY) {
+    const aligned = alignFacingSides(st, et, startAnchor, endAnchor);
+    if (aligned) [start, end] = aligned;
+  }
   return {
     start,
     end,

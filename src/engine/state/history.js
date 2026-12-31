@@ -56,6 +56,19 @@ export class History {
     }
   }
 
+  /** Merges the last `count` entries into one (e.g. duplicate + the drag that followed it). */
+  mergeLast(count, label) {
+    if (this.undoStack.length < count) return;
+    const entries = this.undoStack.splice(this.undoStack.length - count, count);
+    let changes = entries[0].changes;
+    for (const e of entries.slice(1)) changes = mergeChangeSets(changes, e.changes);
+    for (const e of entries) this.bytes -= e.bytes;
+    const merged = { ...entries[0], label: label ?? entries[0].label, changes, selectionAfter: entries.at(-1).selectionAfter, coalesceKey: null, bytes: estimateBytes(changes) };
+    this.undoStack.push(merged);
+    this.bytes += merged.bytes;
+    this.#emit();
+  }
+
   /** Breaks coalescing so the next record starts a new entry. */
   seal() {
     const top = this.undoStack[this.undoStack.length - 1];
