@@ -1,0 +1,47 @@
+# Getting started with Fieldline
+
+## Your boards
+
+Fieldline opens your last board, or a new one on first visit. The mark in the top-left corner opens the board library, where you can search boards (titles and the text inside them), sort, duplicate, download, move boards to the trash and restore them. Everything is stored in this browser on this device. Download a backup from the library menu to keep copies.
+
+## Drawing
+
+Pick a tool from the rail on the left or press its key: V select, H hand, R rectangle, O ellipse, D diamond, C connector, A arrow, L line, P pen, M highlighter, E eraser, T text, S sticky note, F frame. Hold the shapes button for triangles, polygons and flowchart shapes. Drag to size a shape, or click for its default size. Shift keeps proportions, Alt draws from the center. Drawing tools return to Select after one use unless "Keep drawing tools active" is on in Settings.
+
+The components button opens architecture symbols (service, database, cache, queue, gateway, clients, external system, storage, user, network boundary, sequence lifeline), flowchart shapes and wireframe parts. Click to insert or drag onto the board. Select shapes and choose "Save selection" in the My components tab to reuse them on any board.
+
+## Text
+
+Double-click a shape or press Enter to edit its label; double-click empty space for free text. Escape or clicking away finishes. Text, font, size, alignment and color are in the properties panel on the right.
+
+## Connecting
+
+Use the connector tool (C) and drag from one shape to another. Ends snap to a side when you release near one of the four side dots, and otherwise float along the outline so the line stays tidy when shapes move. Hold Alt to leave an end free. With two or more shapes selected, Alt+C connects them in order. Select a connector to switch between straight, elbow and curved routes, set arrowheads, set the relationship (request, event, replication, dependency), drag bends, or double-click it to add a label.
+
+## Arranging
+
+Drag to move; Shift locks the direction. Objects snap to the grid (when enabled) and to the edges and centers of neighbours; hold Ctrl/Cmd to move freely. Group with Ctrl/Cmd+G and double-click a group to work inside it. Frames (F) collect what you draw inside them and become slides in presentation mode; drag things onto a frame to put them in it. The properties panel aligns and distributes selections, sets order, locks and hides. The outline (Ctrl/Cmd+Shift+O) lists everything and lets you reorder by dragging.
+
+## Automatic layout and graph tools
+
+Open the command palette (Ctrl/Cmd+K) and type "layout": top to bottom, left to right, tree, mind map or grid. You get a preview first; Apply makes it one undo step. "Graph insights" lists cycles, isolated shapes and connectors that are not attached at both ends. Select a shape and use "Upstream" or "Downstream" in the properties panel to highlight what it depends on or what depends on it.
+
+## Images
+
+Drop, paste or insert PNG, JPEG, WebP or GIF images (GIFs show their first frame). Crop and replace them from the properties panel.
+
+## Presenting
+
+Ctrl/Cmd+Alt+P or the Present button shows each frame as a slide, top to bottom and left to right. Arrow keys move between slides; Escape returns you where you were. Editing is off while presenting.
+
+## Exporting and backups
+
+Export (Ctrl/Cmd+Shift+E) produces PNG (1× to 4×, with or without background), SVG, a Fieldline board file, graph JSON, a Mermaid flowchart or a text summary, for the whole board, the selection or one frame. Only the board file keeps everything; keep one as a backup. Version history (board menu) saves automatic checkpoints every 10 minutes of editing and named checkpoints on request; restoring is undoable.
+
+## Two tabs
+
+If a board is open in two tabs, only one edits; the other follows along read-only and can take over. If something still gets out of step, Fieldline refuses to overwrite and offers to keep your version as a copy.
+
+## Touch
+
+One finger draws or moves; two fingers pan and zoom. Long-press for the context menu. Properties and the outline open as sheets from the bottom on small screens.

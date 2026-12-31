@@ -1,9 +1,12 @@
 import { empty, expand, fromPoints, isEmpty, union } from "../geometry/bounds.js";
 import { computeRoute, routePolyline } from "../graph/routing.js";
+import { segmentIntersectsRect } from "../geometry/path.js";
 import { boxWorldBounds } from "./geometry.js";
 import { SpatialIndex } from "./spatial-index.js";
 
 const ARROW_PAD = 14;
+/** Above this many connectors, the first routing pass ignores obstacles and refines in idle chunks. */
+export const DEFER_ROUTING_ABOVE = 1500;
 
 /**
  * Derived, rebuildable caches over a DocumentStore: world bounds, connector routes and the spatial
@@ -11,12 +14,14 @@ const ARROW_PAD = 14;
  * (the editor subscribes it first).
  */
 export class SceneIndex {
-  constructor(store) {
+  constructor(store, { deferAbove = DEFER_ROUTING_ABOVE } = {}) {
     this.store = store;
     this.registry = store.registry;
     this.spatial = new SpatialIndex();
+    this.deferAbove = deferAbove;
     this.#bounds = new Map();
     this.#routes = new Map();
+    this.pendingRefine = new Set();
     this.rebuild();
   }
 
@@ -35,8 +40,37 @@ export class SceneIndex {
       else if (this.registry.get(el.type)?.derivedBounds) groups.push(el);
       else this.#setBounds(el.id, boxWorldBounds(el, this.registry));
     }
-    for (const c of conns) this.#updateConnector(c, get);
+    this.pendingRefine.clear();
+    const defer = conns.length > this.deferAbove;
+    for (const c of conns) {
+      this.#updateConnector(c, get, !defer);
+      if (defer && c.data.route === "orthogonal" && !c.data.waypoints.length) this.pendingRefine.add(c.id);
+    }
     for (const g of groups) this.#updateGroup(g.id);
+  }
+
+  /**
+   * Refines deferred obstacle-aware routes for up to budgetMs. Returns true while work remains.
+   * The editor calls this from idle time and repaints after each chunk.
+   */
+  refineSome(budgetMs = 8) {
+    const t0 = performance.now();
+    const get = (id) => this.store.get(id);
+    for (const id of this.pendingRefine) {
+      this.pendingRefine.delete(id);
+      const c = this.store.get(id);
+      if (c) {
+        this.#updateConnector(c, get, true);
+        for (let p = c.parentId; p !== null; ) {
+          const parent = this.store.get(p);
+          if (!parent) break;
+          if (this.registry.get(parent.type)?.derivedBounds) this.#updateGroup(p);
+          p = parent.parentId;
+        }
+      }
+      if (performance.now() - t0 > budgetMs) break;
+    }
+    return this.pendingRefine.size > 0;
   }
 
   #setBounds(id, b) {
@@ -45,13 +79,13 @@ export class SceneIndex {
     else this.spatial.insert(id, b);
   }
 
-  #updateConnector(c, get) {
+  #updateConnector(c, get, avoidObstacles = true) {
     const route = computeRoute(
       c,
       get,
       this.registry,
-      (region) => this.obstaclesIn(region, get),
-      (el) => this.boundsOf(el, get),
+      avoidObstacles ? (region) => this.obstaclesIn(region, get) : null,
+      avoidObstacles ? (el) => this.boundsOf(el, get) : null,
     );
     this.#routes.set(c.id, { route, el: c });
     this.#setBounds(c.id, connectorBounds(c, route));
@@ -149,17 +183,37 @@ export class SceneIndex {
         }
       }
     }
-    // Orthogonal routes near moved shapes may now be blocked or free; reroute those too.
+    // Orthogonal routes whose segments pass through a changed area may now be blocked (or have a
+    // shorter path); reroute those. Bounding boxes alone would pull in every long connector.
+    const nearby = new Set();
     for (const r of regions) {
-      for (const id of this.spatial.query(expand(r, 40))) {
+      const area = expand(r, 24);
+      for (const id of this.spatial.query(area)) {
+        if (conns.has(id) || nearby.has(id)) continue;
         const el = this.store.get(id);
-        if (el?.type === "connector" && el.data.route === "orthogonal" && el.data.waypoints.length === 0) conns.add(id);
+        if (el?.type !== "connector" || el.data.route !== "orthogonal" || el.data.waypoints.length) continue;
+        const pts = this.#routes.get(id)?.route.points ?? [];
+        for (let i = 1; i < pts.length; i++) {
+          if (segmentIntersectsRect(pts[i - 1], pts[i], area)) {
+            nearby.add(id);
+            break;
+          }
+        }
       }
     }
     for (const id of conns) {
       const c = this.store.get(id);
       if (c) this.#updateConnector(c, get);
+      this.pendingRefine.delete(id);
     }
+    // Connectors that only pass near the change keep their current route until idle refinement,
+    // so a move commits in time proportional to what is attached to it, not to board density.
+    if (nearby.size <= 8) {
+      for (const id of nearby) {
+        const c = this.store.get(id);
+        if (c) this.#updateConnector(c, get);
+      }
+    } else for (const id of nearby) this.pendingRefine.add(id);
     const ordered = [...groups].filter((id) => this.store.get(id)).sort((a, b) => depthOf(this.store, b) - depthOf(this.store, a));
     for (const id of ordered) this.#updateGroup(id);
   }

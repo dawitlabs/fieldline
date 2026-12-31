@@ -57,6 +57,37 @@ export function registerAppCommands(app) {
     }
   } });
   c({ id: "app.present", label: "Present frames", category: "View", aliases: ["slides", "presentation"], keys: ["Mod+Alt+P"], run: () => view().startPresentation() });
+  c({
+    id: "app.print",
+    label: "Print…",
+    category: "File",
+    aliases: ["pdf", "paper"],
+    keys: ["Mod+P"],
+    run: async (e, args) => {
+      const scope = args?.frameId ? { frameId: args.frameId } : e.selection.length ? "selection" : "all";
+      let blob;
+      try {
+        blob = await e.export("png", { scope, scale: 2, maxWidth: 4000, maxHeight: 4000, background: true });
+      } catch (error) {
+        toast(error.message, { tone: "danger" });
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const title = scope.frameId ? e.store.get(scope.frameId)?.name || "Frame" : e.store.meta.title;
+      const view = h("div", { class: "print-view" }, h("h1", {}, title), h("img", { src: url, alt: title }));
+      document.body.append(view);
+      await view.querySelector("img").decode().catch(() => {});
+      const cleanup = () => {
+        view.remove();
+        URL.revokeObjectURL(url);
+        window.removeEventListener("afterprint", cleanup);
+      };
+      window.addEventListener("afterprint", cleanup);
+      window.print();
+      // Some browsers return from print() before the dialog closes and never fire afterprint.
+      setTimeout(() => document.body.contains(view) && cleanup(), 60_000);
+    },
+  });
   c({ id: "app.settings", label: "Settings", category: "App", aliases: ["preferences", "theme"], keys: ["Mod+,"], run: async () => (await dialogs()).openSettings(app) });
   c({ id: "app.shortcuts", label: "Keyboard shortcuts", category: "Help", aliases: ["help", "keys"], keys: ["?"], run: async () => (await dialogs()).openShortcuts(app) });
   c({ id: "app.templates", label: "New board from template…", category: "File", run: async () => (await dialogs()).openTemplates(app) });

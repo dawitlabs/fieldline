@@ -88,6 +88,46 @@ function hatchFill(ctx, commands, el) {
   ctx.restore();
 }
 
+const pathCache = new WeakMap();
+
+/**
+ * Path2D for a command list, cached by the (immutable, itself cached) commands array, so a shape
+ * that did not change is never re-traced. Falls back to tracing on contexts without Path2D.
+ */
+function pathOf(commands) {
+  if (typeof Path2D === "undefined") return null;
+  let p = pathCache.get(commands);
+  if (!p) {
+    p = new Path2D();
+    tracePath(p, commands);
+    pathCache.set(commands, p);
+  }
+  return p;
+}
+
+function fillCommands(ctx, commands) {
+  const p = pathOf(commands);
+  if (p) ctx.fill(p);
+  else {
+    ctx.beginPath();
+    tracePath(ctx, commands);
+    ctx.fill();
+  }
+}
+
+function strokeCommands(ctx, commands) {
+  const p = pathOf(commands);
+  if (p) ctx.stroke(p);
+  else {
+    ctx.beginPath();
+    tracePath(ctx, commands);
+    ctx.stroke();
+  }
+}
+
+/** Screen size (px) below which shapes draw as a plain block: details are invisible there anyway. */
+export const LOD_BLOCK_PX = 6;
+
 function applyStroke(ctx, style) {
   ctx.strokeStyle = style.stroke;
   ctx.lineWidth = style.strokeWidth;
@@ -109,7 +149,7 @@ export function paintElement(ctx, el, env) {
   const m = elementMatrix(el);
   ctx.transform(m[0], m[1], m[2], m[3], m[4], m[5]);
   if (def.paint) def.paint(ctx, el, env);
-  else if (el.type === "freehand") paintFreehand(ctx, el);
+  else if (el.type === "freehand") paintFreehand(ctx, el, env);
   else if (el.type === "image") paintImage(ctx, el, env);
   else paintGeometry(ctx, el, env, def);
   ctx.restore();
@@ -118,43 +158,33 @@ export function paintElement(ctx, el, env) {
 function paintGeometry(ctx, el, env, def) {
   const g = localGeometry(el, env.registry);
   if (!g) return;
-  const tiny = env.zoom * Math.max(el.w, el.h) < 2;
-  if (tiny) {
+  if (env.zoom * Math.max(el.w, el.h) < LOD_BLOCK_PX && !env.exporting) {
     ctx.fillStyle = el.style.fill !== "transparent" ? el.style.fill : el.style.stroke;
+    ctx.globalAlpha *= el.style.fill !== "transparent" ? 1 : 0.5;
     ctx.fillRect(0, 0, Math.max(el.w, 1 / env.zoom), Math.max(el.h, 1 / env.zoom));
     return;
   }
   if (g.fill && el.style.fill !== "transparent") {
     if (el.style.fillStyle === "hatch") hatchFill(ctx, g.fill, el);
     else {
-      ctx.beginPath();
-      tracePath(ctx, g.fill);
       ctx.fillStyle = el.style.fill;
-      ctx.fill();
+      fillCommands(ctx, g.fill);
     }
   }
   if (el.style.strokeWidth > 0 && el.style.stroke !== "transparent") {
     applyStroke(ctx, el.style);
     if (g.stroke) {
       if (el.style.sketch) strokeSketch(ctx, g.stroke, el);
-      else {
-        ctx.beginPath();
-        tracePath(ctx, g.stroke);
-        ctx.stroke();
-      }
+      else strokeCommands(ctx, g.stroke);
     }
     for (const x of g.extra ?? []) {
       if (x.fill) {
-        ctx.beginPath();
-        tracePath(ctx, x.commands);
         ctx.fillStyle = el.style.stroke;
-        ctx.fill();
+        fillCommands(ctx, x.commands);
       }
       if (x.stroke) {
         ctx.setLineDash(x.dash ? [6, 5] : dashFor(el.style));
-        ctx.beginPath();
-        tracePath(ctx, x.commands);
-        ctx.stroke();
+        strokeCommands(ctx, x.commands);
       }
     }
   }
@@ -255,9 +285,17 @@ export function freehandOutline(points, size) {
   return [...left, ...right.reverse()];
 }
 
-function paintFreehand(ctx, el) {
+const freehandCache = new WeakMap();
+
+function paintFreehand(ctx, el, env) {
   const pts = el.data.points;
   const size = el.style.strokeWidth;
+  if (env && env.zoom * Math.max(el.w, el.h) < LOD_BLOCK_PX && !env.exporting) {
+    ctx.fillStyle = el.style.stroke;
+    ctx.globalAlpha *= 0.5;
+    ctx.fillRect(0, 0, Math.max(el.w, 1 / env.zoom), Math.max(el.h, 1 / env.zoom));
+    return;
+  }
   ctx.fillStyle = el.style.stroke;
   ctx.strokeStyle = el.style.stroke;
   if (el.data.highlighter) {
@@ -286,16 +324,26 @@ function paintFreehand(ctx, el) {
     }
     return;
   }
-  const outline = freehandOutline(pts, size);
-  ctx.beginPath();
-  ctx.moveTo(outline[0].x, outline[0].y);
-  for (let i = 1; i < outline.length - 1; i++) {
-    const mx = (outline[i].x + outline[i + 1].x) / 2;
-    const my = (outline[i].y + outline[i + 1].y) / 2;
-    ctx.quadraticCurveTo(outline[i].x, outline[i].y, mx, my);
+  let path = freehandCache.get(el);
+  if (!path) {
+    const outline = freehandOutline(pts, size);
+    path = typeof Path2D !== "undefined" ? new Path2D() : null;
+    const target = path ?? ctx;
+    if (!path) ctx.beginPath();
+    target.moveTo(outline[0].x, outline[0].y);
+    for (let i = 1; i < outline.length - 1; i++) {
+      const mx = (outline[i].x + outline[i + 1].x) / 2;
+      const my = (outline[i].y + outline[i + 1].y) / 2;
+      target.quadraticCurveTo(outline[i].x, outline[i].y, mx, my);
+    }
+    target.closePath();
+    if (!path) {
+      ctx.fill();
+      return;
+    }
+    freehandCache.set(el, path);
   }
-  ctx.closePath();
-  ctx.fill();
+  ctx.fill(path);
 }
 
 function paintImage(ctx, el, env) {
@@ -408,6 +456,17 @@ export function paintConnector(ctx, el, env) {
   const route = connectorRoute(el, env);
   if (!route) return;
   const style = el.style;
+  if (env.zoom < 0.12 && !env.exporting) {
+    ctx.save();
+    ctx.globalAlpha *= style.opacity * 0.6;
+    ctx.strokeStyle = style.stroke;
+    ctx.lineWidth = 1 / env.zoom;
+    ctx.beginPath();
+    route.points.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
   ctx.save();
   ctx.globalAlpha *= style.opacity;
   applyStroke(ctx, style);

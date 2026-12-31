@@ -58,6 +58,7 @@ export async function exportPng(editor, opts = {}) {
     background: store.meta.background,
     frameTitleColor: editor.theme.frameTitle,
     editingId: null,
+    exporting: true,
   };
   for (const id of order) {
     const el = store.get(id);

@@ -204,6 +204,14 @@
 }
 
 @layer utilities {
+  @media (max-width: 1100px) {
+    .doc-title { max-width: 170px; }
+    .save-state { font-size: 0; gap: 0; padding: 0 8px; }
+    .save-state::before { width: 9px; height: 9px; }
+  }
+  @media (pointer: coarse) {
+    .minimap { left: calc(318px + var(--safe-left)); }
+  }
   @media (max-width: 760px) {
     .rail, .navbar .hide-mobile, .actionbar .hide-mobile, .docbar .hide-mobile, .minimap { display: none !important; }
     .docbar { right: calc(10px + var(--safe-right)); left: calc(10px + var(--safe-left)); padding-right: 3px; }
@@ -220,7 +228,7 @@
     .banner { top: calc(60px + var(--safe-top)); }
     .search input { width: 100%; }
     .library-tools { width: 100%; }
-    .library-tools .search { flex: 1; }
+    .library-tools .search { flex: 1 1 100%; }
     .library-inner { padding-left: var(--space-3); padding-right: var(--space-3); }
     .board-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
   }

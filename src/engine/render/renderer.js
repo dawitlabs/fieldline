@@ -1,6 +1,6 @@
 import { expand, intersects } from "../geometry/bounds.js";
 import { gridStep, viewportBounds } from "../scene/camera.js";
-import { paintElement } from "./painter.js";
+import { LOD_BLOCK_PX, paintElement } from "./painter.js";
 
 /**
  * Owns the scene and overlay canvases of one editor and a single requestAnimationFrame scheduler.
@@ -157,8 +157,17 @@ export class Renderer {
         }
       }
       if (clip && !clip.frames.every((f) => intersects(scene.bounds(el.id), { minX: f.x, minY: f.y, maxX: f.x + f.w, maxY: f.y + f.h })) && !preview?.overrides.has(id)) continue;
-      paintElement(ctx, el, env);
       drawn++;
+      // Fast path for shapes only a few pixels big: one world-space rectangle, no save/transform.
+      if (el.rotation === 0 && el.type !== "connector" && el.type !== "frame" && el.type !== "image" && cam.zoom * Math.max(el.w, el.h) < LOD_BLOCK_PX && !registry.get(el.type)?.derivedBounds) {
+        const filled = el.style.fill !== "transparent";
+        ctx.globalAlpha = el.style.opacity * (filled ? 1 : 0.5);
+        ctx.fillStyle = filled ? el.style.fill : el.style.stroke;
+        ctx.fillRect(el.x, el.y, Math.max(el.w, 1 / cam.zoom), Math.max(el.h, 1 / cam.zoom));
+        ctx.globalAlpha = 1;
+        continue;
+      }
+      paintElement(ctx, el, env);
     }
     if (currentClip) ctx.restore();
     this.stats.visible = drawn;

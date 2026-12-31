@@ -19,7 +19,7 @@ Handoff file between sessions. Updated 2027-01-01.
 
 1. Unit tests for formats: hostile native imports, SVG export escaping, SVG import whitelist, Mermaid round trip, graph export, layouts.
 2. Browser E2E suite in tests/browser (journey 1 architecture diagram, library, multi-tab conflict, offline reload, export dimensions, keyboard-only flow, touch pinch).
-3. Benchmarks S0–S4 on this laptop (it is the reference HP EliteBook i5-6300U).
+3. Benchmarks S0 to S4 on this laptop (it is the reference HP EliteBook i5-6300U).
 4. Docs: README, ADRs, acceptance matrix, security, format, API, performance, learning guide, CONTRIBUTING, CHANGELOG.
 5. Embed and extension examples; CI workflow; dependency and size scripts.
 

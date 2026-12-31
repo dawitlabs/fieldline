@@ -120,7 +120,7 @@ export function flattenCubic(p0, p1, p2, p3, tolerance = 0.5) {
   return out;
 }
 
-/** Ramer–Douglas–Peucker, iterative to avoid stack overflow on very long strokes. */
+/** Ramer-Douglas-Peucker, iterative to avoid stack overflow on very long strokes. */
 export function simplify(points, tolerance) {
   if (points.length <= 2) return points.slice();
   const keep = new Uint8Array(points.length);

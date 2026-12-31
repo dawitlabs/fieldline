@@ -324,7 +324,7 @@ export class App {
   async #save() {
     const editor = this.editor;
     const id = this.board.id;
-    const snapshot = editor.getSnapshot();
+    const snapshot = editor.getPersistenceSnapshot();
     const seq = await this.repo.saveBoard(id, snapshot, this.saveSeq);
     if (this.board?.id !== id) return;
     this.saveSeq = seq;

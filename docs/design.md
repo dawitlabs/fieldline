@@ -32,7 +32,7 @@ Board colours are separate from the UI theme: a board stores its own background,
 
 Type: the system UI stack for chrome (no webfont download), `ui-monospace` for numbers, the same stacks offered on the board as Sans, Serif and Mono.
 
-Spacing: 4px base (4, 8, 12, 16, 24, 32). Control height 32px desktop, 44px touch targets on coarse pointers. Motion: 120–160ms ease-out for panels and menus, none during direct manipulation, all disabled under `prefers-reduced-motion`.
+Spacing: 4px base (4, 8, 12, 16, 24, 32). Control height 32px desktop, 44px touch targets on coarse pointers. Motion: 120 to 160ms ease-out for panels and menus, none during direct manipulation, all disabled under `prefers-reduced-motion`.
 
 ## Layout
 

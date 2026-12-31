@@ -189,8 +189,34 @@ export class Editor {
 
   // Document ----------------------------------------------------------------------------------
 
+  /** Refines deferred connector routes in small chunks so large boards stay responsive. */
+  #scheduleRefine() {
+    if (this.#refineTimer || !this.scene.pendingRefine.size) return;
+    // Idle callbacks run only after frames are painted, so refinement never steals frame time.
+    const idle = typeof requestIdleCallback === "function";
+    const schedule = (fn) => (idle ? requestIdleCallback(fn, { timeout: 1000 }) : setTimeout(fn, 16));
+    const step = (deadline) => {
+      this.#refineTimer = 0;
+      if (this.disposed) return;
+      // Interaction first: wait while the camera moves or a gesture is running.
+      if (performance.now() - this.#lastViewChange < 250 || (this.input && this.input.mode !== "idle")) {
+        this.#refineTimer = setTimeout(() => (this.#refineTimer = schedule(step)), 150);
+        return;
+      }
+      const budget = deadline?.timeRemaining ? Math.max(2, Math.min(12, deadline.timeRemaining() - 1)) : 6;
+      const more = this.scene.refineSome(budget);
+      this.renderer.invalidate("scene");
+      if (more) this.#refineTimer = schedule(step);
+    };
+    this.#refineTimer = schedule(step);
+  }
+
+  #refineTimer = 0;
+  #lastViewChange = 0;
+
   #onCommit(event) {
     this.scene.apply(event);
+    this.#scheduleRefine();
     if (!event.reset) {
       const removed = [];
       for (const [id, [, after]] of event.changes.elements) if (!after) removed.push(id);
@@ -218,6 +244,14 @@ export class Editor {
     if (camera) this.setCamera(camera);
     else if (fit) this.fit("all", { animate: false, maxZoom: 1 });
     this.emit("load", { id: this.store.meta.id });
+  }
+
+  /**
+   * Snapshot for persistence: frozen element objects by reference (no copy). Only for consumers
+   * that serialize immediately, such as IndexedDB, which structured-clones on write.
+   */
+  getPersistenceSnapshot() {
+    return this.store.persistenceSnapshot();
   }
 
   /** Detached, plain JSON-safe snapshot of the document. Mutating it does not affect the editor. */
@@ -518,6 +552,7 @@ export class Editor {
     }
     if (camerasEqual(next, this.camera)) return;
     this.camera = next;
+    this.#lastViewChange = performance.now();
     this.renderer.invalidate("all");
     this.textEditor.reposition();
     this.emit("camera", this.getCamera());
@@ -828,6 +863,8 @@ export class Editor {
   /** Releases listeners, observers, animation frames, caches and DOM. Safe to call twice. */
   dispose() {
     if (this.disposed) return;
+    if (typeof cancelIdleCallback === "function") cancelIdleCallback(this.#refineTimer);
+    clearTimeout(this.#refineTimer);
     this.#stopCameraAnimation();
     this.input?.dispose();
     this.textEditor?.dispose();

@@ -393,6 +393,15 @@ export class DocumentStore {
     for (const l of [...this.#listeners]) l({ reset: true, revision: this.revision, changes: emptyChangeSet() });
   }
 
+  /** Frozen elements by reference, in paint order. Safe only for immediate serialization. */
+  persistenceSnapshot() {
+    return {
+      meta: this.meta,
+      elements: this.paintOrder().map((id) => this.elements.get(id)),
+      assets: [...this.assets.values()],
+    };
+  }
+
   /** Detached plain snapshot, safe to hand to exporters, workers and integrators. */
   snapshot() {
     return {

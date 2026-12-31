@@ -204,67 +204,79 @@ const uniqSorted = (vals) => [...new Set(vals.map((v) => Math.round(v * 1000) / 
  * MAX_EXPANSIONS; returns null when no path is found within the budget.
  */
 export function orthogonalSearch(a, b, rects, startDir = null, endDir = null) {
-  let xs = uniqSorted([a.x, b.x, (a.x + b.x) / 2, ...rects.flatMap((r) => [r.minX, r.maxX])]);
-  let ys = uniqSorted([a.y, b.y, (a.y + b.y) / 2, ...rects.flatMap((r) => [r.minY, r.maxY])]);
+  const xs = uniqSorted([a.x, b.x, (a.x + b.x) / 2, ...rects.flatMap((r) => [r.minX, r.maxX])]);
+  const ys = uniqSorted([a.y, b.y, (a.y + b.y) / 2, ...rects.flatMap((r) => [r.minY, r.maxY])]);
   if (xs.length > MAX_AXIS_CANDIDATES || ys.length > MAX_AXIS_CANDIDATES) return null;
-  const free = (x, y) => !rects.some((r) => rectContainsStrict(r, { x, y }));
-  const xi = new Map(xs.map((v, i) => [v, i]));
-  const yi = new Map(ys.map((v, i) => [v, i]));
-  const key = (ix, iy, dir) => (iy * xs.length + ix) * 5 + dir;
+  const W = xs.length;
+  const H = ys.length;
+  const inside = (x, y) => rects.some((r) => rectContainsStrict(r, { x, y }));
+  // The grid contains every obstacle edge, so a segment between neighbouring grid points is
+  // blocked exactly when its midpoint is inside an obstacle: precompute it once per search.
+  const freeNode = new Uint8Array(W * H);
+  const freeRight = new Uint8Array(W * H);
+  const freeDown = new Uint8Array(W * H);
+  for (let j = 0; j < H; j++) {
+    for (let i = 0; i < W; i++) {
+      const k = j * W + i;
+      freeNode[k] = inside(xs[i], ys[j]) ? 0 : 1;
+      if (i + 1 < W) freeRight[k] = inside((xs[i] + xs[i + 1]) / 2, ys[j]) ? 0 : 1;
+      if (j + 1 < H) freeDown[k] = inside(xs[i], (ys[j] + ys[j + 1]) / 2) ? 0 : 1;
+    }
+  }
   const r3 = (v) => Math.round(v * 1000) / 1000;
-  const sx = xi.get(r3(a.x));
-  const sy = yi.get(r3(a.y));
-  const tx = xi.get(r3(b.x));
-  const ty = yi.get(r3(b.y));
-  if (sx === undefined || sy === undefined || tx === undefined || ty === undefined) return null;
-  const DIRS = [
-    [1, 0],
-    [-1, 0],
-    [0, 1],
-    [0, -1],
-  ];
+  const sx = xs.indexOf(r3(a.x));
+  const sy = ys.indexOf(r3(a.y));
+  const tx = xs.indexOf(r3(b.x));
+  const ty = ys.indexOf(r3(b.y));
+  if (sx < 0 || sy < 0 || tx < 0 || ty < 0) return null;
+  const DX = [1, -1, 0, 0];
+  const DY = [0, 0, 1, -1];
   const dirIndex = (d) => (!d ? 4 : d.x > 0 ? 0 : d.x < 0 ? 1 : d.y > 0 ? 2 : 3);
   const startD = dirIndex(startDir);
   const endD = endDir ? dirIndex({ x: -endDir.x, y: -endDir.y }) : 4;
+  const states = W * H * 5;
+  const best = new Float64Array(states).fill(Infinity);
+  const prev = new Int32Array(states).fill(-1);
   const h = (ix, iy) => Math.abs(xs[ix] - b.x) + Math.abs(ys[iy] - b.y);
   const heap = new Heap();
-  const best = new Map();
-  const prev = new Map();
   let seq = 0;
-  const startKey = key(sx, sy, startD);
-  best.set(startKey, 0);
-  heap.push({ f: h(sx, sy), g: 0, ix: sx, iy: sy, dir: startD, k: startKey, seq: seq++ });
+  const startKey = (sy * W + sx) * 5 + startD;
+  best[startKey] = 0;
+  heap.push({ f: h(sx, sy), g: 0, k: startKey, seq: seq++ });
   let expansions = 0;
   while (heap.size) {
     const cur = heap.pop();
-    if (cur.g > (best.get(cur.k) ?? Infinity)) continue;
-    if (cur.ix === tx && cur.iy === ty) {
-      const pts = [{ x: xs[cur.ix], y: ys[cur.iy] }];
-      let k = cur.k;
-      while (prev.has(k)) {
-        const p = prev.get(k);
-        pts.push({ x: xs[p.ix], y: ys[p.iy] });
-        k = p.k;
+    if (cur.g > best[cur.k]) continue;
+    const dir = cur.k % 5;
+    const cell = (cur.k - dir) / 5;
+    const ix = cell % W;
+    const iy = (cell - ix) / W;
+    if (ix === tx && iy === ty) {
+      const pts = [];
+      for (let k = cur.k; k >= 0; k = prev[k]) {
+        const c = (k - (k % 5)) / 5;
+        pts.push({ x: xs[c % W], y: ys[(c - (c % W)) / W] });
       }
       return pts.reverse();
     }
     if (++expansions > MAX_EXPANSIONS) return null;
     for (let d = 0; d < 4; d++) {
-      if (cur.dir !== 4 && (cur.dir ^ 1) === d) continue;
-      const nx = cur.ix + DIRS[d][0];
-      const ny = cur.iy + DIRS[d][1];
-      if (nx < 0 || ny < 0 || nx >= xs.length || ny >= ys.length) continue;
-      const from = { x: xs[cur.ix], y: ys[cur.iy] };
-      const to = { x: xs[nx], y: ys[ny] };
-      if (!free(to.x, to.y) || segmentBlocked(from, to, rects)) continue;
-      let g = cur.g + Math.abs(to.x - from.x) + Math.abs(to.y - from.y);
-      if (cur.dir !== 4 && cur.dir !== d) g += BEND_PENALTY;
+      if (dir !== 4 && (dir ^ 1) === d) continue;
+      const nx = ix + DX[d];
+      const ny = iy + DY[d];
+      if (nx < 0 || ny < 0 || nx >= W || ny >= H) continue;
+      const nk = ny * W + nx;
+      if (!freeNode[nk]) continue;
+      const edgeFree = d === 0 ? freeRight[cell] : d === 1 ? freeRight[nk] : d === 2 ? freeDown[cell] : freeDown[nk];
+      if (!edgeFree) continue;
+      let g = cur.g + Math.abs(xs[nx] - xs[ix]) + Math.abs(ys[ny] - ys[iy]);
+      if (dir !== 4 && dir !== d) g += BEND_PENALTY;
       if (nx === tx && ny === ty && endD !== 4 && d !== endD) g += BEND_PENALTY * 2;
-      const k = key(nx, ny, d);
-      if (g < (best.get(k) ?? Infinity)) {
-        best.set(k, g);
-        prev.set(k, { ix: cur.ix, iy: cur.iy, k: cur.k });
-        heap.push({ f: g + h(nx, ny), g, ix: nx, iy: ny, dir: d, k, seq: seq++ });
+      const k = nk * 5 + d;
+      if (g < best[k]) {
+        best[k] = g;
+        prev[k] = cur.k;
+        heap.push({ f: g + h(nx, ny), g, k, seq: seq++ });
       }
     }
   }
@@ -272,6 +284,56 @@ export function orthogonalSearch(a, b, rects, startDir = null, endDir = null) {
 }
 
 const offset = (p, d, len) => (d ? { x: p.x + d.x * len, y: p.y + d.y * len } : p);
+
+/**
+ * Cheap candidates first: one-bend and two-bend elbows between the stub points. Most diagram
+ * connectors have a clear simple route, so the A* search only runs when every candidate is
+ * blocked. Candidates are tried in a fixed order and scored like the search (length + bends).
+ */
+export function simpleOrthogonal(a, b, rects, startDir, endDir) {
+  const mx = (a.x + b.x) / 2;
+  const my = (a.y + b.y) / 2;
+  const candidates = [
+    [a, { x: b.x, y: a.y }, b],
+    [a, { x: a.x, y: b.y }, b],
+    [a, { x: mx, y: a.y }, { x: mx, y: b.y }, b],
+    [a, { x: a.x, y: my }, { x: b.x, y: my }, b],
+  ];
+  let best = null;
+  let bestCost = Infinity;
+  for (const c of candidates) {
+    const pts = dedupePoints(c);
+    let ok = true;
+    let cost = 0;
+    for (let i = 1; i < pts.length; i++) {
+      if (segmentBlocked(pts[i - 1], pts[i], rects)) {
+        ok = false;
+        break;
+      }
+      cost += Math.abs(pts[i].x - pts[i - 1].x) + Math.abs(pts[i].y - pts[i - 1].y);
+    }
+    if (!ok) continue;
+    cost += (pts.length - 2) * BEND_PENALTY;
+    // Leaving against the exit direction or entering against the entry direction doubles back
+    // along the stub; penalize it like the search does.
+    if (startDir && pts.length > 1) {
+      const d = { x: Math.sign(pts[1].x - pts[0].x), y: Math.sign(pts[1].y - pts[0].y) };
+      if (d.x === -startDir.x && d.y === -startDir.y) cost += BEND_PENALTY * 4;
+      else if (d.x !== startDir.x || d.y !== startDir.y) cost += BEND_PENALTY;
+    }
+    if (endDir && pts.length > 1) {
+      const n = pts.length;
+      const d = { x: Math.sign(pts[n - 1].x - pts[n - 2].x), y: Math.sign(pts[n - 1].y - pts[n - 2].y) };
+      if (d.x === endDir.x && d.y === endDir.y) cost += BEND_PENALTY * 4;
+      else if (d.x !== -endDir.x || d.y !== -endDir.y) cost += BEND_PENALTY;
+    }
+    if (cost < bestCost - 1e-9) {
+      bestCost = cost;
+      best = pts;
+    }
+  }
+  return best;
+}
 
 /**
  * Computes the route of a connector.
@@ -343,7 +405,7 @@ export function computeRoute(conn, get, registry, queryObstacles = null, boundsO
       .filter((r) => !rectContainsStrict(r, s1) && !rectContainsStrict(r, e1))
       .slice(0, 20);
   }
-  const mid = orthogonalSearch(s1, e1, rects, ends.startDir, ends.endDir);
+  const mid = simpleOrthogonal(s1, e1, rects, ends.startDir, ends.endDir) ?? orthogonalSearch(s1, e1, rects, ends.startDir, ends.endDir);
   if (mid) return { points: dedupePoints([start, ...mid, end]), curve: null, start, end };
   const horizontalFirst = ends.startDir ? ends.startDir.x !== 0 : Math.abs(e1.x - s1.x) >= Math.abs(e1.y - s1.y);
   const fallback = dedupePoints([start, s1, ...elbow(s1, e1, horizontalFirst).slice(1, -1), e1, end]);
