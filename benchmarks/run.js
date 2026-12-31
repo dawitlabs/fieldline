@@ -56,7 +56,7 @@ const env = {
   viewport: "1366x768 @1x",
 };
 mkdirSync(join(ROOT, "benchmarks/results"), { recursive: true });
-const file = join(ROOT, "benchmarks/results", `${env.date.slice(0, 10)}-${commit}.json`);
+const file = join(ROOT, "benchmarks/results", `${env.date.replace(/[:.]/g, "-")}-${commit}.json`);
 writeFileSync(file, JSON.stringify({ env, results }, null, 2));
 console.log(`\n${env.cpu}, ${env.cores} threads, ${env.memoryGB} GB, ${env.os}, ${env.browser}`);
 console.log(`Raw results: ${file}`);
