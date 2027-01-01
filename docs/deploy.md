@@ -29,7 +29,7 @@ Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'
 Strict-Transport-Security: max-age=63072000; includeSubDomains
 X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN
-Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
 Referrer-Policy: no-referrer
 Cross-Origin-Opener-Policy: same-origin
 ```
