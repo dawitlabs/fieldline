@@ -42,7 +42,8 @@ async function signedIn({ user = "ada", socket = "refuse", viewport } = {}) {
       ws.close({ code: 1011, reason: "unreachable" });
     });
   }
-  await run.context.addInitScript((name) => localStorage.setItem("fieldline:prefs", JSON.stringify({ ...JSON.parse(localStorage.getItem("fieldline:prefs") ?? "{}"), account: name, seenWelcome: true })), user);
+  // Firefox also runs init scripts on about:blank, where localStorage throws.
+  await run.context.addInitScript((name) => location.protocol.startsWith("http") && localStorage.setItem("fieldline:prefs", JSON.stringify({ ...JSON.parse(localStorage.getItem("fieldline:prefs") ?? "{}"), account: name, seenWelcome: true })), user);
   return { ...run, api, cloud, me, sockets };
 }
 

@@ -27,6 +27,15 @@ export function addUser(state, username, password) {
 const codesFor = (username) => Array.from({ length: 10 }, (_, i) => `${username.slice(0, 4).padEnd(4, "x")}-${String(1000 + i)}-code`);
 const iso = () => new Date().toISOString();
 
+const reportedBodies = new WeakMap();
+
+/** The body the page reported for the oldest unanswered `method path` API request, for stubs layered over this one. */
+export function takeReportedBody(context, method, path) {
+  const bodies = reportedBodies.get(context) ?? [];
+  const i = bodies.findIndex((b) => b.method === method && b.path === path);
+  return i < 0 ? null : bodies.splice(i, 1)[0].body;
+}
+
 export async function stubApi(context, state, { signedInAs = null } = {}) {
   const me = { username: signedInAs, sessionId: null };
   if (signedInAs) startSession(state.users.get(signedInAs));
@@ -43,6 +52,7 @@ export async function stubApi(context, state, { signedInAs = null } = {}) {
   // Firefox over WebDriver BiDi gives routed requests no body, so the page reports each API body
   // through a binding before the request leaves; Chromium's own postData is used when present.
   const bodies = [];
+  reportedBodies.set(context, bodies);
   await context.exposeBinding("__flApiBody", (_, method, path, body) => bodies.push({ method, path, body }));
   await context.addInitScript(() => {
     const send = window.fetch.bind(window);
@@ -52,10 +62,7 @@ export async function stubApi(context, state, { signedInAs = null } = {}) {
       return send(input, init);
     };
   });
-  const takeBody = (method, path) => {
-    const i = bodies.findIndex((b) => b.method === method && b.path === path);
-    return i < 0 ? null : bodies.splice(i, 1)[0].body;
-  };
+  const takeBody = (method, path) => takeReportedBody(context, method, path);
 
   const current = () => (me.username && state.users.get(me.username)?.sessions.some((s) => s.id === me.sessionId) ? state.users.get(me.username) : null);
 

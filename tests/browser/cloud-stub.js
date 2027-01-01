@@ -1,3 +1,5 @@
+import { takeReportedBody } from "./api-stub.js";
+
 /**
  * In-memory stand-in for the cloud board routes of docs/product-plan.md section D (boards, members,
  * invitations, notifications, comments, versions, tickets), layered over api-stub.js: anything it
@@ -33,7 +35,8 @@ export async function stubCloud(context, state, me) {
     const req = route.request();
     const path = new URL(req.url()).pathname.replace(/^.*?\/api\//, "");
     const method = req.method();
-    const raw = req.postData();
+    const reported = takeReportedBody(context, method, path);
+    const raw = req.postData() ?? reported;
     const body = raw ? JSON.parse(raw) : null;
     state.calls.push({ method, path, body });
     const send = (status, json) => route.fulfill({ status, headers: { "Content-Type": "application/json", "X-Request-Id": `cloud_${state.calls.length}` }, body: json === undefined ? "" : JSON.stringify(json) });
