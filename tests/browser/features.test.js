@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
-import { BASE, drag, launch, startServer } from "./harness.js";
+import { APP, BASE, drag, launch, startServer } from "./harness.js";
 
 let server;
 before(async () => {
@@ -10,7 +10,7 @@ after(() => server?.kill());
 
 const ed = (page, fn, arg) => page.evaluate(fn, arg);
 async function open(page) {
-  await page.goto(`${BASE}?debug#/new`);
+  await page.goto(`${APP}?debug#/new`);
   await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved", null, { timeout: 8000 });
   await page.focus(".fl-editor");
 }

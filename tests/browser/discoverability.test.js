@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, describe, it } from "node:test";
-import { BASE, launch, startServer } from "./harness.js";
+import { APP, BASE, launch, startServer } from "./harness.js";
 
 let server;
 before(async () => {
@@ -12,7 +12,7 @@ after(() => server?.kill());
 const ed = (page, fn, arg) => page.evaluate(fn, arg);
 
 async function open(page, hash = "#/new") {
-  await page.goto(`${BASE}?debug${hash}`);
+  await page.goto(`${APP}?debug${hash}`);
   await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved", null, { timeout: 8000 });
 }
 
@@ -67,7 +67,7 @@ describe("discoverability", () => {
   it("a first visit offers three ways in, the example teaches the graph, and returning visitors skip it", { timeout: 60_000 }, async () => {
     const { browser, page, errors } = await launch();
     try {
-      await page.goto(`${BASE}?debug`);
+      await page.goto(`${APP}?debug`);
       await page.waitForSelector(".welcome h1");
       const choices = await page.$$eval(".welcome-choice strong", (els) => els.map((el) => el.textContent));
       assert.deepEqual(choices, ["Start drawing", "Design a software system", "Explore an example"]);
@@ -83,7 +83,7 @@ describe("discoverability", () => {
       const traced = await ed(page, () => window.fieldline.editor.getSelectedElements().map((x) => x.text).filter(Boolean).sort());
       assert.ok(traced.includes("order-events") && traced.includes("Primary DB"), `downstream of Orders service is selected (${traced.join(", ")})`);
 
-      await page.goto(`${BASE}?debug#/`);
+      await page.goto(`${APP}?debug#/`);
       await page.reload();
       await page.waitForFunction(() => window.fieldline?.editor || document.querySelector(".board-grid"));
       assert.equal(await page.$(".welcome"), null, "a returning visitor never sees the welcome again");
@@ -161,7 +161,7 @@ describe("discoverability", () => {
         e.createElement("service", { x: 0, y: 900, text: "Bottom" });
       });
       await page.waitForFunction(() => window.fieldline.saveQueue.state === "saved" && !window.fieldline.saveQueue.dirty);
-      await page.goto(`${BASE}?debug#/library`);
+      await page.goto(`${APP}?debug#/library`);
       await page.waitForSelector(".board-thumb img", { timeout: 8000 });
       await page.waitForFunction(() => document.querySelector(".board-thumb img").complete);
       const fit = await page.$eval(".board-thumb img", (img) => {

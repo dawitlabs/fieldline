@@ -4,5 +4,6 @@ tests
 benchmarks
 scripts
 .github
-pnpm-lock.yaml
 realtime
+.claude
+site/pages

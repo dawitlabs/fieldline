@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
-import { BASE, evidencePath, launch, startServer } from "./harness.js";
+import { APP, BASE, evidencePath, launch, startServer } from "./harness.js";
 
 let server;
 before(async () => {
@@ -11,7 +11,7 @@ after(() => server?.kill());
 const ed = (page, fn, arg) => page.evaluate(fn, arg);
 
 async function open(page, hash = "#/new") {
-  await page.goto(`${BASE}?debug${hash}`);
+  await page.goto(`${APP}?debug${hash}`);
   await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved", null, { timeout: 8000 });
 }
 
@@ -28,7 +28,7 @@ describe("board library", () => {
         const repo = window.fieldline.repo;
         await repo.renameBoard(id, "Payments platform");
       }, id);
-      await page.goto(`${BASE}?debug#/library`);
+      await page.goto(`${APP}?debug#/library`);
       await page.waitForSelector(".board-card strong");
       assert.ok((await page.textContent(".board-grid")).includes("Payments platform"));
       await page.click('button[aria-label="Actions for Payments platform"]');
@@ -61,7 +61,7 @@ describe("multi-tab safety", () => {
       const second = await context.newPage();
       const errors2 = [];
       second.on("pageerror", (e) => errors2.push(String(e)));
-      await second.goto(`${BASE}?debug${hash}`);
+      await second.goto(`${APP}?debug${hash}`);
       await second.waitForFunction(() => window.fieldline?.editor);
       await second.waitForFunction(() => window.fieldline.readOnlyReason === "other-tab");
       assert.equal(await ed(second, () => window.fieldline.editor.readOnly), true);

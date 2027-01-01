@@ -17,7 +17,7 @@ function showFallback(error) {
   note.className = "demo-error";
   note.textContent = "The live editor could not start in this browser, so here is a screenshot of it instead.";
   const img = document.createElement("img");
-  img.src = "img/connectors.png";
+  img.src = "/site/img/connectors.png";
   img.alt = "The Fieldline editor showing a web service architecture diagram.";
   host.append(note, img);
   for (const b of [undo, fit, reset]) b.disabled = true;

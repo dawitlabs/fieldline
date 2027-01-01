@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1d21" media="(prefers-color-scheme: dark)">
+<title>Architecture · Fieldline</title>
+<meta name="description" content="How Fieldline is built: the engine, the app shell, storage and the key algorithms.">
+<link rel="canonical" href="https://fieldline.dawit.lol/docs/architecture">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fieldline">
+<meta property="og:title" content="Architecture · Fieldline">
+<meta property="og:description" content="How Fieldline is built: the engine, the app shell, storage and the key algorithms.">
+<meta property="og:url" content="https://fieldline.dawit.lol/docs/architecture">
+<meta property="og:image" content="https://fieldline.dawit.lol/site/img/og/docs-architecture.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fieldline (beta): Architecture, with a diagram drawn in the editor.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Architecture · Fieldline">
+<meta name="twitter:description" content="How Fieldline is built: the engine, the app shell, storage and the key algorithms.">
+<meta name="twitter:image" content="https://fieldline.dawit.lol/site/img/og/docs-architecture.png">
+<link rel="icon" href="/public/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles/tokens.css">
+<link rel="stylesheet" href="/site/site.css">
+<script src="/site/boot.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="/" aria-label="Fieldline beta, home">
+      <img src="/public/icons/icon.svg" alt="" width="28" height="28">
+      <span>Fieldline</span>
+      <span class="beta-tag">Beta</span>
+    </a>
+    <nav class="top-nav" aria-label="Main">
+        <a href="/features">Features</a>
+        <a href="/templates">Templates</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs" aria-current="page">Docs</a>
+    </nav>
+    <div class="top-actions">
+      <a class="top-link" href="/app#/signin">Sign in</a>
+      <a class="btn btn-primary btn-small" href="/app">Open Fieldline</a>
+    </div>
+    <details class="top-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+      <nav class="top-menu-panel" aria-label="Main">
+        <a href="/features">Features</a>
+        <a href="/templates">Templates</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs" aria-current="page">Docs</a>
+        <a href="/app#/signin">Sign in</a>
+        <a class="btn btn-primary" href="/app">Open Fieldline</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="doc-layout wrap">
+  <nav class="doc-nav" aria-label="Documentation">
+    <p class="doc-nav-title">Docs</p>
+    <ul>
+      <li><a href="/docs">User guide</a></li>
+      <li><a href="/docs/file-format">File format</a></li>
+      <li><a href="/docs/embedding">Embedding the engine</a></li>
+      <li><a href="/docs/architecture" aria-current="page">Architecture</a></li>
+    </ul>
+  </nav>
+  <article class="prose">
+    <h1>Architecture</h1>
+    <nav class="doc-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#data-flow">Data flow</a></li><li><a href="#state-domains">State domains</a></li><li><a href="#key-algorithms">Key algorithms</a></li><li><a href="#when-not-to-optimize">When not to optimize</a></li></ul></nav>
+    <pre class="code" tabindex="0"><code> App shell (src/app, src/ui)          Engine (src/engine)                       Storage (src/storage)
+ ─────────────────────────           ──────────────────────────────────         ─────────────────────
+ Board library, panels,     ──────▶  Editor facade (editor.js)                  BoardRepository (IndexedDB)
+ dialogs, palette, menus    commands   ├─ CommandRegistry  ◀── shortcuts         SaveQueue (debounced)
+                                       ├─ InputController ── tools               TabCoordinator (locks,
+ Formats (src/formats)                 │      │ previews (never stored)          BroadcastChannel)
+ PNG, SVG, native, graph,   ◀────────  ├─ DocumentStore ── Transaction ─▶ commit ─────────▶ autosave
+ Mermaid, SVG import          snapshot │      │ change sets ─▶ History
+                                       ├─ SceneIndex (bounds, routes, spatial grid)
+                                       └─ Renderer (scene + overlay canvases, one rAF)</code></pre>
+<h2 id="data-flow">Data flow</h2>
+<ol><li>Input events become tool calls in <code>InputController</code>. Tools show previews through <code>editor.setPreview()</code> and commit once through <code>editor.transaction()</code>.</li><li><code>DocumentStore.transact()</code> runs the change against a pending view, validates the result and applies it atomically. It emits one event per commit.</li><li>The editor's first subscriber updates <code>SceneIndex</code> (world bounds, connector routes, spatial grid). Only then do other listeners run, so nobody observes half-applied state.</li><li><code>History</code> records the change set; the renderer marks the scene dirty; the app's <code>SaveQueue</code> schedules a save.</li><li>Exports and the graph tools read <code>getSnapshot()</code>, a detached copy.</li></ol>
+<h2 id="state-domains">State domains</h2>
+<ul><li>Durable: document meta, elements, asset records (the store). Serialized.</li><li>Derived: paint order, paint rank, children and binding indexes (store), bounds, routes and spatial grid (scene index), geometry and Path2D caches keyed by immutable element objects. Rebuildable, never serialized.</li><li>View: camera, selection, tool, entered group, panel state. Not in history.</li><li>Transient: preview overrides, overlay state (guides, marquee), active pointers. Cleared on every cancellation path.</li><li>Services: save queue, tab coordinator, asset cache, workers. Never in the document.</li></ul>
+<h2 id="key-algorithms">Key algorithms</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Topic</th><th scope="col">Where</th><th scope="col">Notes</th></tr></thead><tbody><tr><td>Camera math</td><td><code>scene/camera.js</code></td><td>Anchored zoom keeps the world point under the cursor; pinch derives from the gesture-start camera</td></tr><tr><td>Element transforms</td><td><code>scene/geometry.js</code>, <code>scene/transform.js</code></td><td>Local box to world via center pivot; resize in the element's own frame; all from gesture-start state</td></tr><tr><td>Hit testing</td><td><code>editor.hitTest</code> → <code>scene/geometry.js</code></td><td>Spatial grid candidates sorted by paint rank, then narrow phase in local space on flattened outlines</td></tr><tr><td>Spatial index</td><td><code>scene/spatial-index.js</code></td><td>Uniform grid, oversize items in an overflow list, conservative queries; property-tested against brute force</td></tr><tr><td>Routing</td><td><code>graph/routing.js</code></td><td>Simple elbows first, then A* over obstacle edges with precomputed blocked edges; idle refinement on large boards (ADR 0005)</td></tr><tr><td>Layout</td><td><code>graph/layout.js</code></td><td>Layered (Sugiyama style), tidy tree, mind map, grid; worker above 1,200 nodes</td></tr><tr><td>Graph analysis</td><td><code>graph/analysis.js</code></td><td>Iterative Tarjan SCC, BFS reachability and shortest path</td></tr><tr><td>Text</td><td><code>render/text-layout.js</code></td><td>Measured word wrap with per-font caches; level of detail below 3.5 px</td></tr><tr><td>Storage</td><td><code>storage/*</code></td><td>Atomic snapshots, saveSeq conflict check (ADR 0006)</td></tr></tbody></table></div>
+<h2 id="when-not-to-optimize">When not to optimize</h2>
+<p>Every optimization in the code answered a measured problem (docs/performance.md): the routing fast path and typed-array search, deferred route refinement, Path2D caching, and level of detail. Dirty rectangles, tiling, worker or WebGL rendering were not added because measurements did not call for them.</p>
+  </article>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/"><img src="/public/icons/icon.svg" alt="" width="24" height="24"><span>Fieldline</span></a>
+      <p>A diagram editor for software systems. Free during the beta. Built with HTML, CSS and JavaScript, no framework.</p>
+      <p class="foot-beta">Fieldline is in beta. Features may change, and boards live in your browser, so keep a backup.</p>
+    </div>
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <ul>
+        <li><a href="/features">Features</a></li>
+        <li><a href="/templates">Templates</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/changelog">Changelog</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Resources">
+      <h2>Resources</h2>
+      <ul>
+        <li><a href="/docs" aria-current="page">Docs</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Legal">
+      <h2>Legal</h2>
+      <ul>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

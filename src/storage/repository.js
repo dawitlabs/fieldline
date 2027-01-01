@@ -154,6 +154,15 @@ export class BoardRepository {
     await transactionDone(tx).catch(() => {});
   }
 
+  /** Remembers this board's hosted share link (or forgets it with null). Device-local, never exported. */
+  async setShareLink(id, link) {
+    const tx = this.#tx(["boards"], "readwrite");
+    const board = await requestToPromise(tx.objectStore("boards").get(id));
+    if (!board) return;
+    tx.objectStore("boards").put({ ...board, share: link });
+    await transactionDone(tx);
+  }
+
   async renameBoard(id, title) {
     const loaded = await this.loadBoard(id);
     if (!loaded) throw new Error("Board not found");

@@ -2,6 +2,13 @@
 
 Versions follow semantic versioning for the engine API (`API_VERSION`) and the file format (`format` version), which are versioned separately. See docs/api.md and docs/format.md.
 
+## Unreleased (beta)
+
+- Website: a landing page at `/`, with features, pricing, templates (one page per template, each opening straight into the editor), docs, changelog, security, about, privacy and terms pages. The editor moved to `/app`; old links to the root still open it, and boards already in the browser stay where they are.
+- Sharing: view-only links that carry the board inside the link (no account, nothing uploaded, up to 100 KB of link text), and hosted links for larger boards that can be updated, set to expire or revoked. Shared boards open read-only with "Save a copy".
+- Accounts, optional: a username and a password, no email. Ten single-use recovery codes at sign-up, account recovery, password change, new recovery codes, sessions with sign out, and account deletion. Local boards are never touched by signing in or out.
+- Fieldline is marked as a beta across the website and the app.
+
 ## 1.0.0-rc.1 (unreleased, local)
 
 First release candidate.

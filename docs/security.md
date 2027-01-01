@@ -18,6 +18,9 @@ Private drawings and images on the user's device, the integrity of saved boards,
 | Links in metadata | `javascript:` and data URLs | Only `http:`, `https:` and `mailto:` are accepted; links open in a new tab with `rel="noopener noreferrer"` only on explicit click | `isSafeUrl`, metadata test |
 | Extensions | Arbitrary code | Trusted by design (see ADR 0007). Documents never load or run code. | extension browser test |
 | Worker messages | Malformed requests | The layout worker accepts only known layout kinds and finite numeric node data | `src/workers/layout-worker.js` |
+| View-only link (`#/v/<data>`) | Hostile or corrupt data, decompression bombs | Only base64url characters, at most 100 KB of link text; inflation stops at 16 MB; the result goes through `parseBoardFile` like a file import. Opens read-only and writes nothing to the library unless the user presses "Save a copy". Images never travel in a link: each becomes a same-size placeholder. | `tests/browser/share.test.js` (hostile links, round trip) |
+| Hosted share (`#/s/<token>`) | Hostile server response, token leakage | The token is sent in a POST body, never a URL path or query; the response document is validated with `validateBoard`; unknown, revoked and expired links show one message. | `tests/browser/share.test.js` (hosted flows, stubbed API) |
+| Account forms | Weak input, error detail leaks | Native validation (username pattern, password 15 to 128) before any request; errors shown as fixed sentences, or the server's safe `message` for validation errors only; no request runs at startup, so signed-out users never call the API. | `tests/browser/account.test.js` |
 | Service worker | Stale or mixed code, cache poisoning | Caches only the app's own files with a content-hash version; installs atomically; deletes only its own old caches; never caches user documents | `sw.js`, offline browser test |
 
 ## Hard limits
@@ -26,7 +29,7 @@ Defined in `src/engine/state/schema.js` (`LIMITS`): 200,000 elements per board, 
 
 ## Network behaviour
 
-The editor makes no requests outside its own origin while you work: no analytics, fonts, CDNs or telemetry. The browser journey test records every request and fails on any cross-origin URL. The service worker only fetches the app's own static files.
+The editor makes no requests outside its own origin while you work: no analytics, fonts, CDNs or telemetry. Same-origin `api/` requests happen only after the user opens the account pages or asks for a hosted link; the service worker never caches them. The browser journey test records every request and fails on any cross-origin URL. The service worker only fetches the app's own static files.
 
 ## Content Security Policy
 

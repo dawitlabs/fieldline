@@ -28,7 +28,7 @@ async function walk(dir) {
   return out;
 }
 
-const browser = [...(await walk("src")), "sw.js", "index.html", ...(await walk("examples")), ...(await walk("site"))];
+const browser = [...(await walk("src")), "sw.js", "app.html", ...(await walk("examples")), ...(await walk("site"))];
 const importRe = /(?:^|[\s;])(?:import|export)\s[^'"]*?from\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)|^\s*import\s*["']([^"']+)["']/gm;
 for (const file of browser) {
   const text = await readFile(join(root, file), "utf8");
@@ -43,7 +43,8 @@ for (const file of browser) {
     if (/\beval\s*\(|new\s+Function\s*\(/.test(text)) problems.push(`${file}: uses eval or new Function`);
   }
   if (file.endsWith(".html")) {
-    for (const m of text.matchAll(/<(?:script|link)[^>]+(?:src|href)=["'](https?:)?\/\/[^"']+["']/g)) problems.push(`${file}: remote resource ${m[0].slice(0, 80)}`);
+    // A canonical link names the page's public address; the browser never fetches it.
+    for (const m of text.matchAll(/<(?:script|link)(?![^>]*rel=["']canonical["'])[^>]+(?:src|href)=["'](https?:)?\/\/[^"']+["']/g)) problems.push(`${file}: remote resource ${m[0].slice(0, 80)}`);
   }
 }
 

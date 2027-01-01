@@ -41,6 +41,10 @@ jobs:
         run: |
           node scripts/build-sw-manifest.js
           git diff --exit-code sw-manifest.js
+      - name: Website is current
+        run: |
+          node scripts/build-site.js
+          git diff --exit-code site sitemap.xml robots.txt
       - name: Browser tests (root path)
         run: node --test --test-concurrency=1 --test-reporter=spec "tests/browser/*.test.js"
       - name: Browser smoke test (sub-path)
