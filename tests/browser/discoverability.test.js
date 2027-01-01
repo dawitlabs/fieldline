@@ -137,6 +137,8 @@ describe("discoverability", () => {
       await page.focus('.inspector details[data-section="Position and size"] > summary');
       await page.keyboard.press("Enter");
       assert.equal(await page.$eval('.inspector details[data-section="Position and size"]', (d) => d.open), true, "a section opens from the keyboard");
+      // The reload must not race the debounced autosave of the new shape (it lost that race in Firefox).
+      await page.waitForFunction(() => window.fieldline.saveQueue.state === "saved" && !window.fieldline.saveQueue.dirty);
       await page.reload();
       await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved");
       await ed(page, () => {
