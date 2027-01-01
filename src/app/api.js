@@ -41,6 +41,12 @@ export async function api(path, { method = "GET", body } = {}) {
   return data;
 }
 
+/** The signed-in account ({username, createdAt}), or null when nobody is signed in. */
+export async function currentUser() {
+  const data = await api("auth/session");
+  return data?.user ?? null;
+}
+
 /**
  * Text to show for a failed request. Validation and limit errors carry the server's own safe
  * message; everything else gets a fixed sentence so no internal detail can reach the page.

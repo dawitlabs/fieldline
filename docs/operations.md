@@ -75,7 +75,7 @@ Every 15 minutes (and on demand from the Actions tab) the workflow fetches:
 | `/app` | 200 with `src/main.js` |
 | `/pricing` | 200 with `<title>Pricing` |
 | `/api/health` | 200 with `"ok":true` |
-| `/api/auth/session` | 401 with `"code":"unauthorized"` (a multi-segment API path: that routing broke once while `/api/health` worked) |
+| `/api/auth/session` | 200 with `"user":null` (a multi-segment API path: that routing broke once while `/api/health` worked) |
 
 Each path gets a second try 20 seconds after a failure. If any still fails, the run fails and an issue labelled `outage` is opened, or the open one has its body updated (no comment per run, so no notification storm). The first healthy run comments and closes it. It needs no secrets: it uses the workflow's own token with `issues: write`.
 

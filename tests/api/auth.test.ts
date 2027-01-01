@@ -19,6 +19,14 @@ async function median(times: number[]): Promise<number> {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 }
 
+type SessionUser = { username: string; createdAt: string } | null;
+
+async function sessionUser(agent: Agent): Promise<SessionUser> {
+  const reply = await agent.call("GET", "/api/auth/session");
+  assert.equal(reply.status, 200, reply.text);
+  return (reply.body as { user: SessionUser }).user;
+}
+
 describe("accounts", { skip: skipWithoutDatabase }, () => {
   let t: TestApp;
   const secrets: string[] = [];
@@ -46,7 +54,7 @@ describe("accounts", { skip: skipWithoutDatabase }, () => {
       assert.ok(cookie);
       for (const attribute of [/; HttpOnly/i, /; Secure/i, /; SameSite=Lax/i, /; Path=\//i]) assert.match(cookie, attribute);
       assert.doesNotMatch(cookie, /Domain=/i);
-      assert.equal((await agent.call("GET", "/api/auth/session")).status, 200);
+      assert.ok(await sessionUser(agent));
       remember(agent.cookie, ...body.recoveryCodes);
     });
 
@@ -142,7 +150,7 @@ describe("accounts", { skip: skipWithoutDatabase }, () => {
       assert.notEqual(agent.cookie, before);
       const stale = t.agent();
       stale.cookie = before;
-      assert.equal((await stale.call("GET", "/api/auth/session")).status, 401);
+      assert.equal(await sessionUser(stale), null);
       remember(before, agent.cookie);
     });
 
@@ -168,6 +176,20 @@ describe("accounts", { skip: skipWithoutDatabase }, () => {
       return { agent, username, userId: row?.id ?? "" };
     }
 
+    it("answers 200 with no user when signed out, and the profile when signed in", async () => {
+      const visitor = t.agent();
+      const signedOut = await visitor.call("GET", "/api/auth/session");
+      assert.equal(signedOut.status, 200);
+      assert.deepEqual(signedOut.body, { user: null });
+      const { agent, username } = await signedIn();
+      const reply = await agent.call("GET", "/api/auth/session");
+      assert.equal(reply.status, 200);
+      const user = (reply.body as { user: { username: string; createdAt: string } }).user;
+      assert.deepEqual(Object.keys(user).sort(), ["createdAt", "username"]);
+      assert.equal(user.username, username);
+      assert.ok(!Number.isNaN(Date.parse(user.createdAt)));
+    });
+
     it("rejects a signed-out session when it is replayed", async () => {
       const { agent } = await signedIn();
       const token = agent.cookie;
@@ -175,17 +197,17 @@ describe("accounts", { skip: skipWithoutDatabase }, () => {
       assert.equal(agent.cookie, undefined);
       const replay = t.agent();
       replay.cookie = token;
-      assert.equal(errorOf(await replay.call("GET", "/api/auth/session")).code, "unauthorized");
+      assert.equal(await sessionUser(replay), null);
       assert.equal((await replay.call("GET", "/api/shares")).status, 401);
     });
 
     it("rejects sessions past the 30-day absolute expiry or 7 days idle", async () => {
       const a = await signedIn();
       await t.query("update session set expires_at = now() - interval '1 second' where user_id = $1", [a.userId]);
-      assert.equal((await a.agent.call("GET", "/api/auth/session")).status, 401);
+      assert.equal(await sessionUser(a.agent), null);
       const b = await signedIn();
       await t.query("update session set last_seen_at = now() - interval '7 days 1 minute' where user_id = $1", [b.userId]);
-      assert.equal((await b.agent.call("GET", "/api/auth/session")).status, 401);
+      assert.equal(await sessionUser(b.agent), null);
       const c = await signedIn();
       const [s] = await t.query<{ seconds: number }>("select round(extract(epoch from (expires_at - created_at)))::int as seconds from session where user_id = $1", [c.userId]);
       assert.equal(s?.seconds, 30 * 24 * 60 * 60);
@@ -194,7 +216,7 @@ describe("accounts", { skip: skipWithoutDatabase }, () => {
     it("rejects made-up session tokens", async () => {
       const forged = t.agent();
       forged.cookie = "A".repeat(43);
-      assert.equal((await forged.call("GET", "/api/auth/session")).status, 401);
+      assert.equal(await sessionUser(forged), null);
     });
 
     it("lists sessions with a coarse device label and revokes one or all others", async () => {
@@ -209,13 +231,13 @@ describe("accounts", { skip: skipWithoutDatabase }, () => {
       assert.equal(list.sessions[0]?.userAgent, "Firefox on Linux");
       const other = list.sessions.find((s) => !s.current);
       assert.equal((await agent.call("DELETE", `/api/auth/sessions/${other?.id}`)).status, 204);
-      const statuses = [(await second.call("GET", "/api/auth/session")).status, (await third.call("GET", "/api/auth/session")).status].sort();
-      assert.deepEqual(statuses, [200, 401]);
+      const stillSignedIn = [await sessionUser(second), await sessionUser(third)].filter((user) => user !== null);
+      assert.equal(stillSignedIn.length, 1);
       const others = await agent.call("POST", "/api/auth/sessions/revoke-others");
       assert.equal(others.status, 200);
-      assert.equal((await second.call("GET", "/api/auth/session")).status, 401);
-      assert.equal((await third.call("GET", "/api/auth/session")).status, 401);
-      assert.equal((await agent.call("GET", "/api/auth/session")).status, 200);
+      assert.equal(await sessionUser(second), null);
+      assert.equal(await sessionUser(third), null);
+      assert.ok(await sessionUser(agent));
     });
 
     it("returns 404 for another user's session id", async () => {
@@ -224,7 +246,7 @@ describe("accounts", { skip: skipWithoutDatabase }, () => {
       const [bSession] = await t.query<{ id: string }>("select id from session where user_id = $1", [b.userId]);
       assert.equal((await a.agent.call("DELETE", `/api/auth/sessions/${bSession?.id}`)).status, 404);
       assert.equal((await a.agent.call("DELETE", "/api/auth/sessions/not-a-uuid")).status, 404);
-      assert.equal((await b.agent.call("GET", "/api/auth/session")).status, 200);
+      assert.ok(await sessionUser(b.agent));
     });
   });
 
@@ -237,8 +259,8 @@ describe("accounts", { skip: skipWithoutDatabase }, () => {
       const reply = await stranger.call("POST", "/api/auth/recover", { username, recoveryCode: code.toUpperCase(), newPassword: NEW_PASSWORD });
       assert.equal(reply.status, 200, reply.text);
       assert.equal((reply.body as { recoveryCodesRemaining: number }).recoveryCodesRemaining, 9);
-      assert.equal((await first.call("GET", "/api/auth/session")).status, 401);
-      assert.equal((await stranger.call("GET", "/api/auth/session")).status, 200);
+      assert.equal(await sessionUser(first), null);
+      assert.ok(await sessionUser(stranger));
       assert.equal((await t.agent().call("POST", "/api/auth/signin", { username, password: GOOD_PASSWORD })).status, 401);
       assert.equal((await t.agent().call("POST", "/api/auth/signin", { username, password: NEW_PASSWORD })).status, 200);
       remember(code);
@@ -296,11 +318,11 @@ describe("accounts", { skip: skipWithoutDatabase }, () => {
       const reply = await agent.call("POST", "/api/auth/password", { currentPassword: GOOD_PASSWORD, newPassword: NEW_PASSWORD });
       assert.equal(reply.status, 200);
       assert.notEqual(agent.cookie, before);
-      assert.equal((await agent.call("GET", "/api/auth/session")).status, 200);
-      assert.equal((await other.call("GET", "/api/auth/session")).status, 401);
+      assert.ok(await sessionUser(agent));
+      assert.equal(await sessionUser(other), null);
       const stale = t.agent();
       stale.cookie = before;
-      assert.equal((await stale.call("GET", "/api/auth/session")).status, 401);
+      assert.equal(await sessionUser(stale), null);
       assert.equal((await t.agent().call("POST", "/api/auth/signin", { username, password: NEW_PASSWORD })).status, 200);
     });
 
@@ -340,7 +362,7 @@ describe("accounts", { skip: skipWithoutDatabase }, () => {
     assert.deepEqual((await t.query<{ key: string }>("select key from rate_limit where key in ('old-window', 'live-window')")).map((r) => r.key), ["live-window"]);
     assert.deepEqual(await t.query("select 1 from session where token_hash = 'dead-session'"), []);
     assert.deepEqual((await t.query<{ category: string }>("select category from security_event where category in ('old', 'recent')")).map((r) => r.category), ["recent"]);
-    assert.equal((await agent.call("GET", "/api/auth/session")).status, 200);
+    assert.ok(await sessionUser(agent));
     assert.equal(shouldPrune(() => 0.001), true);
     assert.equal(shouldPrune(() => 0.5), false);
   });

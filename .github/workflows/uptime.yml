@@ -33,7 +33,7 @@ jobs:
             "/app|200|src/main.js"
             "/pricing|200|<title>Pricing"
             "/api/health|200|\"ok\":true"
-            "/api/auth/session|401|\"code\":\"unauthorized\""
+            "/api/auth/session|200|\"user\":null"
           )
           failures=""
           for check in "${checks[@]}"; do

@@ -234,6 +234,8 @@ describe("accounts (stubbed API)", () => {
     try {
       await page.goto(`${APP}?debug#/account`);
       await page.waitForFunction(() => location.hash === "#/signin?next=account");
+      assert.deepEqual(state.calls.map((c) => `${c.method} ${c.path}`), ["GET auth/session"]);
+      assert.deepEqual(errors, [], "asking whether anyone is signed in is not an error");
       await page.getByLabel("Username").fill("ada");
       await page.getByLabel("Password").fill(PASSWORD);
       await submit(page, "Sign in");

@@ -112,7 +112,10 @@ function accountRoutes(app: Hono<AppEnv>, services: Services): void {
     return c.body(null, 204);
   });
 
-  app.get("/session", (c) => c.json(profile(requireUser(c))));
+  app.get("/session", (c) => {
+    const user = c.get("user");
+    return c.json({ user: user ? profile(user) : null });
+  });
 
   app.post("/recover", async (c) => {
     const body = await readJson(c);

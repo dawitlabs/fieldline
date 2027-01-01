@@ -121,7 +121,7 @@ export async function stubApi(context, state, { signedInAs = null } = {}) {
       startSession(u);
       return send(200, { username: u.username, createdAt: u.createdAt, recoveryCodesRemaining: u.codes.length });
     }
-    if (method === "GET" && path === "auth/session") return needUser() ?? send(200, { username: user.username, createdAt: user.createdAt });
+    if (method === "GET" && path === "auth/session") return send(200, { user: user ? { username: user.username, createdAt: user.createdAt } : null });
     if (method === "POST" && path === "auth/signout") {
       if (user) user.sessions = user.sessions.filter((s) => s.id !== me.sessionId);
       me.username = null;

@@ -1,4 +1,4 @@
-import { api, ApiError, errorText } from "../app/api.js";
+import { api, ApiError, currentUser, errorText } from "../app/api.js";
 import { storedLimitProblem } from "../app/board-limits.js";
 import { count } from "../app/count.js";
 import { encodeBoard, MAX_LINK_CHARS } from "../app/share-link.js";
@@ -131,13 +131,16 @@ export function openShareDialog(app) {
       return;
     }
     hostedBody.replaceChildren(h("p", { class: "small muted" }, "Checking your account…"));
+    let user;
     try {
-      await api("auth/session");
+      user = await currentUser();
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
-        app.setPref("account", null);
-        renderSignedOut();
-      } else hostedBody.replaceChildren(h("p", { class: "share-error", role: "alert" }, errorText(error)), h("button", { class: "btn btn-outline", type: "button", onclick: () => renderHosted() }, "Try again"));
+      hostedBody.replaceChildren(h("p", { class: "share-error", role: "alert" }, errorText(error)), h("button", { class: "btn btn-outline", type: "button", onclick: () => renderHosted() }, "Try again"));
+      return;
+    }
+    if (!user) {
+      app.setPref("account", null);
+      renderSignedOut();
       return;
     }
     const link = app.board.share;

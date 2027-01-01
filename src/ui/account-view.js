@@ -1,4 +1,4 @@
-import { api, ApiError, errorText } from "../app/api.js";
+import { api, ApiError, currentUser, errorText } from "../app/api.js";
 import { count } from "../app/count.js";
 import { download, formatRelativeTime, h, icon } from "./dom.js";
 import { confirmDialog, toast } from "./overlays.js";
@@ -247,13 +247,8 @@ async function renderAccountPage(app, root) {
   page(app, root, { title: "Account", body: h("p", { class: "muted", role: "status" }, "Loading your account…"), wide: true });
   let profile;
   try {
-    profile = await api("auth/session");
+    profile = await currentUser();
   } catch (error) {
-    if (error instanceof ApiError && error.status === 401) {
-      app.setPref("account", null);
-      location.replace("#/signin?next=account");
-      return;
-    }
     page(app, root, {
       title: "Account",
       wide: true,
@@ -262,7 +257,12 @@ async function renderAccountPage(app, root) {
     return;
   }
   if (!location.hash.startsWith("#/account")) return;
-  const username = typeof profile?.username === "string" ? profile.username : app.prefs.account;
+  if (!profile) {
+    app.setPref("account", null);
+    location.replace("#/signin?next=account");
+    return;
+  }
+  const username = typeof profile.username === "string" ? profile.username : app.prefs.account;
   app.setPref("account", username);
 
   const onSignedOut = (error) => {

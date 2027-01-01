@@ -58,7 +58,7 @@ All responses are JSON and carry `X-Request-Id`. Errors are `{ "error": { "code"
 | `POST /api/auth/signup {username, password}` | `201 {username, recoveryCodes}` + session cookie | `invalid_username`, `invalid_password`, `password_breached` (400); `username_taken` (409, also for reserved names); `rate_limited` (429) |
 | `POST /api/auth/signin {username, password}` | `200 {username, createdAt}` + new session cookie | `invalid_credentials` (401, identical for unknown users); 429 |
 | `POST /api/auth/signout` | `204`, cookie cleared | |
-| `GET /api/auth/session` | `200 {username, createdAt}` | `unauthorized` (401) |
+| `GET /api/auth/session` | `200 {user: {username, createdAt}}` signed in, `200 {user: null}` signed out (a signed-out visitor is not an error, so the browser logs nothing) | none |
 | `POST /api/auth/recover {username, recoveryCode, newPassword}` | `200 {username, createdAt, recoveryCodesRemaining}` + session; every other session revoked | `invalid_recovery` (401, identical for unknown users and wrong codes); password errors (400); 429 |
 | `POST /api/auth/password {currentPassword, newPassword}` | `200 {username, createdAt}`; all sessions revoked, this one re-issued | `wrong_password` (403); password errors; 429 |
 | `POST /api/auth/recovery-codes {password}` | `200 {recoveryCodes}`; old codes invalid | `wrong_password` (403); 429 |
