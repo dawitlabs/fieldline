@@ -147,7 +147,7 @@ export function buildEditorView(app) {
     setSaveState(state, error) {
       const effective = app.readOnlyReason && state !== "conflict" ? "readonly" : state;
       saveState.dataset.state = effective;
-      saveState.textContent = SAVE_LABELS[effective] ?? effective;
+      saveState.textContent = effective === "saved" && app.board?.cloud ? "Saved to the cloud" : (SAVE_LABELS[effective] ?? effective);
       saveState.title = error?.message ?? "";
       if (state === "conflict") {
         view.showBanner({
@@ -246,7 +246,7 @@ export function buildEditorView(app) {
     if (q.state === "error") q.retry();
     else if (q.state === "temporary") app.downloadBoard();
     else if (app.readOnlyReason === "other-tab") app.takeOver();
-    else toast(q.state === "saved" ? "All changes are saved on this device." : "Saving shortly.");
+    else toast(q.state === "saved" ? `All changes are saved ${app.board?.cloud ? "to the cloud" : "on this device"}.` : "Saving shortly.");
   }
 
   function openBoardMenu(anchor) {
@@ -258,8 +258,12 @@ export function buildEditorView(app) {
         { label: "New from template…", icon: "layout", run: () => e.dispatch("app.templates") },
         "-",
         { label: "Duplicate board", icon: "copy", run: () => app.duplicateCurrent() },
-        { label: "Version history…", icon: "history", run: () => e.dispatch("app.history") },
-        { label: "Save checkpoint…", icon: "bookmark", run: () => e.dispatch("app.checkpoint") },
+        ...(app.board?.cloud
+          ? []
+          : [
+              { label: "Version history…", icon: "history", run: () => e.dispatch("app.history") },
+              { label: "Save checkpoint…", icon: "bookmark", run: () => e.dispatch("app.checkpoint") },
+            ]),
         "-",
         { label: "Import file…", icon: "import", run: () => e.dispatch("app.import") },
         { label: "Download board file", icon: "export", run: () => app.downloadBoard() },

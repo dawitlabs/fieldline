@@ -262,6 +262,15 @@ describe("cloud boards", () => {
       editElsewhere(cloud, board.id, doc(3, "History"), "bo");
       await openCloud(page, board.id);
       assert.equal(await ed(page, () => window.fieldline.editor.store.elements.size), 3);
+      await page.locator('.docbar button[aria-label="Board menu"]').click();
+      const items = await page.locator('.menu [role="menuitem"]').allTextContents();
+      assert.ok(items.some((t) => t.includes("Cloud version history")), "cloud history is in the board menu");
+      assert.ok(!items.some((t) => /^Version history|Save checkpoint/.test(t.trim())), `local history is hidden on cloud boards: ${items.join(", ")}`);
+      await page.keyboard.press("Escape");
+      assert.deepEqual(
+        await ed(page, () => ["app.history", "app.checkpoint"].map((id) => window.fieldline.editor.commands.availability(window.fieldline.editor, id))),
+        ["Cloud boards keep their own version history", "Cloud boards keep their own version history"],
+      );
       await page.locator('.cloud-bar button[aria-label="Cloud version history"]').click();
       const dialog = page.locator(".cloud-history[open]");
       await dialog.locator(".cloud-version").nth(2).waitFor();
@@ -276,6 +285,7 @@ describe("cloud boards", () => {
       await until(() => puts(cloud, board.id).length === 1, "restore saves");
       assert.deepEqual([puts(cloud, board.id)[0].body.baseVersion, puts(cloud, board.id)[0].body.document.elements.length], [3, 1]);
       assert.equal(board.version, 4, "restored as a new version");
+      await until(async () => (await page.locator(".save-state").textContent()) === "Saved to the cloud", "save indicator names the cloud");
       await ed(page, () => window.fieldline.editor.dispatch("edit.undo"));
       assert.equal(await ed(page, () => window.fieldline.editor.store.elements.size), 3, "undo brings back what was there");
       assert.deepEqual(unexpectedErrors(errors), []);

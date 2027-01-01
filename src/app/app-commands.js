@@ -26,7 +26,7 @@ export function registerAppCommands(app) {
     run: async () => {
       if (!app.saveQueue) return;
       await app.saveQueue.flush();
-      toast(app.saveQueue.state === "saved" ? "Saved. Fieldline also saves automatically as you work." : "Not saved. See the message at the top.");
+      toast(app.saveQueue.state === "saved" ? `Saved${app.board?.cloud ? " to the cloud" : ""}. Fieldline also saves automatically as you work.` : "Not saved. See the message at the top.");
     },
   });
   c({ id: "app.import", label: "Import file…", category: "File", aliases: ["open", "svg", "mermaid", "json"], keys: ["Mod+O"], run: async () => {
@@ -48,8 +48,9 @@ export function registerAppCommands(app) {
   c({ id: "app.templates", label: "New board from template…", category: "File", run: async () => (await dialogs()).openTemplates(app) });
   c({ id: "app.new-board", label: "New board", category: "File", run: () => app.createBoard() });
   c({ id: "app.library", label: "All boards", category: "File", aliases: ["library", "home"], run: () => (location.hash = "#/library") });
-  c({ id: "app.history", label: "Version history…", category: "File", aliases: ["revisions", "checkpoints", "restore"], run: async () => (await dialogs()).openHistory(app) });
-  c({ id: "app.checkpoint", label: "Save checkpoint…", category: "File", run: async () => (await dialogs()).saveCheckpoint(app) });
+  const localHistory = () => !app.board?.cloud || "Cloud boards keep their own version history";
+  c({ id: "app.history", label: "Version history…", category: "File", aliases: ["revisions", "checkpoints", "restore"], when: localHistory, run: async () => (await dialogs()).openHistory(app) });
+  c({ id: "app.checkpoint", label: "Save checkpoint…", category: "File", when: localHistory, run: async () => (await dialogs()).saveCheckpoint(app) });
   c({ id: "app.duplicate-board", label: "Duplicate board", category: "File", run: () => app.duplicateCurrent() });
   c({ id: "app.theme", label: "Toggle dark theme", category: "View", run: () => app.setPref("theme", app.effectiveTheme() === "dark" ? "light" : "dark") });
 
