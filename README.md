@@ -24,7 +24,7 @@ No build step. Any static server works.
 node scripts/serve.js          # website at http://127.0.0.1:4173/, editor at http://127.0.0.1:4173/app
 ```
 
-The dev server applies the same redirects, rewrites and headers as production, read from `vercel.json`. The editor is `app.html`. The website pages in `site/` are generated: edit `site/pages/*.html`, `src/app/templates.js`, `CHANGELOG.md` or the docs, then run `node scripts/build-site.js` (and `node scripts/build-template-previews.js` after changing a template). The landing page embeds the live engine; its screenshots come from the real app: `node scripts/site-screenshots.js`.
+The dev server applies the same redirects, rewrites and headers as production, read from `vercel.json`. The editor is `app.html`. The website pages in `site/` are generated: edit `site/pages/*.html`, `src/app/templates.js`, `CHANGELOG.md` or the docs, then run `node scripts/build-site.js` (after changing a template, first `node scripts/build-template-previews.js`; after changing a page title or template, `node scripts/build-og-images.js` for the 1200x630 social cards). The landing page embeds the live engine; its screenshots come from the real app: `node scripts/site-screenshots.js`.
 
 Requirements: a current Chromium, Firefox or Safari. Node.js 22+ only for the dev server and tests.
 

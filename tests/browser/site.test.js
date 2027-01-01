@@ -78,6 +78,32 @@ describe("website", () => {
     }
   });
 
+  it("every page has its own 1200x630 Open Graph card and Twitter tags", { timeout: 60_000 }, async () => {
+    const { browser, page, errors } = await launch();
+    try {
+      const seen = new Set();
+      for (const path of PAGES) {
+        await page.goto(url(path));
+        const meta = await page.evaluate(() => Object.fromEntries(["og:image", "og:image:width", "og:image:height", "og:image:alt", "twitter:card", "twitter:title", "twitter:description", "twitter:image"].map((k) => [k, document.querySelector(`meta[property="${k}"], meta[name="${k}"]`)?.content ?? ""])));
+        assert.match(meta["og:image"], /^https:\/\/fieldline\.dawit\.lol\/site\/img\/og\/[a-z0-9-]+\.png$/, path);
+        assert.equal(meta["twitter:image"], meta["og:image"]);
+        assert.deepEqual([meta["og:image:width"], meta["og:image:height"], meta["twitter:card"]], ["1200", "630", "summary_large_image"]);
+        assert.ok(meta["og:image:alt"] && meta["twitter:title"] && meta["twitter:description"], path);
+        seen.add(meta["og:image"]);
+        const image = await fetch(url(new URL(meta["og:image"]).pathname));
+        assert.equal(image.status, 200, meta["og:image"]);
+        const bytes = new Uint8Array(await image.arrayBuffer());
+        const view = new DataView(bytes.buffer);
+        assert.deepEqual([view.getUint32(16), view.getUint32(20)], [1200, 630], `${meta["og:image"]} is 1200x630`);
+        assert.ok(bytes.length < 220 * 1024, `${meta["og:image"]} is ${bytes.length} bytes`);
+      }
+      assert.equal(seen.size, PAGES.length, "one card per page");
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser.close();
+    }
+  });
+
   it("sitemap lists every public page, each answers 200, and robots.txt keeps crawlers out of /app and /api", async () => {
     const sitemap = await (await fetch(url("/sitemap.xml"))).text();
     const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);

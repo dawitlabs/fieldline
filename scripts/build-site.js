@@ -68,6 +68,7 @@ const FOOTER = [
   ["Legal", [["/privacy", "Privacy"], ["/terms", "Terms"]]],
 ];
 
+const ogKey = (path) => (path === "/" ? "home" : path.slice(1).replace(/\//g, "-"));
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const slugify = (s) => s.toLowerCase().replace(/<[^>]+>/g, "").replace(/&[a-z]+;/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -94,11 +95,14 @@ function layout({ path, title, description, body, scripts = [], styles = [], sec
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${ORIGIN}/site/img/connectors.png">
-<meta property="og:image:width" content="1280">
-<meta property="og:image:height" content="800">
-<meta property="og:image:alt" content="The Fieldline editor showing a web service architecture diagram.">
+<meta property="og:image" content="${ORIGIN}/site/img/og/${ogKey(path)}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(`Fieldline (beta): ${title}, with a diagram drawn in the editor.`)}">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(fullTitle)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${ORIGIN}/site/img/og/${ogKey(path)}.png">
 <link rel="icon" href="/public/icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles/tokens.css">
 ${styles.map((s) => `<link rel="stylesheet" href="${s}">\n`).join("")}<link rel="stylesheet" href="/site/site.css">
