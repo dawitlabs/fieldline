@@ -244,6 +244,11 @@ function section(title, ...children) {
 }
 
 async function renderAccountPage(app, root) {
+  // Signed out on this device: asking the server would only log a 401 in the console first.
+  if (!app.prefs.account) {
+    location.replace("#/signin?next=account");
+    return;
+  }
   page(app, root, { title: "Account", body: h("p", { class: "muted", role: "status" }, "Loading your account…"), wide: true });
   let profile;
   try {

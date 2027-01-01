@@ -1,5 +1,5 @@
 import { formatBinding } from "../engine/input/keymap.js";
-import { h, icon } from "./dom.js";
+import { h, icon, iconButton } from "./dom.js";
 import { createDialog } from "./overlays.js";
 
 /**
@@ -29,7 +29,7 @@ export function openPalette(app, { query = "" } = {}) {
     value: query,
   });
   const list = h("div", { class: "palette-list", id: "palette-list", role: "listbox", "aria-label": "Results" });
-  d.body.replaceWith(h("div", { class: "palette-input" }, icon("search"), input), list);
+  d.body.replaceWith(h("div", { class: "palette-input" }, icon("search"), input, iconButton("close", "Close", { onclick: () => d.close() })), list);
   let items = [];
   let active = 0;
 
