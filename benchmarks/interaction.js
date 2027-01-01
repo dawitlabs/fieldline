@@ -38,9 +38,10 @@ try {
       }
       await page.mouse.up();
       const drag = await page.evaluate(() => window.fieldlineBench.stopLatency());
+      if (!drag.movedBy) throw new Error(`${key}: the drag did not move node ${start.target}`);
       const pan = await page.evaluate(() => window.fieldlineBench.panSteady());
       const memory = await page.evaluate((k) => window.fieldlineBench.runMemory(k), key);
-      const r = { scenario: key, run: run + 1, elements: start.elements, dragConnectors: start.connectors, ...drag, panSteady: pan, memory };
+      const r = { scenario: key, run: run + 1, elements: start.elements, dragTarget: start.target, dragConnectors: start.connectors, ...drag, panSteady: pan, memory };
       results.push(r);
       console.log(
         `${key.padEnd(8)} n=${String(r.elements).padStart(6)} latency median/p95 ${r.latencyMs?.median}/${r.latencyMs?.p95}ms (n=${r.latencyMs?.n}, moved ${r.movedBy}px)  steady pan interval p95 ${pan.frameInterval.p95}ms render p95 ${pan.renderMs.p95}ms missed ${pan.missedFrames}  heap ${memory.heapMB.join(" > ")} MB`,

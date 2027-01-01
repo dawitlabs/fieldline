@@ -137,15 +137,32 @@ export async function prepareInteractive(key) {
   editor.load({ meta: doc.meta, elements: doc.elements.map((e) => normalizeElement(e, editor.registry)), assets: [] }, { fit: false });
   while (editor.scene.pendingRefine.size) await new Promise((r) => setTimeout(r, 20));
   const nodes = [...editor.store.elements.values()].filter((e) => e.type !== "connector" && e.type !== "frame" && e.type !== "freehand" && !e.parentId);
-  const target = nodes.reduce((best, e) => (editor.store.bindingsOf(e.id).size > (best ? editor.store.bindingsOf(best.id).size : -1) ? e : best), null);
-  editor.setCamera({ x: 0, y: 0, zoom: 1 });
-  editor.centerOn({ x: target.x + target.w / 2, y: target.y + target.h / 2 }, { animate: false });
-  await raf();
-  await raf();
-  const p = editor.worldToScreen({ x: target.x + target.w / 2, y: target.y + target.h / 2 });
-  const r = editor.root.getBoundingClientRect();
-  live = { editor, target: target.id, start: { x: target.x, y: target.y }, latencies: [] };
-  return { x: r.left + p.x, y: r.top + p.y, connectors: editor.store.bindingsOf(target.id).size, elements: editor.store.elements.size };
+  nodes.sort((a, b) => editor.store.bindingsOf(b.id).size - editor.store.bindingsOf(a.id).size);
+  // The pointer must land on the node itself: connectors paint above shapes and often cross the
+  // node's center, and pressing there drags the connector instead (the old benchmark moved 0 px).
+  for (const target of nodes.slice(0, 50)) {
+    editor.setCamera({ x: 0, y: 0, zoom: 1 });
+    editor.centerOn({ x: target.x + target.w / 2, y: target.y + target.h / 2 }, { animate: false });
+    await raf();
+    await raf();
+    let grab = null;
+    for (let fy = 0.5; fy > 0.05 && !grab; fy -= 0.1) {
+      for (const fx of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) {
+        for (const y of fy === 0.5 ? [0.5] : [fy, 1 - fy]) {
+          const w = { x: target.x + target.w * fx, y: target.y + target.h * y };
+          if (editor.hitTest(w)?.el.id === target.id) grab = w;
+          if (grab) break;
+        }
+        if (grab) break;
+      }
+    }
+    if (!grab) continue;
+    const p = editor.worldToScreen(grab);
+    const r = editor.root.getBoundingClientRect();
+    live = { editor, target: target.id, start: { x: target.x, y: target.y }, latencies: [] };
+    return { x: r.left + p.x, y: r.top + p.y, target: target.id, connectors: editor.store.bindingsOf(target.id).size, elements: editor.store.elements.size };
+  }
+  throw new Error(`No node in ${key} can be grabbed directly`);
 }
 
 /**
@@ -212,5 +229,5 @@ export async function runMemory(key, rounds = 4, perRound = 150) {
   return { heapMB: samples, history: editor.history.undoStack?.length ?? null, elements: editor.store.elements.size };
 }
 
-window.fieldlineBench = { runScenario, SCENARIOS, prepareInteractive, startLatency, stopLatency, panSteady, runMemory };
+window.fieldlineBench = { runScenario, SCENARIOS, prepareInteractive, startLatency, stopLatency, panSteady, runMemory, liveEditor: () => live?.editor };
 document.title = "Fieldline benchmark ready";
