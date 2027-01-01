@@ -130,7 +130,7 @@ Limits: the export is built in memory, and Workers get 128 MB. Past roughly 30 M
 
 ### Setup and deploy (the coordinator deploys after review)
 
-Already done: R2 bucket `fieldline-backups` with a 30-day expiry rule, and the recipient key pair. The public half is baked into `backup/wrangler.toml` as `RECIPIENT_PUBLIC_KEY`, and belongs in `backup/recipient.pub.pem` too (the commit guard refuses `.pem` files, so Dawit commits that file himself).
+Already done: R2 bucket `fieldline-backups` with a 30-day expiry rule, and the recipient key pair. The public half is baked into `backup/wrangler.toml` as `RECIPIENT_PUBLIC_KEY`, its only copy in the repository (no `.pem` file is committed).
 
 ```sh
 cd backup
@@ -142,7 +142,7 @@ pnpm run deploy                              # wrangler deploy: the Worker, its 
 
 After the first night: `pnpm exec wrangler r2 object get fieldline-backups/latest.manifest.json --file latest.manifest.json --remote` and check the date, table list and row counts.
 
-Changing the recipient key: replace `backup/recipient.pub.pem`, paste the same PEM into `RECIPIENT_PUBLIC_KEY` in `wrangler.toml` (a test checks they match), deploy. Older backups still need the older private key until they expire after 30 days.
+Changing the recipient key: paste the new public PEM into `RECIPIENT_PUBLIC_KEY` in `backup/wrangler.toml` (a test checks it parses as an X25519 key), deploy. Older backups still need the older private key until they expire after 30 days.
 
 ### Key custody
 

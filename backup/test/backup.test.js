@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import { createDecipheriv, createHash, createPublicKey, diffieHellman, generateKeyPairSync, hkdfSync, randomBytes } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -182,8 +182,6 @@ describe("deployable Worker", () => {
   it("bakes in the committed recipient key and runs at 03:15 UTC", () => {
     const baked = workerOptions.bindings.RECIPIENT_PUBLIC_KEY.trim();
     assert.equal(createPublicKey(baked).asymmetricKeyType, "x25519");
-    const pemPath = join(ROOT, "recipient.pub.pem");
-    if (existsSync(pemPath)) assert.equal(baked, readFileSync(pemPath, "utf8").trim());
     const toml = readFileSync(join(ROOT, "wrangler.toml"), "utf8");
     assert.match(toml, /crons = \["15 3 \* \* \*"\]/);
     assert.match(toml, /binding = "BACKUPS"\s+bucket_name = "fieldline-backups"/);
