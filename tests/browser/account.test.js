@@ -79,6 +79,39 @@ describe("accounts (stubbed API)", () => {
     }
   });
 
+  it("every password field has an eye that shows and hides the password without submitting", { timeout: 60_000 }, async () => {
+    const { browser, context, page, errors } = await launch({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+    const state = createApiState();
+    await stubApi(context, state);
+    try {
+      for (const hash of ["/signup", "/signin", "/recover"]) {
+        await route(page, hash);
+        const fields = await page.locator('input[autocomplete$="password"]').count();
+        assert.equal(await page.locator(".password-toggle").count(), fields, `${hash}: one eye per password field`);
+      }
+      await route(page, "/signin");
+      let signinRequests = 0;
+      page.on("request", (r) => r.url().includes("/api/auth/signin") && signinRequests++);
+      const input = page.getByLabel("Password", { exact: true });
+      const eye = page.getByRole("button", { name: "Show password" });
+      await input.fill("correct horse");
+      assert.equal(await input.getAttribute("type"), "password");
+      const box = await eye.boundingBox();
+      assert.ok(box.width >= 44 && box.height >= 44, `eye is a 44 px touch target (${box.width}x${box.height})`);
+      await eye.click();
+      assert.equal(await input.getAttribute("type"), "text", "the password is shown");
+      assert.equal(await page.getByRole("button", { name: "Hide password" }).getAttribute("aria-pressed"), "true");
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute("autocomplete")), "current-password", "focus stays in the field");
+      assert.equal(await input.inputValue(), "correct horse");
+      await page.getByRole("button", { name: "Hide password" }).click();
+      assert.equal(await input.getAttribute("type"), "password", "hidden again");
+      assert.equal(signinRequests, 0, "the eye never submits the form");
+      assert.deepEqual(unexpectedErrors(errors), []);
+    } finally {
+      await browser.close();
+    }
+  });
+
   it("sign-in gives one generic error, rate limit and network messages", { timeout: 60_000 }, async () => {
     const { browser, context, page, errors } = await launch();
     const state = createApiState();
@@ -87,7 +120,7 @@ describe("accounts (stubbed API)", () => {
     try {
       await route(page, "/signin");
       await page.getByLabel("Username").fill("ada");
-      await page.getByLabel("Password").fill("wrong password");
+      await page.getByLabel("Password", { exact: true }).fill("wrong password");
       await submit(page, "Sign in");
       await authError(page).filter({ hasText: "That username and password do not match." }).waitFor();
       await page.getByLabel("Username").fill("nobody");
@@ -182,13 +215,13 @@ describe("accounts (stubbed API)", () => {
       assert.equal(user.password, "a new password that is long");
 
       const codes = page.locator(".account-section", { hasText: "Recovery codes" });
-      await codes.getByLabel("Password").fill("a new password that is long");
+      await codes.getByLabel("Password", { exact: true }).fill("a new password that is long");
       await codes.getByRole("button", { name: "Get new recovery codes" }).click();
       await codes.locator(".codes-list").waitFor();
       assert.deepEqual(await codes.locator(".codes-list code").allTextContents(), user.codes);
 
       const del = page.locator(".account-section", { hasText: "Delete account" });
-      await del.getByLabel("Password").fill("a new password that is long");
+      await del.getByLabel("Password", { exact: true }).fill("a new password that is long");
       await del.getByRole("button", { name: "Delete account" }).click();
       await page.locator("dialog[open] button", { hasText: "Delete account" }).click();
       await page.locator("h1", { hasText: "Account deleted" }).waitFor();
@@ -237,7 +270,7 @@ describe("accounts (stubbed API)", () => {
       assert.deepEqual(state.calls.map((c) => `${c.method} ${c.path}`), ["GET auth/session"]);
       assert.deepEqual(errors, [], "asking whether anyone is signed in is not an error");
       await page.getByLabel("Username").fill("ada");
-      await page.getByLabel("Password").fill(PASSWORD);
+      await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
       await submit(page, "Sign in");
       await page.locator(".account-name", { hasText: "ada" }).waitFor();
       assert.deepEqual(unexpectedErrors(errors), []);
@@ -283,14 +316,14 @@ describe("accounts (stubbed API)", () => {
 
       await route(page, "/signin");
       await page.getByLabel("Username").fill("lin");
-      await page.getByLabel("Password").fill(PASSWORD);
+      await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
       await submit(page, "Sign in");
       await page.waitForFunction(() => !location.hash.startsWith("#/signin"));
       assert.deepEqual(await boards(), before, "after sign-in");
 
       await route(page, "/account");
       const del = page.locator(".account-section", { hasText: "Delete account" });
-      await del.getByLabel("Password").fill(PASSWORD);
+      await del.getByLabel("Password", { exact: true }).fill(PASSWORD);
       await del.getByRole("button", { name: "Delete account" }).click();
       await page.locator("dialog[open] button", { hasText: "Delete account" }).click();
       await page.locator("h1", { hasText: "Account deleted" }).waitFor();

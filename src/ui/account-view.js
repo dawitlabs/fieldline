@@ -34,7 +34,25 @@ function field({ label, hint, ...attrs }) {
 const usernameField = (extra = {}) =>
   field({ label: "Username", name: "username", autocomplete: "username", autocapitalize: "none", spellcheck: "false", required: true, ...USERNAME, oninput: (e) => (e.target.value = e.target.value.toLowerCase()), ...extra });
 
-const passwordField = (label, autocomplete, hint) => field({ label, type: "password", name: autocomplete === "new-password" ? "new-password" : "password", autocomplete, required: true, minlength: autocomplete === "new-password" ? 15 : 1, maxlength: 128, hint });
+function passwordField(label, autocomplete, hint) {
+  const f = field({ label, type: "password", name: autocomplete === "new-password" ? "new-password" : "password", autocomplete, required: true, minlength: autocomplete === "new-password" ? 15 : 1, maxlength: 128, hint });
+  const toggle = h("button", { class: "password-toggle", type: "button", "aria-label": "Show password", "aria-pressed": "false", "aria-controls": f.input.id }, icon("eye"));
+  toggle.addEventListener("click", () => {
+    const show = f.input.type === "password";
+    const { selectionStart, selectionEnd } = f.input;
+    f.input.type = show ? "text" : "password";
+    toggle.setAttribute("aria-pressed", String(show));
+    toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+    toggle.replaceChildren(icon(show ? "eye-off" : "eye"));
+    f.input.focus();
+    const end = f.input.value.length;
+    f.input.setSelectionRange(selectionStart ?? end, selectionEnd ?? end);
+  });
+  const wrap = h("div", { class: "password-wrap" });
+  f.input.replaceWith(wrap);
+  wrap.append(f.input, toggle);
+  return f;
+}
 
 /**
  * A native form: the browser validates before submit, so the handler only runs with valid input.

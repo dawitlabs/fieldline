@@ -359,6 +359,13 @@
   .auth-field label { font-weight: 550; font-size: var(--text-m); }
   .auth-field .input { height: max(40px, var(--control)); font-size: var(--text-l); padding: 0 var(--space-3); }
   .auth-field p { margin: 0; }
+  .password-wrap { position: relative; }
+  .password-wrap .input { width: 100%; padding-right: 48px; }
+  .password-toggle { position: absolute; top: 50%; right: 2px; transform: translateY(-50%); display: grid; place-items: center; width: 40px; height: 40px;
+    border: 0; border-radius: var(--radius-m); background: transparent; color: var(--ink-muted); cursor: pointer; }
+  .password-toggle:hover { color: var(--ink); background: var(--surface-2); }
+  .password-toggle:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+  @media (pointer: coarse) { .password-toggle { width: 44px; height: 44px; right: 0; } .password-wrap .input { padding-right: 52px; } }
   .auth-submit { height: max(40px, var(--control)); font-size: var(--text-l); }
   .auth-error, .share-error { margin: 0; padding: var(--space-2) var(--space-3); border-radius: var(--radius-m); background: var(--danger-soft); color: var(--ink);
     border: 1px solid color-mix(in oklch, var(--danger) 40%, var(--line)); font-size: var(--text-m); line-height: 1.45; }
