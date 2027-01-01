@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1d21" media="(prefers-color-scheme: dark)">
+<title>Embedding the engine · Fieldline</title>
+<meta name="description" content="Put the Fieldline editor in your own page: the engine API, events, exports and extensions.">
+<link rel="canonical" href="https://fieldline.dawit.lol/docs/embedding">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fieldline">
+<meta property="og:title" content="Embedding the engine · Fieldline">
+<meta property="og:description" content="Put the Fieldline editor in your own page: the engine API, events, exports and extensions.">
+<meta property="og:url" content="https://fieldline.dawit.lol/docs/embedding">
+<meta property="og:image" content="https://fieldline.dawit.lol/site/img/connectors.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="The Fieldline editor showing a web service architecture diagram.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/public/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles/tokens.css">
+<link rel="stylesheet" href="/site/site.css">
+<script src="/site/boot.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="/" aria-label="Fieldline home">
+      <img src="/public/icons/icon.svg" alt="" width="28" height="28">
+      <span>Fieldline</span>
+    </a>
+    <nav class="top-nav" aria-label="Main">
+        <a href="/features">Features</a>
+        <a href="/templates">Templates</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs" aria-current="page">Docs</a>
+    </nav>
+    <div class="top-actions">
+      <a class="top-link" href="/app#/signin">Sign in</a>
+      <a class="btn btn-primary btn-small" href="/app">Open Fieldline</a>
+    </div>
+    <details class="top-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+      <nav class="top-menu-panel" aria-label="Main">
+        <a href="/features">Features</a>
+        <a href="/templates">Templates</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs" aria-current="page">Docs</a>
+        <a href="/app#/signin">Sign in</a>
+        <a class="btn btn-primary" href="/app">Open Fieldline</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="doc-layout wrap">
+  <nav class="doc-nav" aria-label="Documentation">
+    <p class="doc-nav-title">Docs</p>
+    <ul>
+      <li><a href="/docs">User guide</a></li>
+      <li><a href="/docs/file-format">File format</a></li>
+      <li><a href="/docs/embedding" aria-current="page">Embedding the engine</a></li>
+      <li><a href="/docs/architecture">Architecture</a></li>
+    </ul>
+  </nav>
+  <article class="prose">
+    <h1>Engine API (version 1)</h1>
+    <nav class="doc-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#createeditor-container-options">createEditor(container, options)</a></li><li><a href="#editor">Editor</a></li><li><a href="#extensions">Extensions</a></li><li><a href="#compatibility">Compatibility</a></li></ul></nav>
+    <p>Import from <code>src/engine/index.js</code>. Everything else is internal. The engine needs <code>styles/engine.css</code> on the page and a positioned container.</p>
+<pre class="code" tabindex="0"><code>import { createEditor, createDocumentMeta, registerExporters } from &quot;./src/engine/index.js&quot;;
+
+registerExporters();
+const editor = createEditor(document.getElementById(&quot;host&quot;), {
+  document: { meta: createDocumentMeta({ title: &quot;Demo&quot; }), elements: [] },
+  readOnly: false,
+});
+editor.createElement(&quot;service&quot;, { x: 0, y: 0, text: &quot;API&quot; });
+const off = editor.subscribe(&quot;change&quot;, ({ revision }) =&gt; console.log(revision));
+const png = await editor.export(&quot;png&quot;, { scale: 2 });
+off();
+editor.dispose();</code></pre>
+<p>Working examples: <code>examples/embed/</code> (two independent editors, one read-only) and <code>examples/extension/</code> (a custom shape, tool and command).</p>
+<h2 id="createeditor-container-options">createEditor(container, options)</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Option</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>document</code></td><td><code>{meta, elements, assets}</code> to load; validated like an import</td></tr><tr><td><code>readOnly</code></td><td>Start read-only</td></tr><tr><td><code>assetSource</code></td><td>`{ get(id): Promise&lt;Blob</td><td>null&gt;, put?(id, blob, record) }` for images; defaults to memory</td></tr><tr><td><code>prefs</code></td><td><code>grid</code> (<code>dots</code>, <code>lines</code>, <code>none</code>), <code>gridSize</code>, <code>snapToGrid</code>, <code>snapToObjects</code>, <code>wheelZooms</code>, <code>keepToolActive</code>, <code>reducedMotion</code></td></tr><tr><td><code>extensions</code></td><td>Trusted extensions to install (see below)</td></tr><tr><td><code>getInsets</code></td><td>Function returning <code>{top, right, bottom, left}</code> CSS px covered by your UI, used by fit and centering</td></tr><tr><td><code>theme</code></td><td>Overlay colors (selection, grid, guides)</td></tr><tr><td><code>defaultStyle</code></td><td>Style applied to new shapes</td></tr><tr><td><code>label</code></td><td>Accessible name for the canvas</td></tr></tbody></table></div>
+<h2 id="editor">Editor</h2>
+<p>Document</p>
+<ul><li><code>load(doc, {camera, fit})</code>: atomic replacement after validation; throws and keeps the current document on failure. Clears history.</li><li><code>getSnapshot()</code>: detached plain copy <code>{meta, elements, assets}</code>.</li><li><code>transaction(label, (tx, env) =&gt; value, {select, coalesceKey})</code>: one atomic change and one undo step. Returns <code>{ok, value}</code> or <code>{ok: false, error}</code>. Inside, <code>tx.get(id)</code>, <code>tx.create(el)</code>, <code>tx.update(id, patch)</code>, <code>tx.replace(el)</code>, <code>tx.remove(id)</code>, <code>tx.setMeta(patch)</code>, <code>tx.newId()</code>.</li><li><code>createElement(type, props, {select})</code>, <code>createConnectorProps(fromId, toId, data)</code>.</li><li><code>dispatch(commandId, args)</code>: run any registered command (the same path as menus and shortcuts). Returns <code>{ok:false, error}</code> when unavailable, with the reason.</li><li><code>undo()</code>, <code>redo()</code>, <code>canUndo()</code>, <code>canRedo()</code>.</li><li><code>export(format, options)</code>: <code>png</code> → Blob, <code>svg</code> → string, <code>native</code> → string, <code>graph</code> → object, <code>graph-text</code> → string, <code>mermaid</code> → <code>{text, lost}</code>. Requires <code>registerExporters()</code> once. Never changes camera, selection or history.</li></ul>
+<p>Selection, tools, camera</p>
+<ul><li><code>getSelection()</code>, <code>setSelection(ids)</code>, <code>getSelectedElements()</code>.</li><li><code>setTool(id)</code>, <code>getTool()</code>.</li><li><code>getCamera()</code>, <code>setCamera({x, y, zoom}, {animate})</code>, <code>fit(&quot;all&quot; | &quot;selection&quot; | ids | bounds)</code>, <code>zoomBy(factor)</code>, <code>centerOn(point)</code>, <code>screenToWorld(p)</code>, <code>worldToScreen(p)</code>.</li><li><code>query(bounds)</code>: ids whose bounds intersect (broad phase); <code>hitTest(worldPoint)</code>: top-most element and the part hit.</li></ul>
+<p>State and lifecycle</p>
+<ul><li><code>setReadOnly(boolean)</code>: blocks commands that change the document, transactions, undo, redo and editing tools. It is interaction protection, not access control.</li><li><code>subscribe(event, listener) → unsubscribe</code>. Events: <code>change</code> <code>{revision, changes, reset, source}</code>, <code>selection</code>, <code>camera</code>, <code>tool</code>, <code>history</code> <code>{canUndo, canRedo}</code>, <code>readonly</code>, <code>error</code> <code>{message}</code>, <code>notice</code>, <code>contextmenu</code>, <code>edit-text</code>, <code>resize</code>, <code>load</code>, <code>hover</code>, <code>prefs</code>, <code>command</code>. Listeners run after the change and all indexes are updated; a throwing listener does not affect others.</li><li><code>focus()</code>, <code>dispose()</code> (idempotent; releases listeners, observers, animation frames, timers, image bitmaps and DOM).</li></ul>
+<h2 id="extensions">Extensions</h2>
+<pre class="code" tabindex="0"><code>const extension = {
+  id: &quot;acme&quot;,               // lowercase, digits, dashes
+  version: &quot;1.0.0&quot;,
+  apiVersion: 1,            // must equal API_VERSION
+  shapes: [{ type: &quot;acme:badge&quot;, label: &quot;Badge&quot;, defaults, geometry, normalizeData, validateData, bindable, editableText }],
+  tools: [boxTool(&quot;acme:badge&quot;, { id: &quot;acme:badge-tool&quot;, label: &quot;Badge&quot;, key: &quot;b&quot; })],
+  commands: [{ id: &quot;acme.cycle&quot;, label: &quot;Cycle&quot;, keys: [&quot;Alt+S&quot;], mutates: true, when, run }],
+};
+editor.installExtension(extension);</code></pre>
+<p>A shape's <code>geometry(el)</code> returns path commands in the element's local box (<code>fill</code>, <code>stroke</code>, <code>outline</code>, <code>extra</code>, <code>text</code> box); the same description drives drawing, SVG export and hit testing. Install is all-or-nothing; duplicate ids and other API versions are refused; <code>uninstallExtension(id)</code> is refused while the board has elements of its types. Extension code runs with page privileges.</p>
+<h2 id="compatibility">Compatibility</h2>
+<p>The API version is <code>API_VERSION</code> (1). Additive changes keep the version; breaking changes increment it and are listed in CHANGELOG.md. The file format is versioned separately (docs/format.md).</p>
+  </article>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/"><img src="/public/icons/icon.svg" alt="" width="24" height="24"><span>Fieldline</span></a>
+      <p>A diagram editor for software systems. Free during the beta. Built with HTML, CSS and JavaScript, no framework.</p>
+    </div>
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <ul>
+        <li><a href="/features">Features</a></li>
+        <li><a href="/templates">Templates</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/changelog">Changelog</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Resources">
+      <h2>Resources</h2>
+      <ul>
+        <li><a href="/docs" aria-current="page">Docs</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Legal">
+      <h2>Legal</h2>
+      <ul>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

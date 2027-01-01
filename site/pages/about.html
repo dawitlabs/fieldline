@@ -1,0 +1,30 @@
+---
+title: About
+description: Why Fieldline exists and how it is built: a diagram editor for software systems, written from scratch in HTML, CSS and JavaScript, local-first and free during the beta.
+---
+<main id="main">
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">About</p>
+      <h1>A diagram editor that understands systems.</h1>
+      <p class="lede">Most diagram tools treat a drawing as pictures on a page. Fieldline treats it as a graph: services, stores and the connections between them. That is what lets it reroute a connector, lay out a system or tell you what depends on what.</p>
+    </div>
+  </section>
+
+  <section class="page-body">
+    <div class="wrap prose prose-wide">
+      <h2>How it is built</h2>
+      <p>Fieldline is written from scratch in HTML, CSS and JavaScript, with no framework and no runtime dependencies. The engine has its own renderer, geometry, connector routing, graph layout and storage. It is separate from the app around it, so it can run in any page.</p>
+      <p>Speed is measured, not assumed. Every release is checked against a startup size budget and benchmarked on a 2015 dual-core laptop, and the numbers are published with their limits on the <a href="/#speed">home page</a>.</p>
+
+      <h2>Why local-first</h2>
+      <p>Your diagrams describe your systems, and that is often sensitive. So boards stay on your device, drawing never needs an account, and the editor works offline. Accounts exist only for the things a device cannot do alone, such as a hosted share link, and they ask for a username, never an email address.</p>
+
+      <h2>Who makes it</h2>
+      <p>Fieldline is designed and built by Dawit, an independent developer. It is in beta: free, in active development, and changing often. The <a href="/changelog">changelog</a> lists what changed.</p>
+
+      <h2>What comes next</h2>
+      <p>Planned next are cloud boards you can invite people to, comments on elements, and live collaboration. Boards on your device will keep working exactly as they do today.</p>
+    </div>
+  </section>
+</main>

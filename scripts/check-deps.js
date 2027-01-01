@@ -40,7 +40,8 @@ for (const file of shipped) {
     if (/\beval\s*\(|new\s+Function\s*\(/.test(text)) problems.push(`${file}: uses eval or new Function`);
   }
   if (file.endsWith(".html")) {
-    for (const m of text.matchAll(/<(?:script|link)[^>]+(?:src|href)=["'](https?:)?\/\/[^"']+["']/g)) problems.push(`${file}: remote resource ${m[0].slice(0, 80)}`);
+    // A canonical link names the page's public address; the browser never fetches it.
+    for (const m of text.matchAll(/<(?:script|link)(?![^>]*rel=["']canonical["'])[^>]+(?:src|href)=["'](https?:)?\/\/[^"']+["']/g)) problems.push(`${file}: remote resource ${m[0].slice(0, 80)}`);
   }
 }
 

@@ -38,6 +38,16 @@ Ctrl/Cmd+Alt+P or the Present button shows each frame as a slide, top to bottom 
 
 Export (Ctrl/Cmd+Shift+E) produces PNG (1× to 4×, with or without background), SVG, a Fieldline board file, graph JSON, a Mermaid flowchart or a text summary, for the whole board, the selection or one frame. Only the board file keeps everything; keep one as a backup. Version history (board menu) saves automatic checkpoints every 10 minutes of editing and named checkpoints on request; restoring is undoable.
 
+## Sharing
+
+Choose Share in the board menu or the action bar. "Link with the board inside" puts a view-only copy of the board into the link itself, after the `#`, so it is never uploaded and needs no account. Images are left out, and the link works for boards up to 100 KB of link text. Anyone with the link sees the board read-only, can pan and zoom, and can choose "Save a copy" to keep it in their own library. A link keeps the board as it was when you made it; make a new link after changes.
+
+For larger boards, a hosted link stores one board on Fieldline's server. It needs a free account, and the board is uploaded only when you press "Create hosted link". From the same dialog you can copy the link, update it to the current version of the board, or revoke it. Your account page lists every hosted link.
+
+## Accounts
+
+Accounts are optional; drawing, saving and exporting never need one. Sign up with a username and a password of 15 to 128 characters. There is no email address, so you get ten recovery codes once, at sign-up: download or copy them and keep them safe. If you forget your password, "Recover account" takes your username, one recovery code and a new password, and each code works once. The account page shows your sessions (sign out any of them, or everywhere else), your hosted links, lets you change your password or get new recovery codes, and deletes the account. Signing in, signing out and deleting an account never touch the boards on your device.
+
 ## Two tabs
 
 If a board is open in two tabs, only one edits; the other follows along read-only and can take over. If something still gets out of step, Fieldline refuses to overwrite and offers to keep your version as a copy.

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1d21" media="(prefers-color-scheme: dark)">
+<title>Documentation · Fieldline</title>
+<meta name="description" content="How to use Fieldline: boards, drawing, connectors, layouts, sharing, accounts, exporting and keyboard use.">
+<link rel="canonical" href="https://fieldline.dawit.lol/docs">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fieldline">
+<meta property="og:title" content="Documentation · Fieldline">
+<meta property="og:description" content="How to use Fieldline: boards, drawing, connectors, layouts, sharing, accounts, exporting and keyboard use.">
+<meta property="og:url" content="https://fieldline.dawit.lol/docs">
+<meta property="og:image" content="https://fieldline.dawit.lol/site/img/connectors.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="The Fieldline editor showing a web service architecture diagram.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/public/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles/tokens.css">
+<link rel="stylesheet" href="/site/site.css">
+<script src="/site/boot.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="/" aria-label="Fieldline home">
+      <img src="/public/icons/icon.svg" alt="" width="28" height="28">
+      <span>Fieldline</span>
+    </a>
+    <nav class="top-nav" aria-label="Main">
+        <a href="/features">Features</a>
+        <a href="/templates">Templates</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs" aria-current="page">Docs</a>
+    </nav>
+    <div class="top-actions">
+      <a class="top-link" href="/app#/signin">Sign in</a>
+      <a class="btn btn-primary btn-small" href="/app">Open Fieldline</a>
+    </div>
+    <details class="top-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+      <nav class="top-menu-panel" aria-label="Main">
+        <a href="/features">Features</a>
+        <a href="/templates">Templates</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs" aria-current="page">Docs</a>
+        <a href="/app#/signin">Sign in</a>
+        <a class="btn btn-primary" href="/app">Open Fieldline</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="doc-layout wrap">
+  <nav class="doc-nav" aria-label="Documentation">
+    <p class="doc-nav-title">Docs</p>
+    <ul>
+      <li><a href="/docs" aria-current="page">User guide</a></li>
+      <li><a href="/docs/file-format">File format</a></li>
+      <li><a href="/docs/embedding">Embedding the engine</a></li>
+      <li><a href="/docs/architecture">Architecture</a></li>
+    </ul>
+  </nav>
+  <article class="prose">
+    <h1>Getting started with Fieldline</h1>
+    <nav class="doc-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#your-boards">Your boards</a></li><li><a href="#drawing">Drawing</a></li><li><a href="#text">Text</a></li><li><a href="#connecting">Connecting</a></li><li><a href="#arranging">Arranging</a></li><li><a href="#automatic-layout-and-graph-tools">Automatic layout and graph tools</a></li><li><a href="#images">Images</a></li><li><a href="#presenting">Presenting</a></li><li><a href="#exporting-and-backups">Exporting and backups</a></li><li><a href="#sharing">Sharing</a></li><li><a href="#accounts">Accounts</a></li><li><a href="#two-tabs">Two tabs</a></li><li><a href="#touch">Touch</a></li></ul></nav>
+    <h2 id="your-boards">Your boards</h2>
+<p>Fieldline opens your last board, or a new one on first visit. The mark in the top-left corner opens the board library, where you can search boards (titles and the text inside them), sort, duplicate, download, move boards to the trash and restore them. Everything is stored in this browser on this device. Download a backup from the library menu to keep copies.</p>
+<h2 id="drawing">Drawing</h2>
+<p>Pick a tool from the rail on the left or press its key: V select, H hand, R rectangle, O ellipse, D diamond, C connector, A arrow, L line, P pen, M highlighter, E eraser, T text, S sticky note, F frame. Hold the shapes button for triangles, polygons and flowchart shapes. Drag to size a shape, or click for its default size. Shift keeps proportions, Alt draws from the center. Drawing tools return to Select after one use unless &quot;Keep drawing tools active&quot; is on in Settings.</p>
+<p>The components button opens architecture symbols (service, database, cache, queue, gateway, clients, external system, storage, user, network boundary, sequence lifeline), flowchart shapes and wireframe parts. Click to insert or drag onto the board. Select shapes and choose &quot;Save selection&quot; in the My components tab to reuse them on any board.</p>
+<h2 id="text">Text</h2>
+<p>Double-click a shape or press Enter to edit its label; double-click empty space for free text. Escape or clicking away finishes. Text, font, size, alignment and color are in the properties panel on the right.</p>
+<h2 id="connecting">Connecting</h2>
+<p>Use the connector tool (C) and drag from one shape to another. Ends snap to a side when you release near one of the four side dots, and otherwise float along the outline so the line stays tidy when shapes move. Hold Alt to leave an end free. With two or more shapes selected, Alt+C connects them in order. Select a connector to switch between straight, elbow and curved routes, set arrowheads, set the relationship (request, event, replication, dependency), drag bends, or double-click it to add a label.</p>
+<h2 id="arranging">Arranging</h2>
+<p>Drag to move; Shift locks the direction. Objects snap to the grid (when enabled) and to the edges and centers of neighbours; hold Ctrl/Cmd to move freely. Group with Ctrl/Cmd+G and double-click a group to work inside it. Frames (F) collect what you draw inside them and become slides in presentation mode; drag things onto a frame to put them in it. The properties panel aligns and distributes selections, sets order, locks and hides. The outline (Ctrl/Cmd+Shift+O) lists everything and lets you reorder by dragging.</p>
+<h2 id="automatic-layout-and-graph-tools">Automatic layout and graph tools</h2>
+<p>Open the command palette (Ctrl/Cmd+K) and type &quot;layout&quot;: top to bottom, left to right, tree, mind map or grid. You get a preview first; Apply makes it one undo step. &quot;Graph insights&quot; lists cycles, isolated shapes and connectors that are not attached at both ends. Select a shape and use &quot;Upstream&quot; or &quot;Downstream&quot; in the properties panel to highlight what it depends on or what depends on it.</p>
+<h2 id="images">Images</h2>
+<p>Drop, paste or insert PNG, JPEG, WebP or GIF images (GIFs show their first frame). Crop and replace them from the properties panel.</p>
+<h2 id="presenting">Presenting</h2>
+<p>Ctrl/Cmd+Alt+P or the Present button shows each frame as a slide, top to bottom and left to right. Arrow keys move between slides; Escape returns you where you were. Editing is off while presenting.</p>
+<h2 id="exporting-and-backups">Exporting and backups</h2>
+<p>Export (Ctrl/Cmd+Shift+E) produces PNG (1× to 4×, with or without background), SVG, a Fieldline board file, graph JSON, a Mermaid flowchart or a text summary, for the whole board, the selection or one frame. Only the board file keeps everything; keep one as a backup. Version history (board menu) saves automatic checkpoints every 10 minutes of editing and named checkpoints on request; restoring is undoable.</p>
+<h2 id="sharing">Sharing</h2>
+<p>Choose Share in the board menu or the action bar. &quot;Link with the board inside&quot; puts a view-only copy of the board into the link itself, after the <code>#</code>, so it is never uploaded and needs no account. Images are left out, and the link works for boards up to 100 KB of link text. Anyone with the link sees the board read-only, can pan and zoom, and can choose &quot;Save a copy&quot; to keep it in their own library. A link keeps the board as it was when you made it; make a new link after changes.</p>
+<p>For larger boards, a hosted link stores one board on Fieldline's server. It needs a free account, and the board is uploaded only when you press &quot;Create hosted link&quot;. From the same dialog you can copy the link, update it to the current version of the board, or revoke it. Your account page lists every hosted link.</p>
+<h2 id="accounts">Accounts</h2>
+<p>Accounts are optional; drawing, saving and exporting never need one. Sign up with a username and a password of 15 to 128 characters. There is no email address, so you get ten recovery codes once, at sign-up: download or copy them and keep them safe. If you forget your password, &quot;Recover account&quot; takes your username, one recovery code and a new password, and each code works once. The account page shows your sessions (sign out any of them, or everywhere else), your hosted links, lets you change your password or get new recovery codes, and deletes the account. Signing in, signing out and deleting an account never touch the boards on your device.</p>
+<h2 id="two-tabs">Two tabs</h2>
+<p>If a board is open in two tabs, only one edits; the other follows along read-only and can take over. If something still gets out of step, Fieldline refuses to overwrite and offers to keep your version as a copy.</p>
+<h2 id="touch">Touch</h2>
+<p>One finger draws or moves; two fingers pan and zoom. Long-press for the context menu. Properties and the outline open as sheets from the bottom on small screens.</p>
+  </article>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/"><img src="/public/icons/icon.svg" alt="" width="24" height="24"><span>Fieldline</span></a>
+      <p>A diagram editor for software systems. Free during the beta. Built with HTML, CSS and JavaScript, no framework.</p>
+    </div>
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <ul>
+        <li><a href="/features">Features</a></li>
+        <li><a href="/templates">Templates</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/changelog">Changelog</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Resources">
+      <h2>Resources</h2>
+      <ul>
+        <li><a href="/docs" aria-current="page">Docs</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Legal">
+      <h2>Legal</h2>
+      <ul>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

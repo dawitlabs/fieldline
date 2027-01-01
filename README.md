@@ -21,10 +21,10 @@ A private, local-first canvas for engineers who think in diagrams. Sketch a syst
 No build step. Any static server works.
 
 ```sh
-node scripts/serve.js          # http://127.0.0.1:4173/
+node scripts/serve.js          # website at http://127.0.0.1:4173/, editor at http://127.0.0.1:4173/app
 ```
 
-The landing page is `site/index.html` (http://127.0.0.1:4173/site/). It embeds the live engine and links to the editor one level up. Its screenshots come from the real app: `node scripts/site-screenshots.js`.
+The dev server applies the same redirects, rewrites and headers as production, read from `vercel.json`. The editor is `app.html`. The website pages in `site/` are generated: edit `site/pages/*.html`, `src/app/templates.js`, `CHANGELOG.md` or the docs, then run `node scripts/build-site.js` (and `node scripts/build-template-previews.js` after changing a template). The landing page embeds the live engine; its screenshots come from the real app: `node scripts/site-screenshots.js`.
 
 Requirements: a current Chromium, Firefox or Safari. Node.js 22+ only for the dev server and tests.
 
