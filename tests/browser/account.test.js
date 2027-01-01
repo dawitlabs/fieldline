@@ -301,6 +301,7 @@ describe("accounts (stubbed API)", () => {
 
       await page.locator(".library-tools a", { hasText: "Sign in" }).click();
       await page.getByRole("link", { name: "Create a free account" }).click();
+      await page.getByRole("button", { name: "Create account", exact: true }).waitFor();
       await page.getByLabel("Username").fill("lin");
       await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
       await submit(page, "Create account");
