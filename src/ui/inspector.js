@@ -41,7 +41,7 @@ export function mountInspector(app, view) {
   const titleEl = h("h2", { id: "inspector-title" }, "Board");
   const el = h(
     "aside",
-    { class: "panel inspector", "aria-labelledby": "inspector-title", hidden: !app.prefs.showInspector || innerWidth <= 760 },
+    { class: "panel inspector", "aria-labelledby": "inspector-title", hidden: !app.prefs.showInspector || matchMedia("(max-width: 760px), (max-height: 500px), (pointer: coarse)").matches },
     h("div", { class: "panel-head" }, titleEl, iconButton("close", "Close properties", { cls: "btn-s", onclick: () => view.togglePanel("inspector", false) })),
     body,
   );

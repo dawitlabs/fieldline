@@ -12,7 +12,6 @@
 @layer base {
   html {
     font-family: var(--font-ui);
-    font-size: var(--text-m);
     line-height: 1.4;
     color: var(--ink);
     background: var(--surface-0);
@@ -20,7 +19,7 @@
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
   }
-  body { overflow: hidden; touch-action: manipulation; }
+  body { overflow: hidden; touch-action: manipulation; font-size: var(--text-m); }
   .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
   .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .icon-s { width: 16px; height: 16px; }
@@ -92,14 +91,15 @@
   .check { display: flex; align-items: center; gap: var(--space-2); min-height: var(--control-s); cursor: pointer; }
   .check input { accent-color: var(--accent); width: 16px; height: 16px; margin: 0; }
 
-  .seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-s); overflow: hidden; background: var(--surface-1); }
-  .seg button { border: 0; background: transparent; height: calc(var(--control-s) - 2px); min-width: calc(var(--control-s) - 2px); padding: 0 var(--space-2); cursor: pointer; color: var(--ink-muted); display: inline-grid; place-items: center; }
-  .seg button + button { border-left: 1px solid var(--line); }
+  /* The 1px gap over a line-coloured background draws the dividers, also between wrapped rows. */
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 1px; max-width: 100%; border: 1px solid var(--line-strong); border-radius: var(--radius-s); overflow: hidden; background: var(--line); }
+  .seg button { flex: 1 0 auto; border: 0; background: var(--surface-1); height: calc(var(--control-s) - 2px); min-width: calc(var(--control-s) - 2px); padding: 0 var(--space-2); cursor: pointer; color: var(--ink-muted); display: inline-grid; place-items: center; white-space: nowrap; }
   .seg button:hover { background: var(--surface-2); color: var(--ink); }
-  .seg button[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+  .seg button[aria-pressed="true"] { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface-1); color: var(--accent-ink); }
 
   .dialog {
-    margin: auto; width: min(560px, calc(100vw - 24px)); max-height: min(720px, calc(100dvh - 24px));
+    margin: auto; width: min(560px, calc(100vw - 24px)); max-height: min(720px, calc(100dvh - 24px - var(--vv-top, 0px) - var(--kb, 0px)));
+    top: var(--vv-top, 0px); bottom: var(--kb, 0px);
     border: 1px solid var(--line-strong); border-radius: var(--radius-l);
     background: var(--surface-1); box-shadow: var(--shadow-pop); overflow: hidden;
     display: none; flex-direction: column;

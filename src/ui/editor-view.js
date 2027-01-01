@@ -72,10 +72,10 @@ export function buildEditorView(app) {
     redoBtn,
     h("span", { class: "sep" }),
     iconButton("command", "Command palette", { keys: ["Mod+K"], onclick: () => view.editor?.dispatch("app.palette") }),
-    iconButton("share", "Share", { onclick: () => view.editor?.dispatch("app.share") }),
-    iconButton("export", "Export", { cls: "hide-mobile", keys: ["Mod+Shift+E"], onclick: () => view.editor?.dispatch("app.export") }),
-    iconButton("graph", "Graph insights", { cls: "hide-mobile", onclick: () => view.editor?.dispatch("graph.inspect") }),
-    iconButton("present", "Present", { cls: "hide-mobile", keys: ["Mod+Alt+P"], onclick: () => view.editor?.dispatch("app.present") }),
+    iconButton("share", "Share", { cls: "hide-narrow", onclick: () => view.editor?.dispatch("app.share") }),
+    iconButton("export", "Export", { cls: "hide-mobile hide-compact", keys: ["Mod+Shift+E"], onclick: () => view.editor?.dispatch("app.export") }),
+    iconButton("graph", "Graph insights", { cls: "hide-mobile hide-compact", onclick: () => view.editor?.dispatch("graph.inspect") }),
+    iconButton("present", "Present", { cls: "hide-mobile hide-compact", keys: ["Mod+Alt+P"], onclick: () => view.editor?.dispatch("app.present") }),
     inspectorBtn,
   );
 
@@ -105,6 +105,8 @@ export function buildEditorView(app) {
       for (const p of Object.values(view.panels)) if (p?.el) el.append(p.el);
       for (const p of view.panels.toolbar.extra ?? []) el.append(p);
       view.panels.navigator.mount(el);
+      inspectorBtn.setAttribute("aria-pressed", String(!view.panels.inspector.el.hidden));
+      editor.on("selection", () => view.revealSelection());
       editor.on("history", ({ canUndo, canRedo }) => {
         undoBtn.disabled = !canUndo;
         redoBtn.disabled = !canRedo;
@@ -118,7 +120,7 @@ export function buildEditorView(app) {
         }
       });
       editor.on("contextmenu", (payload) => {
-        showMenu(contextMenuItems(app, payload), { x: payload.client.x, y: payload.client.y, label: "Canvas menu", restoreFocus: editor.root });
+        showMenu(contextMenuItems(app, payload), { x: payload.client.x, y: payload.client.y, touch: payload.touch, label: "Canvas menu", restoreFocus: editor.root });
       });
       editor.on("readonly", () => {
         el.dataset.readonly = String(editor.readOnly);
@@ -221,17 +223,38 @@ export function buildEditorView(app) {
       const panel = view.panels[name];
       if (!panel) return;
       const open = force ?? panel.el.hidden;
-      if (open && (name === "outline" || name === "components")) {
-        const other = name === "outline" ? view.panels.components : view.panels.outline;
-        if (other && !other.el.hidden) other.el.hidden = true;
+      // Outline and Components share a place; on phones every panel does, so only one is open.
+      const phone = matchMedia("(max-width: 760px), (max-height: 500px)").matches;
+      if (open && (phone || name !== "inspector")) {
+        for (const other of phone ? ["inspector", "outline", "components"] : ["outline", "components"]) {
+          if (other !== name && view.panels[other] && !view.panels[other].el.hidden) view.togglePanel(other, false);
+        }
       }
       panel.el.hidden = !open;
       if (open) panel.refresh?.();
+      if (open) requestAnimationFrame(() => view.revealSelection());
       if (name === "inspector") {
         inspectorBtn.setAttribute("aria-pressed", String(open));
         app.setPref("showInspector", open);
       }
       if (open && name !== "inspector") panel.focus?.();
+    },
+    /** On phones a sheet covers the lower board; pan so the selection sits in the part still visible. */
+    revealSelection() {
+      const sheet = ["inspector", "outline", "components"].map((n) => view.panels[n]?.el).find((p) => p && !p.hidden && isSheet(p));
+      const editor = view.editor;
+      if (!sheet || !editor?.selection.length) return;
+      const b = editor.selectionBounds();
+      if (!Number.isFinite(b.minX)) return;
+      // Offsets, not client rects: the sheet may still be sliding in.
+      const top = docbar.offsetTop + docbar.offsetHeight + 8;
+      const bottom = sheet.offsetTop - 8;
+      const a = editor.worldToScreen({ x: b.minX, y: b.minY });
+      const z = editor.worldToScreen({ x: b.maxX, y: b.maxY });
+      let dy = 0;
+      if (z.y - a.y > bottom - top || a.y < top) dy = top - a.y;
+      else if (z.y > bottom) dy = bottom - z.y;
+      if (dy) editor.setCamera({ ...editor.camera, y: editor.camera.y + dy }, { animate: true });
     },
     importSvgFile: async (file) => (await import("./importers.js")).importSvgFile(app, file),
     importMermaidText: async (text) => (await import("./importers.js")).importMermaidText(app, text),
@@ -243,6 +266,9 @@ export function buildEditorView(app) {
       el.remove();
     },
   };
+
+  // Sheets span the screen width; side panels (desktop, tablet, phone landscape) do not.
+  const isSheet = (panel) => panel.getBoundingClientRect().width > el.getBoundingClientRect().width * 0.8;
 
   function onSaveStateClick() {
     const q = app.saveQueue;

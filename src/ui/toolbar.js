@@ -101,12 +101,17 @@ export function mountToolbar(app, view) {
     view.el.append(flyout);
     const r = anchor.getBoundingClientRect();
     const host = view.el.getBoundingClientRect();
-    flyout.style.left = `${r.right - host.left + 8}px`;
-    flyout.style.top = `${Math.max(8, r.top - host.top - 8)}px`;
-    if (r.right + 8 + 160 > innerWidth) {
-      flyout.style.left = `${Math.max(8, r.left - host.left)}px`;
-      flyout.style.top = `${r.top - host.top - flyout.offsetHeight - 8}px`;
+    const w = flyout.offsetWidth;
+    const fh = flyout.offsetHeight;
+    // Beside the rail; above the tray (or below it when there is no room), never off screen.
+    let left = r.right + 8;
+    let top = r.top - 8;
+    if (anchor.closest(".tray") || left + w > host.width - 8) {
+      left = r.left;
+      top = r.top - fh - 8 >= 8 ? r.top - fh - 8 : r.bottom + 8;
     }
+    flyout.style.left = `${Math.max(8, Math.min(host.width - w - 8, left - host.left))}px`;
+    flyout.style.top = `${Math.max(8, Math.min(host.height - fh - 8, top - host.top))}px`;
     flyout.querySelector("button")?.focus();
     flyout.addEventListener("keydown", (e) => {
       const items = [...flyout.querySelectorAll("button")];
@@ -171,7 +176,20 @@ export function mountToolbar(app, view) {
   const railParts = build(false);
   const rail = h("nav", { class: "float rail", role: "toolbar", "aria-label": "Tools", "aria-orientation": "vertical" }, railParts.els);
   const trayParts = build(true);
-  const tray = h("nav", { class: "tray", role: "toolbar", "aria-label": "Tools" }, trayParts.els);
+  const trayScroll = h("div", { class: "tray-scroll", onscroll: () => {
+    closeFlyout();
+    markOverflow();
+  } }, trayParts.els);
+  const tray = h("nav", { class: "tray", role: "toolbar", "aria-label": "Tools" }, trayScroll);
+  // Marks which edges hide more tools so CSS can fade them; the fade is the only sign the tray scrolls.
+  const markOverflow = () => {
+    const max = trayScroll.scrollWidth - trayScroll.clientWidth;
+    const start = trayScroll.scrollLeft > 1;
+    const end = max > 1 && trayScroll.scrollLeft < max - 1;
+    trayScroll.dataset.overflow = start && end ? "both" : start ? "start" : end ? "end" : "none";
+  };
+  const trayResize = new ResizeObserver(markOverflow);
+  trayResize.observe(trayScroll);
   const firstRail = rail.querySelector("button");
   if (firstRail) firstRail.tabIndex = 0;
 
@@ -227,6 +245,7 @@ export function mountToolbar(app, view) {
     dispose() {
       off();
       offRo();
+      trayResize.disconnect();
       closeFlyout();
     },
   };

@@ -51,9 +51,12 @@
 
   @media (pointer: coarse) { .cloud-bar { left: calc(528px + var(--safe-left)); } }
   @media (max-width: 760px) {
-    .cloud-bar { left: auto; right: calc(10px + var(--safe-right)); bottom: calc(124px + var(--safe-bottom)); }
-    .cloud-comments { top: auto; left: calc(6px + var(--safe-left)); right: calc(6px + var(--safe-right)); bottom: calc(6px + var(--safe-bottom)); width: auto; max-height: 70dvh; z-index: 40; box-shadow: var(--shadow-pop); }
+    .cloud-bar { left: auto; right: calc(10px + var(--safe-right)); bottom: calc(var(--tray-top) + 62px + 8px); }
+    .cloud-comments { top: auto; left: calc(6px + var(--safe-left)); right: calc(6px + var(--safe-right)); bottom: calc(var(--tray-top) + 6px); width: auto; max-height: min(60dvh, calc(100% - var(--tray-top) - 76px - var(--safe-top))); z-index: 40; box-shadow: var(--shadow-pop); }
     .cloud-history-grid { grid-template-columns: 1fr; }
     .cloud-version-list { max-height: 180px; }
+  }
+  @media (max-height: 500px) and (min-width: 761px) {
+    .cloud-bar { left: calc(10px + var(--safe-left)); bottom: calc(var(--tray-top) + 8px); }
   }
 }

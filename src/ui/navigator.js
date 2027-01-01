@@ -8,19 +8,21 @@ import { h, iconButton } from "./dom.js";
 export function mountNavigator(app, view) {
   const editor = view.editor;
   const zoomLabel = h("button", { class: "btn btn-s zoom-label", type: "button", "aria-label": "Zoom level, activate to reset to 100%", onclick: () => editor.dispatch("view.zoom-reset") }, "100%");
-  const mapBtn = iconButton("map", "Minimap", { cls: "hide-mobile", pressed: app.prefs.showMinimap, onclick: () => toggleMap() });
+  // Touch screens start without the minimap; it costs them too much of the board. The button still shows it.
+  const showMap = app.prefs.showMinimap && !matchMedia("(pointer: coarse)").matches;
+  const mapBtn = iconButton("map", "Minimap", { cls: "hide-mobile", pressed: showMap, onclick: () => toggleMap() });
   const bar = h(
     "div",
     { class: "float navbar", role: "toolbar", "aria-label": "Zoom" },
-    iconButton("minus", "Zoom out", { keys: ["Mod+-"], onclick: () => editor.dispatch("view.zoom-out") }),
+    iconButton("minus", "Zoom out", { cls: "zoom-step", keys: ["Mod+-"], onclick: () => editor.dispatch("view.zoom-out") }),
     zoomLabel,
-    iconButton("plus", "Zoom in", { keys: ["Mod+="], onclick: () => editor.dispatch("view.zoom-in") }),
+    iconButton("plus", "Zoom in", { cls: "zoom-step", keys: ["Mod+="], onclick: () => editor.dispatch("view.zoom-in") }),
     iconButton("fit", "Zoom to fit", { keys: ["Shift+1"], onclick: () => editor.dispatch("view.fit-all") }),
     h("span", { class: "sep hide-mobile" }),
     mapBtn,
   );
   const canvas = h("canvas", { "aria-hidden": "true" });
-  const map = h("div", { class: "minimap", role: "img", "aria-label": "Minimap of the board. Click to move the view there.", hidden: !app.prefs.showMinimap }, canvas);
+  const map = h("div", { class: "minimap", role: "img", "aria-label": "Minimap of the board. Click to move the view there.", hidden: !showMap }, canvas);
   const ctx = canvas.getContext("2d");
   let raf = 0;
   let mapping = null;
