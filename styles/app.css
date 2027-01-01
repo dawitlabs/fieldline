@@ -246,7 +246,7 @@
   }
   @keyframes sheet-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 
-  .welcome { min-height: 100dvh; overflow-y: auto; background-color: var(--surface-0);
+  .welcome { height: 100dvh; overflow-y: auto; overscroll-behavior: contain; background-color: var(--surface-0);
     background-image: radial-gradient(circle, var(--line-strong) 1px, transparent 1.2px); background-size: 24px 24px; }
   .welcome-inner { width: min(1040px, 100%); margin: 0 auto; padding: calc(40px + var(--safe-top)) var(--space-5) calc(48px + var(--safe-bottom)); display: grid; gap: var(--space-4); }
   .welcome-brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 17px; margin-bottom: var(--space-4); }

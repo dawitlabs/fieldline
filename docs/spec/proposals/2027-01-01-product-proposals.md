@@ -1171,3 +1171,280 @@ Even with that knowledge, attackers should be unable to bypass authorization, ac
 **Zero unnecessary public information disclosure, strong server-side security, clean production output and private observability.**
 
 That is the production engineering standard I would enforce for Fieldline.
+
+## Proposal 10
+
+Yes. **Anonymous-first should be a core principle of Fieldline.**
+
+Anyone should be able to visit Fieldline and start designing immediately, without providing an email address, creating an account or entering personal information.
+
+## **Access permissions**
+
+| Feature                         | Anonymous | Registered |
+| ------------------------------- | --------- | ---------- |
+| Create unlimited local boards   | ✅         | ✅          |
+| All drawing tools               | ✅         | ✅          |
+| Architecture components         | ✅         | ✅          |
+| Graph analysis                  | ✅         | ✅          |
+| Templates                       | ✅         | ✅          |
+| Import and export               | ✅         | ✅          |
+| Offline editing                 | ✅         | ✅          |
+| View public shared boards       | ✅         | ✅          |
+| Duplicate public boards locally | ✅         | ✅          |
+| Cloud synchronization           | —         | ✅          |
+| Create hosted sharing links     | —         | ✅          |
+| Private invitations             | —         | ✅          |
+| Real-time collaboration         | —         | ✅          |
+| Cloud version history           | —         | ✅          |
+| Paid subscriptions              | —         | ✅          |
+
+## **When should we ask users to sign in?**
+
+Only when they attempt an action that requires a cloud account.
+
+## **Share your board**
+
+Create a free account to generate a shareable link. Your existing boards will remain on this device.
+
+Create free account
+
+Sign in
+
+Continue editing without an account
+
+Proposed contextual authentication dialog.
+
+## **Important engineering requirements**
+
+- Anonymous users do not need database records.
+- Their local boards remain in IndexedDB.
+- Registration must never delete or overwrite existing local boards.
+- After login, users explicitly choose which boards to synchronize.
+- Logging out must not destroy local work.
+- No automatic upload of anonymous documents.
+- No intrusive tracking or browser fingerprinting.
+- Basic security infrastructure may still process IP addresses and request metadata.
+
+## **Why this is good for Fieldline**
+
+- Lower infrastructure costs.
+- Less personal data to protect.
+- Smaller backend attack surface.
+- Higher first-time user activation.
+- Better privacy.
+- Immediate access to the product.
+
+**Our philosophy: accounts unlock cloud capabilities, not the canvas itself.**
+
+Users should never need Fieldline's permission to draw.
+
+## Proposal 11 (decision: no email, free beta)
+
+Dawit: "freee" (no paid plans during the beta).
+
+Understood. **Fieldline will have no email dependency whatsoever.** No Resend, no AWS SES, no email verification and no social login.
+
+We will adopt a Hacker News-inspired account model.
+
+## **Account system**
+
+| Feature              | Decision             |
+| -------------------- | -------------------- |
+| Username             | Required             |
+| Password             | Required             |
+| Email address        | Not collected        |
+| Phone number         | Not collected        |
+| Google OAuth         | No                   |
+| Email provider       | No                   |
+| Personal information | Not required         |
+| Authentication       | Server-side sessions |
+
+## **Account recovery**
+
+Without email, we need a different recovery mechanism.
+
+- Generate cryptographically secure, single-use recovery codes during registration.
+- Let users download and store them securely.
+- Store only their hashes in the database.
+- Allow password recovery using a valid recovery code.
+- If users lose both their password and recovery codes, account recovery cannot be guaranteed.
+
+## **Collaboration without email**
+
+- Share boards through secure links.
+- Invite registered users by username.
+- Manage permissions directly inside Fieldline.
+- Display invitations through in-app notifications.
+
+## **Final infrastructure**
+
+| Layer                | Technology            |
+| -------------------- | --------------------- |
+| Frontend             | HTML, CSS, JavaScript |
+| Backend              | Hono                  |
+| Database             | Neon PostgreSQL       |
+| Local storage        | IndexedDB             |
+| Authentication       | Username and password |
+| Email infrastructure | None                  |
+
+This reduces infrastructure costs, dependencies, personal-data collection and operational complexity.
+
+**Fieldline should be anonymous by default and pseudonymous when an account is required.** No unnecessary personal information.
+
+## Proposal 12
+
+A serious, production-grade website needs much more than SEO, HTML, CSS, and JavaScript.
+
+## **1. Discoverability**
+
+- **SEO** — Search Engine Optimization
+- **AEO** — Answer Engine Optimization
+- **GEO** — Generative Engine Optimization
+- **SMO** — Social Media Optimization
+- **ASO** — App Store Optimization, if applicable
+- Structured data (JSON-LD)
+- XML sitemap
+- Canonical URLs
+- Open Graph metadata
+- Robots.txt
+- Search engine indexing
+- Semantic HTML
+
+## **2. Performance**
+
+- Core Web Vitals (LCP, INP, CLS)
+- Time to First Byte (TTFB)
+- First Contentful Paint (FCP)
+- Critical rendering path optimization
+- Lazy loading
+- Resource preloading
+- Asset compression
+- Browser caching
+- CDN optimization
+- Bundle size optimization
+- Memory management
+- DOM optimization
+- Rendering optimization
+
+## **3. Security**
+
+- Content Security Policy (CSP)
+- HSTS
+- CSRF protection
+- XSS prevention
+- SQL injection prevention
+- CORS policies
+- Rate limiting
+- Secure session management
+- Clickjacking protection
+- Subresource Integrity (SRI)
+- Dependency auditing
+- Bot protection
+- Input validation
+- Permissions Policy
+
+## **4. UI/UX**
+
+- HCI — Human-Computer Interaction
+- Information architecture
+- Visual hierarchy
+- Interaction design
+- Motion design
+- Microinteractions
+- Responsive design
+- Design tokens
+- Design system
+- Cognitive load optimization
+- Progressive disclosure
+- Optimistic UI
+- Empty states
+- Error recovery
+- Keyboard shortcuts
+
+## **5. Accessibility**
+
+- A11Y — Accessibility
+- WCAG 2.2
+- ARIA
+- Keyboard navigation
+- Screen reader compatibility
+- Focus management
+- Reduced motion support
+- Colour contrast
+
+## **6. Browser engineering**
+
+- Progressive enhancement
+- Cross-browser compatibility
+- Feature detection
+- Web Workers
+- Service Workers
+- IndexedDB
+- Broadcast Channel API
+- Page Visibility API
+- Offline-first architecture
+- History API
+- Progressive Web Apps (PWA)
+
+## **7. Reliability**
+
+- Observability
+- Error monitoring
+- Real User Monitoring (RUM)
+- Synthetic monitoring
+- Structured logging
+- Graceful degradation
+- Fault tolerance
+- Disaster recovery
+- Automated backups
+- SLI, SLO and SLA
+
+## **8. Growth and analytics**
+
+- CRO — Conversion Rate Optimization
+- Funnel analysis
+- Product analytics
+- A/B testing
+- Cohort analysis
+- User retention
+- Referral systems
+- Attribution tracking
+- Activation optimization
+
+## **9. Internationalization**
+
+- I18N — Internationalization
+- L10N — Localization
+- RTL support
+- Unicode handling
+- Locale-aware formatting
+- Multilingual SEO
+- Time zone handling
+
+## **10. Privacy and compliance**
+
+- GDPR
+- Cookie management
+- Data minimization
+- Consent management
+- Data retention policies
+- Account deletion
+- Data portability
+
+## **11. Engineering quality**
+
+- Unit testing
+- Integration testing
+- End-to-end testing
+- Visual regression testing
+- Performance budgets
+- Accessibility testing
+- Load testing
+- CI/CD
+- Reproducible builds
+- Dependency management
+- Architecture decision records
+
+For **Fieldline**, I would additionally prioritize infinite canvas rendering, spatial indexing, undo/redo, deterministic state management, offline persistence, shareable documents and input latency optimization.
+
+These are the disciplines that separate someone who builds websites from a serious **web platform engineer**.
