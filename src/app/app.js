@@ -62,7 +62,7 @@ export class App {
    */
   prefetchLazyModules() {
     const load = () => {
-      for (const m of ["../ui/palette.js", "../ui/dialogs.js", "../ui/components.js", "../ui/presentation.js", "../formats/png.js"]) import(m).catch(() => {});
+      for (const m of ["../ui/palette.js", "../ui/dialogs.js", "../ui/outline.js", "../ui/components.js", "../ui/presentation.js", "../formats/png.js"]) import(m).catch(() => {});
     };
     if ("requestIdleCallback" in window) requestIdleCallback(load, { timeout: 3000 });
     else setTimeout(load, 1500);

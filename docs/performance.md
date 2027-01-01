@@ -46,7 +46,7 @@ Autosave to IndexedDB, measured in the app (5 saves each): S1 median 18 ms (max 
 | Budget (brief §11.2) | Result | Verdict |
 |---|---|---|
 | Zero production dependencies | `node scripts/check-deps.js` passes | Met |
-| Initial compressed JS ≤ 150 KiB | 145.4 KiB gzip (`node scripts/size-report.js`); about 158 KiB including CSS and HTML | Met, with little headroom |
+| Initial compressed JS ≤ 150 KiB | 146.1 KiB gzip (`node scripts/size-report.js`) after the cloud, ops and engine merges, with the outline panel loaded on first open; about 162 KiB including CSS and HTML | Met, with little headroom |
 | S1 p95 frame interval ≤ 20 ms during pan, zoom, drag | Render p95 2.6 ms sparse, 4.8 ms dense; frame interval p95 16.7 ms (one 60 Hz frame) | Met in headless Chromium; headed browser not yet measured |
 | S1 common mutation < 50 ms | Move commit 4.1 ms, undo 2.8 ms | Met |
 | 1k sparse similar to S1 | Render p95 3.4 ms | Met |

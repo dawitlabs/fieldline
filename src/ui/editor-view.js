@@ -1,7 +1,6 @@
 import { isDark, overlayTheme } from "../app/app.js";
 import { h, icon, iconButton, installTooltips } from "./dom.js";
 import { mountInspector } from "./inspector.js";
-import { mountOutline } from "./outline.js";
 import { mountNavigator } from "./navigator.js";
 import { mountToolbar } from "./toolbar.js";
 import { contextMenuItems } from "./context-menu.js";
@@ -16,6 +15,12 @@ const SAVE_LABELS = {
   conflict: "Changed in another tab",
   temporary: "Not saving",
   readonly: "Read-only",
+};
+
+/** Panels that start closed, loaded on first open to keep startup within the size budget. */
+const LAZY_PANELS = {
+  outline: async () => (await import("./outline.js")).mountOutline,
+  components: async () => (await import("./components.js")).mountComponents,
 };
 
 /**
@@ -96,7 +101,6 @@ export function buildEditorView(app) {
       view.editor = editor;
       view.panels.toolbar = mountToolbar(app, view);
       view.panels.inspector = mountInspector(app, view);
-      view.panels.outline = mountOutline(app, view);
       view.panels.navigator = mountNavigator(app, view);
       for (const p of Object.values(view.panels)) if (p?.el) el.append(p.el);
       for (const p of view.panels.toolbar.extra ?? []) el.append(p);
@@ -207,12 +211,12 @@ export function buildEditorView(app) {
       view.presentation?.stop(restore);
     },
     async togglePanel(name, force) {
-      if (name === "components" && !view.panels.components) {
+      if (LAZY_PANELS[name] && !view.panels[name]) {
         if (force === false) return;
-        const { mountComponents } = await import("./components.js");
-        if (!view.editor || view.panels.components) return;
-        view.panels.components = mountComponents(app, view);
-        el.append(view.panels.components.el);
+        const mount = await LAZY_PANELS[name]();
+        if (!view.editor || view.panels[name]) return;
+        view.panels[name] = mount(app, view);
+        el.append(view.panels[name].el);
       }
       const panel = view.panels[name];
       if (!panel) return;
