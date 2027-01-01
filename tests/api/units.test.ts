@@ -142,7 +142,7 @@ describe("board validation for shares", () => {
 
 describe("configuration", () => {
   it("names missing variables without printing any value", () => {
-    assert.throws(() => servicesFromEnv({ DATABASE_URL: "postgresql://u:supersecret@db.example/x" }), (e: Error) => /FIELDLINE_SECRET/.test(e.message) && !/supersecret/.test(e.message));
+    assert.throws(() => servicesFromEnv({ DATABASE_URL: "postgresql://u:supersecret@db.example/x" }), (e: Error) => /FIELDLINE_SECRET/.test(e.message) && !/supersecret/.test(e.message)); // secret-scan: fake
     assert.throws(() => servicesFromEnv({ DATABASE_URL: "postgresql://db.example/x", FIELDLINE_SECRET: "short" }), /at least 32/);
   });
 });

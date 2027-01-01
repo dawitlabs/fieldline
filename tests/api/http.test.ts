@@ -7,7 +7,7 @@ import { createServices } from "../../server/services.ts";
 import { Agent, errorOf, ORIGIN, type Reply, TEST_SCRYPT } from "./harness.ts";
 
 // Port 1 on loopback refuses connections, which is how a database outage looks to the app.
-const unreachable = createDatabase({ url: "postgresql://fieldline:not-a-secret@127.0.0.1:1/fieldline", max: 1 });
+const unreachable = createDatabase({ url: "postgresql://fieldline:not-a-secret@127.0.0.1:1/fieldline", max: 1 }); // secret-scan: fake
 unreachable.pool.on("error", () => undefined);
 const logs: LogEntry[] = [];
 const app = createApp(

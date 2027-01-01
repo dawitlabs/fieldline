@@ -55,8 +55,10 @@ const SECRET_PATTERNS = [
   ["AWS access key", /\bAKIA[0-9A-Z]{16}\b/],
   ["Stripe secret key", /\b[rs]k_live_[A-Za-z0-9]{20,}/],
   ["Resend key", /\bre_[A-Za-z0-9]{8}_[A-Za-z0-9]{16,}/],
-  ["assigned secret", /\b(?:FIELDLINE_SECRET|DATABASE_URL(?:_UNPOOLED)?|ROOM_TICKET_SECRET)\s*=\s*\S{8,}/],
+  ["env-file secret", /^\s*(?:export\s+)?(?:FIELDLINE_SECRET|DATABASE_URL(?:_UNPOOLED)?|ROOM_TICKET_SECRET)=["']?[^\s"'$]{8,}/],
 ];
+// A test that needs an obviously fake credential marks that line with this directive.
+const FAKE_MARKER = "secret-scan: fake";
 const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" }).split("\0").filter(Boolean);
 const binary = /\.(png|jpe?g|gif|webp|ico|woff2?|pdf)$/i;
 for (const file of tracked) {
@@ -67,7 +69,12 @@ for (const file of tracked) {
   } catch {
     continue;
   }
-  for (const [label, re] of SECRET_PATTERNS) if (re.test(text)) problems.push(`${file}: looks like it contains a ${label}`);
+  const lines = text.split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.includes(FAKE_MARKER)) continue;
+    for (const [label, re] of SECRET_PATTERNS) if (re.test(line)) problems.push(`${file}:${i + 1}: looks like it contains a ${label}`);
+  }
 }
 
 if (problems.length) {

@@ -105,4 +105,6 @@ pnpm test:api         # all four suites; the database suites skip with a reason 
 
 `pnpm test:api` reads `.env.test.local` if it exists (git-ignored). Create it from the main checkout, which holds the `.vercel` link: `vercel env pull <path>/.env.test.local --environment=development`. The development environment points at the same Neon database as production, so each database suite creates its own schema `fieldline_test_<random>`, sets it as the connection's `search_path` at connection startup (the public schema is not on the path at all), applies the real migrations into it with foreign keys re-pointed from `"public"` to that schema, and drops it with `CASCADE` in `after()`, also when tests fail. A run killed with SIGKILL can leave a `fieldline_test_*` schema behind; drop it by name.
 
+`scripts/check-deps.js` scans every tracked file for credential-like strings. A test that needs an obviously fake credential (to prove it never leaks) ends that line with the comment `secret-scan: fake`; nothing else skips the scan.
+
 CI runs `pnpm check:types` and `pnpm test:api` without a database, so the `units` and `http` suites run there and `auth` and `shares` are reported as skipped. CI has no database secret on purpose; run the full suite locally, or against a Neon branch, before merging server changes.
