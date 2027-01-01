@@ -1,0 +1,7 @@
+node_modules
+test-results
+tests
+benchmarks
+scripts
+.github
+pnpm-lock.yaml

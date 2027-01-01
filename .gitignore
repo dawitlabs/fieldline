@@ -3,3 +3,4 @@ test-results/
 benchmarks/results/*.tmp.json
 .DS_Store
 *.log
+.vercel
