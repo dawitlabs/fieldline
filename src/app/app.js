@@ -46,6 +46,7 @@ export class App {
       this.storageError = error;
     }
     this.tabs.on((msg) => this.#onTabMessage(msg));
+    import("../ui/keyboard.js").then((m) => m.trackKeyboard(() => this.editor));
     window.addEventListener("hashchange", () => this.route());
     window.addEventListener("beforeunload", (e) => this.#beforeUnload(e));
     document.addEventListener("visibilitychange", () => {
