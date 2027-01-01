@@ -5,3 +5,4 @@ benchmarks/results/*.tmp.json
 *.log
 .vercel
 .env*
+!.env.example
