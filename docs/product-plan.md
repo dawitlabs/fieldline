@@ -45,7 +45,7 @@ Shares (session required unless noted):
 - `POST /api/shares/view {token}` (public, no session) → `200 {title, document, updatedAt}` or `404` for unknown, revoked or expired alike. The token travels in the body, never in a URL path or query, so it stays out of logs and referrers.
 - `GET /api/health` → `{ok: true}` (no database details).
 
-Limits (revised 2027-01-01, Dawit): document JSON at most 4 MiB and 20,000 elements, whichever comes first, for shares and cloud boards alike (the realtime room's `MAX_DOCUMENT_BYTES`; Vercel refuses request bodies above 4.5 MB); 50 active shares and 20 MB per account; request bodies over 4.5 MB rejected with 413; share views rate limited per IP.
+Limits (revised 2027-01-01, Dawit): 4 MiB of board JSON or 20,000 elements, whichever comes first, for shares and cloud boards alike (the realtime room's `MAX_DOCUMENT_BYTES`); 50 active shares and 20 MB per account; request bodies over 4.5 MB get 413; share views rate limited per IP.
 
 ## Data model (Drizzle)
 
