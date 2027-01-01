@@ -268,6 +268,9 @@
   .welcome-choice-action { display: inline-flex; align-items: center; gap: 4px; color: var(--accent-ink); font-weight: 550; font-size: var(--text-m); }
   .welcome-foot { margin: var(--space-2) 0 0; }
   .welcome-link { padding: 0; border: 0; background: none; font: inherit; color: var(--accent-ink); text-decoration: underline; cursor: pointer; }
+  @media (pointer: coarse) {
+    .welcome-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; margin: 0 -6px; }
+  }
   @media (max-width: 760px) {
     .welcome-choices { grid-template-columns: minmax(0, 1fr); }
     .welcome-thumb { aspect-ratio: 12 / 5; }

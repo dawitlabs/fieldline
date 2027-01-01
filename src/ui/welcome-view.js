@@ -80,5 +80,6 @@ export function renderWelcome(app, root) {
   root.replaceChildren(main);
   showTemplatePreview(app, architecture, example.thumb);
   showTemplatePreview(app, TEMPLATES.find((t) => t.id === "sequence"), system.thumb);
-  example.button.focus();
+  // Without preventScroll the browser scrolls the third card into view and the headline is hidden.
+  example.button.focus({ preventScroll: true });
 }
