@@ -27,11 +27,14 @@ function showFallback(error) {
 try {
   const editor = createEditor(host, { document: buildDoc(), label: "Live Fieldline demo: web service architecture" });
   const core = ["API gateway", "Users service", "Orders service", "Session cache", "Primary DB", "order-events"];
-  // On a narrow host the whole diagram is too small to read, so start on the services inside the network.
+  const narrowCore = ["API gateway", "Users service", "Orders service"];
+  // On a small host the whole diagram is too small to read, so start on the services inside the
+  // network, never below the zoom at which 16 px labels render at 10 px.
   const fitAll = () => {
-    if (host.clientWidth >= 640) return editor.fit("all", { animate: false, maxZoom: 1 });
-    const ids = [...editor.store.elements.values()].filter((el) => core.includes(el.text)).map((el) => el.id);
-    editor.fit(ids, { animate: false, maxZoom: 1 });
+    if (host.clientWidth >= 640 && host.clientHeight >= 420) return editor.fit("all", { animate: false, maxZoom: 1 });
+    const names = host.clientWidth < 640 ? narrowCore : core;
+    const ids = [...editor.store.elements.values()].filter((el) => names.includes(el.text)).map((el) => el.id);
+    editor.fit(ids, { animate: false, maxZoom: 1, minZoom: 0.625, padding: 16 });
   };
   fitAll();
   host.classList.add("is-ready");
@@ -57,6 +60,35 @@ try {
     },
     { capture: true },
   );
+
+  // A touch that starts on the live editor would pan the diagram instead of the page, so on touch
+  // screens the demo starts behind a button that hands it touch input until Done is tapped.
+  if (matchMedia("(pointer: coarse)").matches) {
+    const gate = document.createElement("button");
+    gate.type = "button";
+    gate.className = "demo-gate";
+    const label = document.createElement("span");
+    label.textContent = "Tap to try the editor";
+    gate.append(label);
+    const done = document.createElement("button");
+    done.type = "button";
+    done.className = "btn btn-small btn-primary demo-done";
+    done.textContent = "Done";
+    const lock = () => {
+      done.remove();
+      host.append(gate);
+    };
+    gate.addEventListener("click", () => {
+      gate.remove();
+      host.append(done);
+      done.focus({ preventScroll: true });
+    });
+    done.addEventListener("click", () => {
+      lock();
+      gate.focus({ preventScroll: true });
+    });
+    lock();
+  }
 
   new ResizeObserver(() => fitAll()).observe(host);
   if (new URLSearchParams(location.search).has("debug")) window.fieldlineDemo = editor;
