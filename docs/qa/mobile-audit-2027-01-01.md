@@ -19,6 +19,23 @@ Important: the live deployment is older than the local repo. `styles/app.css`, `
 | Minor (cosmetic or small) | 13 |
 | **Total** | **31** |
 
+## Fix status (non-editor defects, 2027-01-01)
+
+Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing browser test first (`tests/browser/mobile-site.test.js`, Chromium with `isMobile` and `hasTouch` at 320x568, 390x844 and 844x390). The editor chrome defects (1 to 10, 15 to 24, 30) belong to the editor agent and are not covered here.
+
+| Defect | Status | Commit |
+|---|---|---|
+| 11 Landing demo traps scrolling | Fixed: on touch screens the demo starts behind a "Tap to try the editor" button that lets swipes scroll the page; Done gives scrolling back; the demo is at most 62 % of the viewport height | e58c5f9 |
+| 12 Landing demo unreadable | Fixed: small hosts fit the core services with a minimum zoom of 0.625 (16 px labels at 10 px) | e58c5f9 |
+| 13 Example and templates open zoomed out | Fixed: on screens under 600 px in either direction a board opened without a saved view shows the middle of the diagram at zoom 0.625 or more; Zoom to fit shows everything | 025f5d9 |
+| 14 Welcome opens scrolled down | Fixed: focus moves to the example without scrolling | 1e27dfd |
+| 25 Website tap targets | Fixed for coarse pointers: brand, breadcrumb, header links, demo buttons and docs links are 44 px tall | e58c5f9 |
+| 26 Website menu stays open | Fixed: an outside tap or Escape closes it | e58c5f9 |
+| 27 Demo title truncated | Fixed: the demo bar wraps its buttons below the title under 720 px | e58c5f9 |
+| 28 Fixed px type | Partly fixed: website type is in rem and follows the reader's font size; the app's px scale in `styles/tokens.css` is unchanged (editor chrome) | e58c5f9 |
+| 29 Permissions-Policy warning | Fixed: `interest-cohort` removed | 56639c8 |
+| 31 Small links | Partly fixed: the welcome screen's "Open it" is a 44 px target on touch; account and library targets are unchanged | 1e27dfd |
+
 ## Defects
 
 ### Blockers
@@ -114,7 +131,7 @@ Important: the live deployment is older than the local repo. `styles/app.css`, `
 - Evidence: rail.mjs output, editor-core-land log (`components.bodyClientH: 85`), `editor-02-empty-844x390.png`.
 - Likely cause: `styles/app.css` line 226 (`max-width: 760px` only), `.rail` line 30 (column flex without `flex-shrink: 0` on buttons), panel `max-height: calc(100% - 210px ...)` lines 54 to 55.
 
-#### 11. The landing page's live demo traps vertical scrolling
+#### 11. The landing page's live demo traps vertical scrolling (fixed in e58c5f9)
 - Severity: major
 - Sizes: all phones; at 844x390 the demo is 97 % of the viewport height
 - Steps: on the landing page, start a vertical swipe on the demo canvas.
@@ -123,7 +140,7 @@ Important: the live deployment is older than the local repo. `styles/app.css`, `
 - Evidence: landing-demo.mjs (`calibrationPageScrolled` against `swipeInsideDemo.pageScrolled`), method: dispatchTouchEvent drag; `landing-demo-320x568.png`.
 - Likely cause: `styles/engine.css` line 2 (`.fl-editor { touch-action: none }`) applied to the embedded demo; `site/main.js` stops only wheel events (lines 51 to 58). `site/site.css` `.demo-host` height 380 px at max-width 720.
 
-#### 12. The landing demo diagram is unreadable on phones
+#### 12. The landing demo diagram is unreadable on phones (fixed in e58c5f9)
 - Severity: major
 - Sizes: 320 (zoom 0.226), 390 (0.331), 844x390 (0.477)
 - Steps: open the landing page on a phone and scroll to the demo.
@@ -132,7 +149,7 @@ Important: the live deployment is older than the local repo. `styles/app.css`, `
 - Evidence: `landing-demo-320x568.png`, landing-demo.mjs `camBefore`.
 - Likely cause: `site/main.js` lines 31 to 35 (`fit(ids, { maxZoom: 1 })` with the default 64 px padding on a 278 px wide host).
 
-#### 13. The example board and templates open zoomed far out on phones
+#### 13. The example board and templates open zoomed far out on phones (fixed in 025f5d9)
 - Severity: major
 - Sizes: phones (measured at 390x844)
 - Steps: first visit, choose "Explore an example"; or open a template page and tap "Open in Fieldline".
@@ -141,7 +158,7 @@ Important: the live deployment is older than the local repo. `styles/app.css`, `
 - Evidence: `env-dark-editor-390x844.png`, `dlg-palette-390x844.png` (zoom label 20 %), `site-template-cta-result-390x844.png`.
 - Likely cause: the initial fit-all on board open with the mobile insets (`src/ui/editor-view.js` `insets()`, bottom 120), plus the label level of detail in `src/engine/render`.
 
-#### 14. The first-visit welcome screen opens scrolled down, hiding the headline and "Start drawing"
+#### 14. The first-visit welcome screen opens scrolled down, hiding the headline and "Start drawing" (fixed in 1e27dfd)
 - Severity: major
 - Sizes: all phones and 844x390 (fine on tablets)
 - Steps: open /app in a fresh browser.
@@ -222,31 +239,31 @@ Important: the live deployment is older than the local repo. `styles/app.css`, `
 - Actual: the first board opens with an empty-selection Properties panel (268 px wide) and a 200x124 minimap.
 - Evidence: rail.mjs `inspectorOpen: true`; `editor-02-empty-768x1024.png`.
 
-#### 25. Website tap targets under 44 px
+#### 25. Website tap targets under 44 px (fixed in e58c5f9)
 - Severity: minor
 - Sizes: all (nav links only at 1024x768)
 - Measured: header brand link 167x29, footer brand 100x26, template breadcrumb "Templates" 70x18 (below 24), demo Undo, Fit, Reset buttons 34 px tall, docs sidebar links 42 px tall, desktop nav links at 1024x768 24 px tall (a touch tablet), "Open Fieldline" 122x34 at 1024x768.
 - Evidence: site-audit JSON `targetsNonInline`.
 
-#### 26. Website menu does not close on an outside tap
+#### 26. Website menu does not close on an outside tap (fixed in e58c5f9)
 - Severity: minor
 - Sizes: every size that shows the menu (320 to 768, and 844x390)
 - Actual: after opening the hamburger menu, a tap outside leaves it open (`menuClosesOnOutsideTap: false`). Opening, layout (280 px panel, 44 px links) and links are fine.
 - Evidence: site-audit JSON; `site-menu-390x844.png`. File: `details.top-menu` in the site pages.
 
-#### 27. Landing demo title truncated on phones
+#### 27. Landing demo title truncated on phones (fixed in e58c5f9)
 - Severity: minor
 - Sizes: 320 to 430
 - Actual: "Web service architecture" shows as "Web ser..." (70 px of 173 px).
 - Evidence: site-audit `clipped`; `landing-demo-320x568.png`. File: `site/site.css` `.demo-title`.
 
-#### 28. App type is fixed px and ignores the user's font size
+#### 28. App type is fixed px and ignores the user's font size (partly fixed in e58c5f9)
 - Severity: minor
 - Sizes: all
 - Actual: setting the root font size to 125 % changed nothing on /features or in the app (13 px stays 13 px). The whole type scale is px (`--text-xs: 11px` to `--text-xl: 20px`); the Beta tag is 11 px; docs code blocks are 11.44 px.
 - Evidence: env `fontScale`, `appTinyText`; site-audit `smallText`. File: `styles/tokens.css` lines 45 to 49.
 
-#### 29. Console warning on every website and app page
+#### 29. Console warning on every website and app page (fixed in 56639c8)
 - Severity: minor
 - Sizes: all
 - Actual: `Error with Permissions-Policy header: Unrecognized feature: 'interest-cohort'.` on all 168 page loads.
@@ -258,7 +275,7 @@ Important: the live deployment is older than the local repo. `styles/app.css`, `
 - Actual: opening `#/account` while signed out logs `GET /api/auth/session 401` as a console error before redirecting to sign-in. Once per library, trash and template flow a `blob:` URL fails with `net::ERR_FILE_NOT_FOUND` (a revoked object URL; the exact step was not isolated, a shorter repeat did not reproduce it).
 - Evidence: misc JSON `errors` for every size.
 
-#### 31. Small text links and controls on the welcome, account and library screens
+#### 31. Small text links and controls on the welcome, account and library screens (partly fixed in 1e27dfd)
 - Severity: minor
 - Sizes: all
 - Measured: welcome "Open it" 41x17; account links "Sign in" 38x17, "Use a recovery code" 113x17, "Create a free account" 120x17; account inputs and submit buttons 40 px tall; library tabs 36 px tall; board card menu button 40x40; save indicator 25x40; presentation Exit 63x40.
