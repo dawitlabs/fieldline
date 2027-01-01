@@ -266,6 +266,7 @@ export function buildEditorView(app) {
         { label: "Back up all boards", icon: "export", run: () => e.dispatch("app.backup-all") },
         { label: "Export image or graph…", icon: "export", run: () => e.dispatch("app.export") },
         { label: "Share…", icon: "share", run: () => e.dispatch("app.share") },
+        ...(app.board?.cloud ? app.board.cloud.menuItems() : app.prefs.account && !app.board?.temporary ? [{ label: "Save to cloud", icon: "share", run: async () => (await import("../app/cloud.js")).saveToCloud(app, e.getSnapshot()) }] : []),
         "-",
         { label: "Bookmarks and frames…", icon: "bookmark", run: () => e.dispatch("view.bookmarks") },
         { label: "Present frames", icon: "present", run: () => e.dispatch("app.present") },

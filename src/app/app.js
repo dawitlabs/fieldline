@@ -112,6 +112,11 @@ export class App {
       (await import("../ui/account-view.js")).renderAccount(this, this.root, section, new URLSearchParams(query));
       return;
     }
+    if (section === "c" && id) {
+      ++this.boardSwitchToken;
+      await (await import("./cloud.js")).openCloudBoard(this, decodeURIComponent(id));
+      return;
+    }
     if (section === "b" && id) {
       await this.openBoard(decodeURIComponent(id), { present: extra === "present" });
       return;
@@ -335,6 +340,7 @@ export class App {
     if (!this.board.shared) this.#rememberCamera(id);
     if (this.thumbTimer) clearTimeout(this.thumbTimer);
     if (this.saveQueue?.state === "saved" && !this.board.temporary && !this.readOnlyReason) await this.#writeThumbnail(id);
+    await this.board.cloud?.close();
     this.tabs.release(id);
     this.view?.stopPresentation(false);
     this.board = null;

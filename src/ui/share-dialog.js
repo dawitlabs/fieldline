@@ -65,6 +65,7 @@ export function openShareDialog(app) {
     hostedBody,
   );
   d.body.append(anon, hosted);
+  if (app.board.cloud) d.body.prepend(app.board.cloud.shareSection(d));
   renderHosted();
 
   async function makeAnonLink() {
