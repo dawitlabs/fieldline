@@ -30,6 +30,7 @@ export function ensureCloudStyles() {
 }
 
 const registry = () => registerBuiltins(new Registry());
+const loadCommentsLater = (cloud) => import("../ui/comments-panel.js").then((m) => m.loadComments(cloud));
 
 /** Uploads one local board as a new cloud board, on an explicit user action. The local board is not changed. */
 export async function saveToCloud(app, snapshot) {
@@ -221,8 +222,13 @@ export class CloudBoard {
     this.app.saveQueue?.reset();
     this.app.view?.hideBanner();
     this.app.view?.setSaveState("saved");
-    this.panels.comments?.refresh();
+    loadCommentsLater(this);
     toast("Loaded the latest version from the cloud.");
+    if (this.session) {
+      // A fresh session starts from the loaded document instead of sending it to the room as edits.
+      await this.stopLive("idle");
+      this.connectLive();
+    }
   }
 
   mount() {
