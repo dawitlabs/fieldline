@@ -32,13 +32,17 @@ describe("static build (what Vercel publishes)", () => {
     for (const p of JSON.parse(manifest.slice(manifest.indexOf("["), manifest.lastIndexOf("]") + 1))) assert.ok(files.includes(p.replace(/^\.\//, "")), `service worker file ${p} is published`);
   });
 
-  it("vercel.json publishes dist, and no rewrite can capture an /api/ path", async () => {
+  it("vercel.json publishes dist, sends /api/* to the one API function first, and no page rewrite can capture /api", async () => {
     const config = JSON.parse(await readFile(join(root, "vercel.json"), "utf8"));
     assert.equal(config.outputDirectory, "dist");
     assert.equal(config.buildCommand, "node scripts/build-static.js");
     const toRegExp = (source) => new RegExp(`^${source.replace(/\./g, "\\.").replace(/:\w+\(([^)]*)\)/g, "($1)").replace(/:\w+/g, "[^/]+")}$`);
-    for (const r of [...config.rewrites, ...config.redirects]) {
-      for (const path of ["/api", "/api/", "/api/health", "/api/auth/session", "/api/shares/abc"]) assert.equal(toRegExp(r.source).test(path), false, `${r.source} must not match ${path}`);
+    const apiPaths = ["/api", "/api/", "/api/health", "/api/auth/session", "/api/shares/abc", "/api/boards/abc/members/def"];
+    const touchesApi = (r) => r.source.startsWith("/api") || r.destination.startsWith("/api") || apiPaths.some((path) => toRegExp(r.source).test(path));
+    assert.deepEqual(config.rewrites.filter(touchesApi), [{ source: "/api/(.*)", destination: "/api" }], "exactly one rewrite touches /api");
+    assert.deepEqual(config.rewrites[0], { source: "/api/(.*)", destination: "/api" }, "the API rewrite comes first");
+    for (const r of [...config.rewrites.slice(1), ...config.redirects]) {
+      for (const path of apiPaths) assert.equal(toRegExp(r.source).test(path), false, `${r.source} must not match ${path}`);
     }
   });
 });
