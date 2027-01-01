@@ -227,6 +227,19 @@ describe("room core", () => {
     assert.equal(third.closed.code, 4010);
   });
 
+  it("refuses growth past the document byte limit so write-backs stay deliverable", async () => {
+    const room = new MemoryRoom({ ticketSecret: SECRET, limits: { maxDocumentBytes: 20_000 } });
+    const a = await joinedClient(room);
+    a.send({ type: "ops", seq: 1, ops: [a.op("e:big", rect("big", { text: "x".repeat(15_000) }), 1)] });
+    await until(() => a.of("ack").length === 1);
+    a.send({ type: "ops", seq: 2, ops: [a.op("e:big2", rect("big2", { text: "y".repeat(8_000) }), 2)] });
+    await until(() => a.of("error").length === 1);
+    assert.equal(a.of("error")[0].code, "board_full");
+    a.send({ type: "ops", seq: 3, ops: [a.op("e:big", null, 3), a.op("e:big2", rect("big2", { text: "y".repeat(8_000) }), 3)] });
+    await until(() => a.of("ack").length === 2);
+    assert.deepEqual(room.document().elements.map((e) => e.id), ["big2"]);
+  });
+
   it("sends large boards as several snapshot parts", async () => {
     const room = new MemoryRoom({ ticketSecret: SECRET });
     const a = await joinedClient(room);
@@ -262,7 +275,7 @@ describe("room write-back and refresh", () => {
       status: 200,
       async load() {
         api.loads++;
-        return api.status === 404 ? null : { version: api.version, document: api.document };
+        return api.status === 410 ? null : { version: api.version, document: api.document };
       },
       async save(body) {
         api.saves.push(body);
@@ -343,9 +356,16 @@ describe("room write-back and refresh", () => {
     const tomb = b.of("snapshot")[0].registers.find((r) => r[0] === "e:r1");
     assert.equal(tomb[1], null, "what the stored version lacks becomes a tombstone");
     api.status = 404;
-    b.send({ type: "ops", seq: 1, ops: [b.op("e:r2", rect("r2"), 50)] });
-    await until(() => b.of("ack").length);
+    b.send({ type: "ops", seq: 2, ops: [b.op("e:r3", rect("r3"), 60)] });
+    await until(() => b.of("ack").length === 1);
     now += 10_000;
+    await room.runAlarm();
+    assert.equal(b.closed, null, "a 404 is a failed write-back, never a deletion");
+    assert.equal(room.storage.kv.failures, 1);
+    api.status = 410;
+    b.send({ type: "ops", seq: 1, ops: [b.op("e:r2", rect("r2"), 50)] });
+    await until(() => b.of("ack").length === 2);
+    now += 30_000;
     await room.runAlarm();
     await until(() => b.closed);
     assert.equal(b.closed.code, 4004);

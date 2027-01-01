@@ -19,6 +19,7 @@ new_sqlite_classes = ["BoardRoom"]
 ALLOWED_ORIGINS = "https://fieldline.dawit.lol"
 WRITEBACK_URL = "https://fieldline.dawit.lol/api/internal/realtime/boards/{boardId}"
 MAX_ELEMENTS = "20000"
+MAX_DOCUMENT_BYTES = "4194304"
 
 [observability]
 enabled = true

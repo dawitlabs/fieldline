@@ -71,7 +71,7 @@ function writebackApi(env, boardId) {
   return {
     async load() {
       const res = await fetch(url, { headers: { accept: "application/json", [SIGNATURE_HEADER]: await signRequest(env.WRITEBACK_SECRET, { method: "GET", path }) } });
-      if (res.status === 404 || res.status === 410) return null;
+      if (res.status === 410) return null;
       if (!res.ok) throw new Error(`load failed with ${res.status}`);
       const body = await res.json();
       if (!body || typeof body !== "object" || !body.document || typeof body.document !== "object" || !(typeof body.version === "number" || typeof body.version === "string"))
@@ -112,6 +112,7 @@ export class BoardRoom extends DurableObject {
       const id = boardId ?? this.storage.getKv("boardId");
       const env = this.env;
       const maxElements = Number(env.MAX_ELEMENTS);
+      const maxDocumentBytes = Number(env.MAX_DOCUMENT_BYTES);
       this.room = new RoomCore({
         boardId: id,
         ticketSecret: env.ROOM_TICKET_SECRET,
@@ -120,7 +121,10 @@ export class BoardRoom extends DurableObject {
         setAlarm: (at) => this.ctx.storage.setAlarm(at).catch((error) => log({ event: "room.alarm_failed", message: String(error?.message ?? error) })),
         api: writebackApi(env, id),
         log,
-        limits: Number.isSafeInteger(maxElements) && maxElements > 0 ? { maxElements } : {},
+        limits: {
+          ...(Number.isSafeInteger(maxElements) && maxElements > 0 ? { maxElements } : {}),
+          ...(Number.isSafeInteger(maxDocumentBytes) && maxDocumentBytes > 0 ? { maxDocumentBytes } : {}),
+        },
       });
     }
     return this.room;

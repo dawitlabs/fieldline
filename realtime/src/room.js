@@ -12,12 +12,13 @@ import { verifyTicket } from "./hmac.js";
  *
  * storage (synchronous): load(), putRegisters(ops, now), setKv(object), useTicket(jti, exp, now),
  *   tombstoneFloor(before), compact(floor), reset()
- * api (optional): load() -> {version, document} | null when the board is gone;
- *   save({clock, document}) -> {status, version?}
+ * api (optional): load() -> {version, document} | null when the board is gone (HTTP 410);
+ *   save({clock, document}) -> {status, version?}; only status 410 means the board was deleted
  */
 
 export const ROOM_DEFAULTS = Object.freeze({
   maxElements: 20_000,
+  maxDocumentBytes: 4 * 1024 * 1024,
   maxSockets: 64,
   joinTimeoutMs: 10_000,
   writebackIntervalMs: 10_000,
@@ -76,6 +77,8 @@ export class RoomCore {
     this.registry = registerBuiltins(new Registry());
     this.replica = null;
     this.kv = null;
+    this.sizes = null;
+    this.bytes = 0;
     this.loading = null;
     this.writing = null;
     this.peers = new Map();
@@ -326,16 +329,40 @@ export class RoomCore {
     for (const [key, reg] of r.registers) if (reg.value !== null && key !== META_KEY && !next.has(key)) ops.push({ key, value: null, clock, client: "" });
     const { applied } = r.apply(ops);
     this.storage.putRegisters(applied, this.now());
+    this.sizes = null;
     this.#setKv({ syncedVersion: loaded.version, writtenClock: r.clock, clock: r.clock });
     if (skipped) this.log({ event: "room.seed_skipped", boardId: this.boardId, count: skipped });
   }
 
   // Edits ---------------------------------------------------------------------------------------
 
+  /** JSON size of every live value, so the write-back body stays under the API's request limit. */
+  #measure() {
+    this.sizes = new Map();
+    this.bytes = 0;
+    for (const [key, reg] of this.replica.registers) {
+      if (reg.value === null) continue;
+      const n = JSON.stringify(reg.value).length;
+      this.sizes.set(key, n);
+      this.bytes += n;
+    }
+  }
+
+  #resize(ops) {
+    for (const op of ops) {
+      const n = op.value === null ? 0 : JSON.stringify(op.value).length;
+      this.bytes += n - (this.sizes.get(op.key) ?? 0);
+      if (n) this.sizes.set(op.key, n);
+      else this.sizes.delete(op.key);
+    }
+  }
+
   #ops(ws, att, msg) {
     if (att.role !== "editor") return this.#error(ws, "forbidden", "Your role cannot edit this board", msg.seq);
     const r = this.replica;
+    if (!this.sizes) this.#measure();
     let delta = 0;
+    let growth = 0;
     for (const op of msg.ops) {
       if (op.client !== att.clientId) return this.#error(ws, "invalid_op", "Operations must carry your client id", msg.seq);
       if (op.clock > r.clock + WIRE_LIMITS.maxClockAhead) return this.#error(ws, "clock_invalid", "Operation clock too far ahead", msg.seq);
@@ -344,12 +371,15 @@ export class RoomCore {
         if (op.value && !live) delta++;
         else if (!op.value && live) delta--;
       }
+      growth += (op.value === null ? 0 : JSON.stringify(op.value).length) - (this.sizes.get(op.key) ?? 0);
     }
     if (delta > 0 && r.elements.size + delta > this.limits.maxElements) return this.#error(ws, "board_full", `Boards are limited to ${this.limits.maxElements} elements`, msg.seq);
+    if (growth > 0 && this.bytes + growth > this.limits.maxDocumentBytes) return this.#error(ws, "board_full", `Boards are limited to ${this.limits.maxDocumentBytes} bytes`, msg.seq);
     const res = r.apply(msg.ops);
     const re = r.restamp(res.stale);
     const effective = [...res.applied, ...re.ops];
     if (effective.length) {
+      this.#resize(effective);
       this.storage.putRegisters(effective, this.now());
       this.#setKv({ clock: r.clock });
       this.#broadcast(JSON.stringify({ type: "ops", ops: effective, clock: r.clock }), ws);
@@ -408,7 +438,7 @@ export class RoomCore {
     if (res.status >= 200 && res.status < 300) {
       this.#setKv({ writtenClock: Math.max(this.kv.writtenClock, clock), syncedVersion: res.version ?? this.kv.syncedVersion, lastWritebackAt: now, failures: 0, retryAt: 0 });
       this.log({ event: "room.writeback", boardId: this.boardId, reason, clock, elements: document.elements.length });
-    } else if (res.status === 404 || res.status === 410) {
+    } else if (res.status === 410) {
       await this.#boardGone();
       return;
     } else {
@@ -464,6 +494,7 @@ export class RoomCore {
   async #boardGone() {
     this.replica = null;
     this.kv = null;
+    this.sizes = null;
     this.storage.reset();
     this.peers.clear();
     for (const s of [...this.sockets()]) if (!this.gone.has(s)) this.#fail(s, "board_deleted", "This board was deleted", CLOSE_CODES.boardDeleted);
