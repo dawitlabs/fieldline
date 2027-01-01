@@ -64,6 +64,58 @@ describe("discoverability", () => {
     }
   });
 
+  it("a first visit offers three ways in, the example teaches the graph, and returning visitors skip it", { timeout: 60_000 }, async () => {
+    const { browser, page, errors } = await launch();
+    try {
+      await page.goto(`${BASE}?debug`);
+      await page.waitForSelector(".welcome h1");
+      const choices = await page.$$eval(".welcome-choice strong", (els) => els.map((el) => el.textContent));
+      assert.deepEqual(choices, ["Start drawing", "Design a software system", "Explore an example"]);
+      await page.waitForSelector(".welcome-choice:nth-child(3) .welcome-thumb img", { timeout: 8000 });
+      assert.equal(await page.evaluate(() => document.activeElement?.textContent.includes("Explore an example")), true, "the example has focus");
+
+      await page.click('.welcome-choice:has-text("Explore an example")');
+      await page.waitForFunction(() => window.fieldline.editor?.store.elements.size > 10 && window.fieldline.saveQueue?.state === "saved");
+      const banner = page.locator('.banner[data-kind="tip"]');
+      await banner.waitFor();
+      await banner.locator("button", { hasText: "Trace Orders service" }).click();
+      await page.waitForFunction(() => window.fieldline.editor.getSelection().length > 1);
+      const traced = await ed(page, () => window.fieldline.editor.getSelectedElements().map((x) => x.text).filter(Boolean).sort());
+      assert.ok(traced.includes("order-events") && traced.includes("Primary DB"), `downstream of Orders service is selected (${traced.join(", ")})`);
+
+      await page.goto(`${BASE}?debug#/`);
+      await page.reload();
+      await page.waitForFunction(() => window.fieldline?.editor || document.querySelector(".board-grid"));
+      assert.equal(await page.$(".welcome"), null, "a returning visitor never sees the welcome again");
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser.close();
+    }
+  });
+
+  it("the template picker shows a real preview of every non-blank template", { timeout: 60_000 }, async () => {
+    const { browser, page, errors } = await launch({ colorScheme: "dark" });
+    try {
+      await open(page);
+      await ed(page, () => window.fieldline.editor.dispatch("app.templates"));
+      await page.waitForSelector(".template-grid");
+      await page.waitForFunction(() => document.querySelectorAll(".template .thumb img").length === 8, null, { timeout: 15_000 });
+      const sizes = await page.$$eval(".template .thumb img", (imgs) => Promise.all(imgs.map((img) => img.decode().then(() => img.naturalWidth > 0))));
+      assert.ok(sizes.every(Boolean), "every preview image decodes");
+      const clipped = await page.$$eval(".template .thumb img", (imgs) => imgs.filter((img) => {
+        const f = img.parentElement.getBoundingClientRect();
+        const b = img.getBoundingClientRect();
+        return b.top < f.top - 0.5 || b.bottom > f.bottom + 0.5;
+      }).length);
+      assert.equal(clipped, 0, "no preview overflows its frame");
+      const blank = await page.$eval(".template:first-child .thumb", (t) => Boolean(t.querySelector("svg")) && !t.querySelector("img"));
+      assert.equal(blank, true, "the blank template keeps its icon");
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser.close();
+    }
+  });
+
   it("board thumbnails show the whole diagram instead of cropping it", { timeout: 60_000 }, async () => {
     const { browser, page, errors } = await launch();
     try {
@@ -77,8 +129,13 @@ describe("discoverability", () => {
       await page.goto(`${BASE}?debug#/library`);
       await page.waitForSelector(".board-thumb img", { timeout: 8000 });
       await page.waitForFunction(() => document.querySelector(".board-thumb img").complete);
-      const fit = await page.$eval(".board-thumb img", (img) => ({ fit: getComputedStyle(img).objectFit, tall: img.naturalHeight > img.naturalWidth }));
-      assert.deepEqual(fit, { fit: "contain", tall: true }, "a tall board gets a tall thumbnail, shown whole");
+      const fit = await page.$eval(".board-thumb img", (img) => {
+        const frame = img.parentElement.getBoundingClientRect();
+        const box = img.getBoundingClientRect();
+        const inside = box.top >= frame.top - 0.5 && box.bottom <= frame.bottom + 0.5 && box.left >= frame.left - 0.5 && box.right <= frame.right + 0.5;
+        return { fit: getComputedStyle(img).objectFit, tall: img.naturalHeight > img.naturalWidth, inside };
+      });
+      assert.deepEqual(fit, { fit: "contain", tall: true, inside: true }, "a tall board gets a tall thumbnail, shown whole inside its frame");
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();

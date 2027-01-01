@@ -243,24 +243,31 @@ export function openShortcuts(app) {
 }
 
 /** Template picker: creates a new board from an original template. */
-export function openTemplates(app) {
+export function openTemplates(app, { onChosen } = {}) {
   const d = createDialog("New board from a template", { wide: true });
   const grid = h("div", { class: "template-grid" });
+  const thumbs = [];
   for (const t of TEMPLATES) {
+    const thumb = h("div", { class: "thumb", "aria-hidden": "true" }, icon(t.icon, "icon-l"));
+    thumbs.push([t, thumb]);
     grid.append(
       h(
         "button",
         { class: "template", type: "button", onclick: async () => {
           d.close();
+          onChosen?.(t);
           await app.createBoard({ doc: t.build(app), title: t.title });
         } },
-        h("div", { class: "thumb", "aria-hidden": "true" }, icon(t.icon, "icon-l")),
+        thumb,
         h("strong", {}, t.title),
         h("span", {}, t.description),
       ),
     );
   }
   d.body.append(grid);
+  import("./template-previews.js").then(async ({ showTemplatePreview }) => {
+    for (const [t, thumb] of thumbs) await showTemplatePreview(app, t, thumb);
+  });
 }
 
 /** Version history: named and automatic checkpoints with diff summary and restore-as-new-revision. */

@@ -118,8 +118,17 @@ export class App {
     else {
       const boards = await this.repo.listBoards();
       if (boards.length) await this.showLibrary();
+      else if (!this.prefs.seenWelcome) await this.showWelcome();
       else await this.createBoard({ replace: true, welcome: true });
     }
+  }
+
+  async showWelcome() {
+    await this.closeBoard();
+    this.root.dataset.view = "welcome";
+    const { renderWelcome } = await import("../ui/welcome-view.js");
+    renderWelcome(this, this.root);
+    document.title = "Welcome · Fieldline";
   }
 
   async showLibrary() {
@@ -222,6 +231,22 @@ export class App {
     document.title = `${loaded.doc.meta.title} · Fieldline`;
     if (present) this.view.startPresentation();
     editor.focus();
+    if (this.pendingTip?.boardId === id) {
+      this.pendingTip = null;
+      this.view.showBanner({
+        kind: "tip",
+        text: "This is a live example. Drag a service and its connectors reroute. Select a shape to trace what it depends on.",
+        actions: [
+          { label: "Trace Orders service", run: () => {
+            const orders = [...editor.store.elements.values()].find((x) => x.text === "Orders service");
+            if (!orders) return;
+            editor.setSelection([orders.id]);
+            editor.dispatch("graph.highlight-downstream");
+          } },
+          { label: "Graph insights", run: () => editor.dispatch("graph.inspect") },
+        ],
+      });
+    }
   }
 
   async #showCorruptBoard(loaded, error) {
