@@ -59,7 +59,7 @@ export function renderWelcome(app, root) {
     h(
       "div",
       { class: "welcome-inner" },
-      h("div", { class: "welcome-brand" }, h("img", { src: "public/icons/icon.svg", alt: "", width: 32, height: 32 }), h("span", {}, "Fieldline")),
+      h("div", { class: "welcome-brand" }, h("img", { src: "public/icons/icon.svg", alt: "", width: 32, height: 32 }), h("span", {}, "Fieldline"), h("span", { class: "beta-tag" }, "Beta")),
       h("h1", { id: "welcome-title" }, "Design, understand and document software systems."),
       h("p", { class: "welcome-lede" }, "An infinite canvas that knows how your diagram connects. Everything stays in this browser: no account, and it works offline."),
       h("div", { class: "welcome-choices" }, blank.button, system.button, example.button),

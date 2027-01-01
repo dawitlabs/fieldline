@@ -21,6 +21,7 @@ export const DEFAULT_APP_PREFS = Object.freeze({
   bookmarks: {},
   seenWelcome: false,
   inspectorSections: {},
+  account: null,
 });
 
 /**
@@ -42,6 +43,7 @@ export function loadPreferences() {
     if (!["dots", "lines", "none"].includes(out.grid)) out.grid = "dots";
     if (!["orthogonal", "straight", "curved"].includes(out.connectorRoute)) out.connectorRoute = "orthogonal";
     if (!(out.gridSize >= 4 && out.gridSize <= 200)) out.gridSize = 20;
+    if (typeof out.account !== "string" || !/^[a-z0-9_-]{3,32}$/.test(out.account)) out.account = null;
     return out;
   } catch {
     return { ...DEFAULT_APP_PREFS };

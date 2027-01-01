@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { readFileSync } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
 
@@ -21,15 +22,55 @@ const types = {
   ".webp": "image/webp",
   ".gif": "image/gif",
   ".md": "text/markdown; charset=utf-8",
+  ".xml": "application/xml; charset=utf-8",
+  ".txt": "text/plain; charset=utf-8",
 };
 
-const securityHeaders = {
-  "Content-Security-Policy":
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'",
-  "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer",
-  "Cross-Origin-Opener-Policy": "same-origin",
-};
+// Redirects, rewrites and headers come from vercel.json itself, so local runs and tests exercise
+// exactly the routing production uses. Supported source syntax is the subset vercel.json here uses:
+// literal segments, `:name`, `:name(a|b)` and raw regex groups such as `/(.*)`.
+const vercel = JSON.parse(readFileSync(resolve(new URL("..", import.meta.url).pathname, "vercel.json"), "utf8"));
+
+function compile(source) {
+  let re = "";
+  for (let i = 0; i < source.length; ) {
+    const param = /^:(\w+)(\([^)]*\))?/.exec(source.slice(i));
+    if (param) {
+      re += `(?<${param[1]}>${param[2] ? param[2].slice(1, -1) : "[^/]+"})`;
+      i += param[0].length;
+      continue;
+    }
+    const group = source[i] === "(" ? /^\([^)]*\)/.exec(source.slice(i)) : null;
+    if (group) {
+      re += group[0];
+      i += group[0].length;
+      continue;
+    }
+    re += source[i].replace(/[.*+?^${}|[\]\\]/g, "\\$&");
+    i++;
+  }
+  return new RegExp(`^${re}$`);
+}
+
+const fill = (destination, groups) => destination.replace(/:(\w+)/g, (_, name) => groups?.[name] ?? "");
+const redirects = (vercel.redirects ?? []).map((r) => ({ ...r, re: compile(r.source) }));
+const rewrites = (vercel.rewrites ?? []).map((r) => ({ ...r, re: compile(r.source) }));
+const headerRules = (vercel.headers ?? []).map((r) => ({ ...r, re: compile(r.source) }));
+
+function headersFor(path) {
+  const out = {};
+  for (const rule of headerRules) if (rule.re.test(path)) for (const { key, value } of rule.headers) out[key] = value;
+  return out;
+}
+
+async function findFile(rel) {
+  const path = rel === "" || rel.endsWith("/") ? `${rel}index.html` : rel;
+  const file = normalize(join(root, path));
+  if (!file.startsWith(root)) return null;
+  const override = overrideRoot ? normalize(join(overrideRoot, path)) : null;
+  if (override?.startsWith(overrideRoot) && (await stat(override).catch(() => null))?.isFile()) return { source: override, file };
+  return (await stat(file).catch(() => null))?.isFile() ? { source: file, file } : null;
+}
 
 const server = createServer(async (req, res) => {
   try {
@@ -38,27 +79,31 @@ const server = createServer(async (req, res) => {
       res.writeHead(404).end("Not found");
       return;
     }
-    let rel = decodeURIComponent(url.pathname.slice(basePath.length));
-    if (rel === "" || rel.endsWith("/")) rel += "index.html";
-    const file = normalize(join(root, rel));
-    if (!file.startsWith(root)) {
-      res.writeHead(403).end("Forbidden");
+    const rel = decodeURIComponent(url.pathname.slice(basePath.length));
+    const path = `/${rel}`;
+    const headers = { "Cache-Control": "no-cache", ...headersFor(path) };
+    for (const r of redirects) {
+      const m = r.re.exec(path);
+      if (!m) continue;
+      res.writeHead(r.permanent === false ? 307 : 308, { ...headers, Location: `${basePath}${fill(r.destination, m.groups).slice(1)}${url.search}` });
+      res.end();
       return;
     }
-    const override = overrideRoot ? normalize(join(overrideRoot, rel)) : null;
-    const overridden = override?.startsWith(overrideRoot) && (await stat(override).catch(() => null))?.isFile();
-    const source = overridden ? override : file;
-    const info = await stat(source).catch(() => null);
-    if (!info?.isFile()) {
-      res.writeHead(404).end("Not found");
+    let found = await findFile(rel);
+    if (!found) {
+      for (const r of rewrites) {
+        const m = r.re.exec(path);
+        if (!m) continue;
+        found = await findFile(fill(r.destination, m.groups).slice(1));
+        break;
+      }
+    }
+    if (!found) {
+      res.writeHead(404, { ...headers, "Content-Type": "text/plain; charset=utf-8" }).end("Not found");
       return;
     }
-    const body = await readFile(source);
-    res.writeHead(200, {
-      "Content-Type": types[extname(file)] ?? "application/octet-stream",
-      "Cache-Control": "no-cache",
-      ...securityHeaders,
-    });
+    const body = await readFile(found.source);
+    res.writeHead(200, { ...headers, "Content-Type": types[extname(found.file)] ?? "application/octet-stream" });
     res.end(body);
   } catch {
     res.writeHead(500).end("Server error");

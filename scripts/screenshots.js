@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { BASE, ROOT, launch, startServer } from "../tests/browser/harness.js";
+import { APP, ROOT, launch, startServer } from "../tests/browser/harness.js";
 
 /**
  * Captures the documentation screenshots in docs/evidence from the real app (development only).
@@ -13,7 +13,7 @@ const server = await startServer();
 async function shoot(name, opts, template, prepare) {
   const { browser, page, errors } = await launch(opts);
   try {
-    await page.goto(`${BASE}?debug#/new`);
+    await page.goto(`${APP}?debug#/new`);
     await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved");
     if (template) {
       await page.evaluate(async (id) => {
@@ -55,7 +55,7 @@ try {
   });
   await shoot("library-1366.png", {}, "architecture", async (page) => {
     await page.waitForFunction(() => window.fieldline.saveQueue.state === "saved" && !window.fieldline.saveQueue.dirty);
-    await page.goto(`${BASE}?debug#/library`);
+    await page.goto(`${APP}?debug#/library`);
     await page.waitForSelector(".board-card img", { timeout: 8000 }).catch(() => {});
   });
 } finally {

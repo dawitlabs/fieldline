@@ -3,45 +3,81 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'">
-<title>Fieldline: technical diagrams that stay on your device</title>
-<meta name="description" content="Fieldline is a fast diagram editor for architecture, flows and sequences. Connectors route around shapes, layouts tidy a graph, and every board stays in your browser. No account, works offline.">
-<link rel="icon" href="../public/icons/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="../styles/tokens.css">
-<link rel="stylesheet" href="../styles/engine.css">
-<link rel="stylesheet" href="site.css">
-<script src="theme.js"></script>
-<script type="module" src="main.js"></script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1d21" media="(prefers-color-scheme: dark)">
+<title>Fieldline: diagrams for software systems, on an infinite canvas</title>
+<meta name="description" content="Fieldline (beta) is a free diagram editor for software architecture, flows and sequences. Connectors stay attached, layouts tidy a graph, and graph tools show what depends on what. No account needed to draw, and boards stay in your browser.">
+<link rel="canonical" href="https://fieldline.dawit.lol/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fieldline">
+<meta property="og:title" content="Fieldline: diagrams for software systems, on an infinite canvas">
+<meta property="og:description" content="Fieldline (beta) is a free diagram editor for software architecture, flows and sequences. Connectors stay attached, layouts tidy a graph, and graph tools show what depends on what. No account needed to draw, and boards stay in your browser.">
+<meta property="og:url" content="https://fieldline.dawit.lol/">
+<meta property="og:image" content="https://fieldline.dawit.lol/site/img/og/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fieldline (beta): Fieldline: diagrams for software systems, on an infinite canvas, with a diagram drawn in the editor.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fieldline: diagrams for software systems, on an infinite canvas">
+<meta name="twitter:description" content="Fieldline (beta) is a free diagram editor for software architecture, flows and sequences. Connectors stay attached, layouts tidy a graph, and graph tools show what depends on what. No account needed to draw, and boards stay in your browser.">
+<meta name="twitter:image" content="https://fieldline.dawit.lol/site/img/og/home.png">
+<link rel="icon" href="/public/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles/tokens.css">
+<link rel="stylesheet" href="/styles/engine.css">
+<link rel="stylesheet" href="/site/site.css">
+<script src="/site/boot.js"></script>
+<script type="module" src="/site/main.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="top">
   <div class="wrap top-inner">
-    <a class="brand" href="./" aria-label="Fieldline home">
-      <img src="../public/icons/icon.svg" alt="" width="28" height="28">
+    <a class="brand" href="/" aria-label="Fieldline beta, home">
+      <img src="/public/icons/icon.svg" alt="" width="28" height="28">
       <span>Fieldline</span>
+      <span class="beta-tag">Beta</span>
     </a>
-    <nav aria-label="Sections">
-      <a href="#features">Features</a>
-      <a href="#formats">Formats</a>
-      <a href="#speed">Speed</a>
-      <a href="#embed">Embed</a>
+    <nav class="top-nav" aria-label="Main">
+        <a href="/features">Features</a>
+        <a href="/templates">Templates</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs">Docs</a>
     </nav>
-    <a class="btn btn-primary btn-small" href="../">Open the editor</a>
+    <div class="top-actions">
+      <a class="top-link" href="/app#/signin">Sign in</a>
+      <a class="btn btn-primary btn-small" href="/app">Open Fieldline</a>
+    </div>
+    <details class="top-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+      <nav class="top-menu-panel" aria-label="Main">
+        <a href="/features">Features</a>
+        <a href="/templates">Templates</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs">Docs</a>
+        <a href="/app#/signin">Sign in</a>
+        <a class="btn btn-primary" href="/app">Open Fieldline</a>
+      </nav>
+    </details>
   </div>
 </header>
 
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
     <div class="wrap">
-      <p class="eyebrow">Diagram editor for software and systems</p>
-      <h1 id="hero-title">Draw the system. Keep the board.</h1>
-      <p class="lede">Fieldline is a fast editor for architecture, flow and sequence diagrams on an infinite canvas. Connectors route around shapes, layouts tidy a graph for you, and every board stays in your browser. No account, and it works offline.</p>
+      <p class="eyebrow">Diagram editor for software systems</p>
+      <h1 id="hero-title">Complex systems. Clearly understood.</h1>
+      <p class="lede">Design software architecture on an infinite canvas that knows how your diagram connects. Connectors stay attached and route around shapes, layouts tidy a graph, and graph tools show what depends on what. Your boards stay in this browser and work offline.</p>
       <div class="actions">
-        <a class="btn btn-primary" href="../#/new">Start a board</a>
-        <a class="btn" href="#embed">Embed the engine</a>
+        <a class="btn btn-primary for-new" href="/app#/new">Start drawing</a>
+        <a class="btn for-new" href="/templates">Browse templates</a>
+        <a class="btn btn-primary for-returning" href="/app#/library">Continue to your boards</a>
+        <a class="btn for-returning" href="/app#/new">Start a new board</a>
       </div>
+      <p class="action-note muted small">Free during the beta. No account needed to draw.</p>
     </div>
 
     <div class="wrap">
@@ -65,11 +101,11 @@
     <div class="wrap facts-grid">
       <div class="fact">
         <p class="fact-value">0</p>
-        <p class="fact-label">runtime dependencies. HTML, CSS and JavaScript modules, with its own renderer, geometry and storage.</p>
+        <p class="fact-label">runtime dependencies in the editor. HTML, CSS and JavaScript modules, with its own renderer, geometry and storage.</p>
       </div>
       <div class="fact">
         <p class="fact-value">Offline</p>
-        <p class="fact-label">after the first visit. Boards save to this browser as you work, with nothing sent to a server.</p>
+        <p class="fact-label">after the first visit. Boards save to this browser as you work, and nothing is sent to a server unless you create a hosted share link.</p>
       </div>
       <div class="fact">
         <p class="fact-value">145 KiB</p>
@@ -92,7 +128,7 @@
             <li>Snapping, alignment, grouping, frames, locking and a full outline of the board</li>
           </ul>
         </div>
-        <picture><source media="(prefers-color-scheme: dark)" srcset="img/connectors-dark.png"><img class="shot" src="img/connectors.png" width="1280" height="800" loading="lazy" alt="The Fieldline editor showing a web service architecture: clients, an API gateway, services, a cache, a database and a queue joined by routed connectors, with the Orders service selected and its properties open in a side panel."></picture>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/site/img/connectors-dark.png"><img class="shot" src="/site/img/connectors.png" width="1280" height="800" loading="lazy" alt="The Fieldline editor showing a web service architecture: clients, an API gateway, services, a cache, a database and a queue joined by routed connectors, with the Orders service selected and its properties open in a side panel."></picture>
       </article>
 
       <article class="feature">
@@ -105,7 +141,7 @@
             <li>Large graphs lay out in a background worker, so the page stays responsive</li>
           </ul>
         </div>
-        <picture><source media="(prefers-color-scheme: dark)" srcset="img/layout-dark.png"><img class="shot" src="img/layout.png" width="1280" height="800" loading="lazy" alt="A flowchart laid out from left to right, with a preview bar at the top offering Apply and Cancel."></picture>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/site/img/layout-dark.png"><img class="shot" src="/site/img/layout.png" width="1280" height="800" loading="lazy" alt="A flowchart laid out from left to right, with a preview bar at the top offering Apply and Cancel."></picture>
       </article>
 
       <article class="feature">
@@ -118,20 +154,21 @@
             <li>The same board open in two tabs is handled safely, not overwritten</li>
           </ul>
         </div>
-        <picture><source media="(prefers-color-scheme: dark)" srcset="img/library-dark.png"><img class="shot" src="img/library.png" width="1280" height="800" loading="lazy" alt="The board library with a search field, a templates button, a new board card and board thumbnails, plus a note on how much browser storage is used."></picture>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/site/img/library-dark.png"><img class="shot" src="/site/img/library.png" width="1280" height="800" loading="lazy" alt="The board library with a search field, a templates button, a new board card and board thumbnails, plus a note on how much browser storage is used."></picture>
       </article>
 
       <article class="feature">
         <div class="feature-copy">
-          <h3>Present straight from the board</h3>
-          <p>Frames turn into slides in the order you set. Step through them with the arrow keys, then print the board or save it as a PDF from the browser.</p>
+          <h3>Present it, share it</h3>
+          <p>Frames turn into slides in the order you set. Step through them with the arrow keys, print the board or save it as a PDF, or send a view-only link that opens straight in the browser.</p>
           <ul class="ticks">
-            <li>Nine starting templates, from architecture to a project timeline</li>
+            <li>View-only links the reader can pan, zoom and save a copy of</li>
+            <li><a href="/templates">Eight templates</a> and a blank board, from architecture to a project timeline</li>
             <li>Light and dark themes, a command palette and keyboard shortcuts for every tool</li>
             <li>Works with a mouse, a trackpad, touch and a stylus</li>
           </ul>
         </div>
-        <picture><source media="(prefers-color-scheme: dark)" srcset="img/present-dark.png"><img class="shot" src="img/present.png" width="1280" height="800" loading="lazy" alt="Presentation mode showing a frame of sticky notes titled Problems, with slide controls reading 1 of 3 at the bottom."></picture>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/site/img/present-dark.png"><img class="shot" src="/site/img/present.png" width="1280" height="800" loading="lazy" alt="Presentation mode showing a frame of sticky notes titled Problems, with slide controls reading 1 of 3 at the bottom."></picture>
       </article>
     </div>
   </section>
@@ -192,7 +229,7 @@
         <h2 id="embed-title" class="section-title">Put the editor in your own page</h2>
         <p>The engine runs without the app around it. Give it a positioned element and a document, then listen for changes. Several editors can share a page without sharing state.</p>
         <p>Custom shapes, tools and commands are added as extensions, the same way the built-in ones are registered.</p>
-        <p class="muted small">Reference: <code>docs/api.md</code>. Working examples: <code>examples/embed</code> and <code>examples/extension</code>.</p>
+        <p class="muted small">Reference: <a href="/docs/embedding">Embedding the engine</a>. Working examples ship with the source in <code>examples/embed</code> and <code>examples/extension</code>.</p>
       </div>
       <pre class="code" tabindex="0" aria-label="Embedding example"><code><span class="k">import</span> { createEditor, createDocumentMeta } <span class="k">from</span> <span class="s">"./src/engine/index.js"</span>;
 
@@ -207,12 +244,13 @@ editor.subscribe(<span class="s">"change"</span>, ({ revision }) =&gt; save(revi
 
   <section class="section" aria-labelledby="privacy-title">
     <div class="wrap privacy">
-      <h2 id="privacy-title" class="section-title">Your boards never leave this browser</h2>
+      <h2 id="privacy-title" class="section-title">Your boards stay with you</h2>
       <div class="privacy-grid">
-        <p><strong>No account and no tracking.</strong> The editor makes no requests outside its own site while you work: no analytics, fonts, CDNs or telemetry. A test fails the build if it ever does.</p>
+        <p><strong>No tracking, no email.</strong> The editor makes no requests outside its own site: no analytics, fonts, CDNs or telemetry, and a test fails the build if it ever does. Accounts are optional and ask only for a username and a password.</p>
         <p><strong>Stored where you are.</strong> Boards live in this browser's storage until you export them. Clearing site data deletes them, so download a backup from the board menu when it matters.</p>
-        <p><strong>Plainly limited.</strong> Fieldline does not encrypt boards and has no cloud sync or live collaboration. To share a board, send the file.</p>
+        <p><strong>Shared only when you say so.</strong> A share link carries a view-only copy of one board inside the link itself, so it is never uploaded. Larger boards can get a hosted link with a free account; that one board is uploaded when you create it, and you can revoke it at any time.</p>
       </div>
+      <p class="privacy-more"><a href="/privacy">Read the privacy policy</a> or <a href="/security">how Fieldline is secured</a>.</p>
     </div>
   </section>
 
@@ -220,17 +258,44 @@ editor.subscribe(<span class="s">"change"</span>, ({ revision }) =&gt; save(revi
     <div class="wrap closing-inner">
       <h2 id="closing-title">Open a blank board and start drawing.</h2>
       <div class="actions">
-        <a class="btn btn-primary" href="../#/new">Start a board</a>
-        <a class="btn" href="../#/library">See your boards</a>
+        <a class="btn btn-primary" href="/app#/new">Start drawing</a>
+        <a class="btn" href="/app#/library">See your boards</a>
       </div>
     </div>
   </section>
 </main>
 
 <footer class="foot">
-  <div class="wrap foot-inner">
-    <span>Fieldline is in development. Built with HTML, CSS and JavaScript, no framework.</span>
-    <a href="../docs/user-guide.md">User guide</a>
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/"><img src="/public/icons/icon.svg" alt="" width="24" height="24"><span>Fieldline</span></a>
+      <p>A diagram editor for software systems. Free during the beta. Built with HTML, CSS and JavaScript, no framework.</p>
+      <p class="foot-beta">Fieldline is in beta. Features may change, and boards live in your browser, so keep a backup.</p>
+    </div>
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <ul>
+        <li><a href="/features">Features</a></li>
+        <li><a href="/templates">Templates</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/changelog">Changelog</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Resources">
+      <h2>Resources</h2>
+      <ul>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Legal">
+      <h2>Legal</h2>
+      <ul>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+    </nav>
   </div>
 </footer>
 </body>

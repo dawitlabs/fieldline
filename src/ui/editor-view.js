@@ -48,6 +48,7 @@ export function buildEditorView(app) {
     "header",
     { class: "float docbar", "aria-label": "Board" },
     h("a", { class: "mark", href: "#/library", "aria-label": "All boards", "data-tip": "All boards" }, icon("mark")),
+    h("span", { class: "beta-tag", title: "Fieldline is in beta. Features may change; keep a backup of boards that matter." }, "Beta"),
     title,
     saveState,
     h("span", { class: "sep hide-mobile" }),
@@ -66,6 +67,7 @@ export function buildEditorView(app) {
     redoBtn,
     h("span", { class: "sep" }),
     iconButton("command", "Command palette", { keys: ["Mod+K"], onclick: () => view.editor?.dispatch("app.palette") }),
+    iconButton("share", "Share", { onclick: () => view.editor?.dispatch("app.share") }),
     iconButton("export", "Export", { cls: "hide-mobile", keys: ["Mod+Shift+E"], onclick: () => view.editor?.dispatch("app.export") }),
     iconButton("graph", "Graph insights", { cls: "hide-mobile", onclick: () => view.editor?.dispatch("graph.inspect") }),
     iconButton("present", "Present", { cls: "hide-mobile", keys: ["Mod+Alt+P"], onclick: () => view.editor?.dispatch("app.present") }),
@@ -116,6 +118,7 @@ export function buildEditorView(app) {
       });
       editor.on("readonly", () => {
         el.dataset.readonly = String(editor.readOnly);
+        title.readOnly = editor.readOnly;
       });
       // Shortcuts with a modifier (and "?") also work while focus is in a panel or toolbar; plain
       // keys stay with the focused control so outline and form navigation keep their meaning.
@@ -262,6 +265,7 @@ export function buildEditorView(app) {
         { label: "Download board file", icon: "export", run: () => app.downloadBoard() },
         { label: "Back up all boards", icon: "export", run: () => e.dispatch("app.backup-all") },
         { label: "Export image or graph…", icon: "export", run: () => e.dispatch("app.export") },
+        { label: "Share…", icon: "share", run: () => e.dispatch("app.share") },
         "-",
         { label: "Bookmarks and frames…", icon: "bookmark", run: () => e.dispatch("view.bookmarks") },
         { label: "Present frames", icon: "present", run: () => e.dispatch("app.present") },
@@ -269,6 +273,8 @@ export function buildEditorView(app) {
         { label: "Graph insights", icon: "graph", run: () => e.dispatch("graph.inspect") },
         { label: "Settings", icon: "settings", run: () => e.dispatch("app.settings") },
         { label: "Keyboard shortcuts", icon: "help", keys: ["?"], run: () => e.dispatch("app.shortcuts") },
+        "-",
+        app.prefs.account ? { label: `Account: ${app.prefs.account}`, icon: "user", run: () => (location.hash = "#/account") } : { label: "Sign in", icon: "user", run: () => (location.hash = "#/signin") },
       ],
       { anchor, label: "Board menu" },
     );

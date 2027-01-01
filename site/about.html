@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1d21" media="(prefers-color-scheme: dark)">
+<title>About · Fieldline</title>
+<meta name="description" content="Why Fieldline exists and how it is built: a diagram editor for software systems, written from scratch in HTML, CSS and JavaScript, local-first and free during the beta.">
+<link rel="canonical" href="https://fieldline.dawit.lol/about">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fieldline">
+<meta property="og:title" content="About · Fieldline">
+<meta property="og:description" content="Why Fieldline exists and how it is built: a diagram editor for software systems, written from scratch in HTML, CSS and JavaScript, local-first and free during the beta.">
+<meta property="og:url" content="https://fieldline.dawit.lol/about">
+<meta property="og:image" content="https://fieldline.dawit.lol/site/img/og/about.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fieldline (beta): About, with a diagram drawn in the editor.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="About · Fieldline">
+<meta name="twitter:description" content="Why Fieldline exists and how it is built: a diagram editor for software systems, written from scratch in HTML, CSS and JavaScript, local-first and free during the beta.">
+<meta name="twitter:image" content="https://fieldline.dawit.lol/site/img/og/about.png">
+<link rel="icon" href="/public/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles/tokens.css">
+<link rel="stylesheet" href="/site/site.css">
+<script src="/site/boot.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="/" aria-label="Fieldline beta, home">
+      <img src="/public/icons/icon.svg" alt="" width="28" height="28">
+      <span>Fieldline</span>
+      <span class="beta-tag">Beta</span>
+    </a>
+    <nav class="top-nav" aria-label="Main">
+        <a href="/features">Features</a>
+        <a href="/templates">Templates</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs">Docs</a>
+    </nav>
+    <div class="top-actions">
+      <a class="top-link" href="/app#/signin">Sign in</a>
+      <a class="btn btn-primary btn-small" href="/app">Open Fieldline</a>
+    </div>
+    <details class="top-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+      <nav class="top-menu-panel" aria-label="Main">
+        <a href="/features">Features</a>
+        <a href="/templates">Templates</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs">Docs</a>
+        <a href="/app#/signin">Sign in</a>
+        <a class="btn btn-primary" href="/app">Open Fieldline</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main id="main">
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">About</p>
+      <h1>A diagram editor that understands systems.</h1>
+      <p class="lede">Most diagram tools treat a drawing as pictures on a page. Fieldline treats it as a graph: services, stores and the connections between them. That is what lets it reroute a connector, lay out a system or tell you what depends on what.</p>
+    </div>
+  </section>
+
+  <section class="page-body">
+    <div class="wrap prose prose-wide">
+      <h2>How it is built</h2>
+      <p>Fieldline is written from scratch in HTML, CSS and JavaScript, with no framework and no runtime dependencies. The engine has its own renderer, geometry, connector routing, graph layout and storage. It is separate from the app around it, so it can run in any page.</p>
+      <p>Speed is measured, not assumed. Every release is checked against a startup size budget and benchmarked on a 2015 dual-core laptop, and the numbers are published with their limits on the <a href="/#speed">home page</a>.</p>
+
+      <h2>Why local-first</h2>
+      <p>Your diagrams describe your systems, and that is often sensitive. So boards stay on your device, drawing never needs an account, and the editor works offline. Accounts exist only for the things a device cannot do alone, such as a hosted share link, and they ask for a username, never an email address.</p>
+
+      <h2>Who makes it</h2>
+      <p>Fieldline is designed and built by Dawit, an independent developer. It is in beta: free, in active development, and changing often. The <a href="/changelog">changelog</a> lists what changed.</p>
+
+      <h2>What comes next</h2>
+      <p>Planned next are cloud boards you can invite people to, comments on elements, and live collaboration. Boards on your device will keep working exactly as they do today.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/"><img src="/public/icons/icon.svg" alt="" width="24" height="24"><span>Fieldline</span></a>
+      <p>A diagram editor for software systems. Free during the beta. Built with HTML, CSS and JavaScript, no framework.</p>
+      <p class="foot-beta">Fieldline is in beta. Features may change, and boards live in your browser, so keep a backup.</p>
+    </div>
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <ul>
+        <li><a href="/features">Features</a></li>
+        <li><a href="/templates">Templates</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/changelog">Changelog</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Resources">
+      <h2>Resources</h2>
+      <ul>
+        <li><a href="/docs">Docs</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/about" aria-current="page">About</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Legal">
+      <h2>Legal</h2>
+      <ul>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

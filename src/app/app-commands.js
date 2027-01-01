@@ -13,6 +13,7 @@ export function registerAppCommands(app) {
 
   c({ id: "app.palette", label: "Command palette", category: "App", keys: ["Mod+K", "Mod+Shift+P"], palette: false, run: async () => (await import("../ui/palette.js")).openPalette(app) });
   c({ id: "app.export", label: "Export…", category: "File", aliases: ["png", "svg", "mermaid", "download", "image"], keys: ["Mod+Shift+E"], run: async (e, args) => (await dialogs()).openExportDialog(app, args ?? {}) });
+  c({ id: "app.share", label: "Share…", category: "File", aliases: ["link", "share link", "publish"], run: async () => (await import("../ui/share-dialog.js")).openShareDialog(app) });
   c({ id: "app.download", label: "Download board file", category: "File", aliases: ["backup", "save as"], run: () => app.downloadBoard() });
   c({ id: "app.backup-all", label: "Back up all boards", category: "File", aliases: ["backup", "export all", "download all"], run: async () => (await actions()).backupAllBoards(app) });
   c({

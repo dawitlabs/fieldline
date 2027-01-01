@@ -1,0 +1,205 @@
+---
+title: Fieldline: diagrams for software systems, on an infinite canvas
+description: Fieldline (beta) is a free diagram editor for software architecture, flows and sequences. Connectors stay attached, layouts tidy a graph, and graph tools show what depends on what. No account needed to draw, and boards stay in your browser.
+styles: /styles/engine.css
+scripts: /site/main.js
+---
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <p class="eyebrow">Diagram editor for software systems</p>
+      <h1 id="hero-title">Complex systems. Clearly understood.</h1>
+      <p class="lede">Design software architecture on an infinite canvas that knows how your diagram connects. Connectors stay attached and route around shapes, layouts tidy a graph, and graph tools show what depends on what. Your boards stay in this browser and work offline.</p>
+      <div class="actions">
+        <a class="btn btn-primary for-new" href="/app#/new">Start drawing</a>
+        <a class="btn for-new" href="/templates">Browse templates</a>
+        <a class="btn btn-primary for-returning" href="/app#/library">Continue to your boards</a>
+        <a class="btn for-returning" href="/app#/new">Start a new board</a>
+      </div>
+      <p class="action-note muted small">Free during the beta. No account needed to draw.</p>
+    </div>
+
+    <div class="wrap">
+      <figure class="demo">
+        <div class="demo-bar">
+          <span class="demo-title">Web service architecture</span>
+          <span class="demo-tag">Live editor</span>
+          <div class="demo-controls">
+            <button type="button" class="btn btn-small" id="demo-undo" disabled>Undo</button>
+            <button type="button" class="btn btn-small" id="demo-fit">Fit</button>
+            <button type="button" class="btn btn-small" id="demo-reset">Reset</button>
+          </div>
+        </div>
+        <div class="demo-host" id="demo"></div>
+        <figcaption class="demo-hint">This is the real editor, not a recording. Drag a service and its connectors reroute. <span class="hint-fine">Hold Space and drag to pan, Ctrl and scroll to zoom, double-click a shape to edit its label.</span><span class="hint-touch">Pinch to zoom, drag with two fingers to pan, double-tap a shape to edit its label.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="Key facts">
+    <div class="wrap facts-grid">
+      <div class="fact">
+        <p class="fact-value">0</p>
+        <p class="fact-label">runtime dependencies in the editor. HTML, CSS and JavaScript modules, with its own renderer, geometry and storage.</p>
+      </div>
+      <div class="fact">
+        <p class="fact-value">Offline</p>
+        <p class="fact-label">after the first visit. Boards save to this browser as you work, and nothing is sent to a server unless you create a hosted share link.</p>
+      </div>
+      <div class="fact">
+        <p class="fact-value">145 KiB</p>
+        <p class="fact-label">of compressed JavaScript to start. Dialogs, exporters and importers load when you first use them.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-title">
+    <div class="wrap">
+      <h2 id="features-title" class="section-title">What it does</h2>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>Connectors that stay attached</h3>
+          <p>Lines bind to shapes and route around what sits in their way. Move a service and every connector to it follows, labels included.</p>
+          <ul class="ticks">
+            <li>Shapes for services, databases, queues, caches, gateways, clients and network boundaries</li>
+            <li>Straight, curved and right-angle routing, with bends you can drag</li>
+            <li>Snapping, alignment, grouping, frames, locking and a full outline of the board</li>
+          </ul>
+        </div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/site/img/connectors-dark.png"><img class="shot" src="/site/img/connectors.png" width="1280" height="800" loading="lazy" alt="The Fieldline editor showing a web service architecture: clients, an API gateway, services, a cache, a database and a queue joined by routed connectors, with the Orders service selected and its properties open in a side panel."></picture>
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>Layouts with a preview</h3>
+          <p>Arrange a graph top to bottom, left to right, as a tree or as a mind map. You see the result before it lands, and applying it is one undo step.</p>
+          <ul class="ticks">
+            <li>Graph insights list cycles, unconnected shapes and the path between two nodes</li>
+            <li>Select everything upstream or downstream of a shape</li>
+            <li>Large graphs lay out in a background worker, so the page stays responsive</li>
+          </ul>
+        </div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/site/img/layout-dark.png"><img class="shot" src="/site/img/layout.png" width="1280" height="800" loading="lazy" alt="A flowchart laid out from left to right, with a preview bar at the top offering Apply and Cancel."></picture>
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>A library with history</h3>
+          <p>Every board saves itself. Search boards by the text inside them, restore from the trash, and go back to any checkpoint.</p>
+          <ul class="ticks">
+            <li>Checkpoints every ten minutes of editing, or whenever you name one</li>
+            <li>Restoring is a single undoable step, so nothing is lost</li>
+            <li>The same board open in two tabs is handled safely, not overwritten</li>
+          </ul>
+        </div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/site/img/library-dark.png"><img class="shot" src="/site/img/library.png" width="1280" height="800" loading="lazy" alt="The board library with a search field, a templates button, a new board card and board thumbnails, plus a note on how much browser storage is used."></picture>
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>Present it, share it</h3>
+          <p>Frames turn into slides in the order you set. Step through them with the arrow keys, print the board or save it as a PDF, or send a view-only link that opens straight in the browser.</p>
+          <ul class="ticks">
+            <li>View-only links the reader can pan, zoom and save a copy of</li>
+            <li><a href="/templates">Eight templates</a> and a blank board, from architecture to a project timeline</li>
+            <li>Light and dark themes, a command palette and keyboard shortcuts for every tool</li>
+            <li>Works with a mouse, a trackpad, touch and a stylus</li>
+          </ul>
+        </div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="/site/img/present-dark.png"><img class="shot" src="/site/img/present.png" width="1280" height="800" loading="lazy" alt="Presentation mode showing a frame of sticky notes titled Problems, with slide controls reading 1 of 3 at the bottom."></picture>
+      </article>
+    </div>
+  </section>
+
+  <section id="formats" class="section section-alt" aria-labelledby="formats-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="formats-title" class="section-title">Files in, files out</h2>
+        <p>The board file is plain, documented JSON. Imports are checked in full before anything changes, and an element type Fieldline does not know is kept as a placeholder instead of being dropped.</p>
+        <p class="muted">SVG import reads static shapes only. Scripts, external references and entity declarations are refused.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Supported import and export formats</caption>
+          <thead>
+            <tr><th scope="col">Format</th><th scope="col">Import</th><th scope="col">Export</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Fieldline board <code>.fieldline.json</code></th><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">PNG image</th><td>As an image</td><td>Yes, up to 16,384 px a side</td></tr>
+            <tr><th scope="row">SVG</th><td>Static shapes</td><td>Yes</td></tr>
+            <tr><th scope="row">Mermaid flowchart</th><td>Common subset</td><td>Yes</td></tr>
+            <tr><th scope="row">Graph JSON</th><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Plain text outline</th><td>No</td><td>Yes</td></tr>
+            <tr><th scope="row">JPEG, WebP, GIF</th><td>As an image</td><td>No</td></tr>
+            <tr><th scope="row">Print or PDF</th><td>No</td><td>Through the browser</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="speed" class="section" aria-labelledby="speed-title">
+    <div class="wrap">
+      <h2 id="speed-title" class="section-title">Measured speed, limits included</h2>
+      <p class="section-lede">Median of three runs in headless Chromium 159 on a 2015 dual-core laptop (Intel Core i5-6300U). Drawing time is the slowest 5 percent of frames while panning. A 60 Hz frame is 16.7 ms.</p>
+      <div class="table-wrap">
+        <table class="numbers">
+          <caption class="sr-only">Benchmark results by board size</caption>
+          <thead>
+            <tr><th scope="col">Board</th><th scope="col">Load</th><th scope="col">Drawing time</th><th scope="col">Saving a move</th><th scope="col">Where it strains</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Typical diagram, 354 elements</th><td data-label="Load">76 ms</td><td data-label="Drawing time">2.6 ms</td><td data-label="Saving a move">4.1 ms</td><td data-label="Where it strains">Nowhere we measured</td></tr>
+            <tr><th scope="row">1,000 elements</th><td data-label="Load">156 ms</td><td data-label="Drawing time">3.4 ms</td><td data-label="Saving a move">5.4 ms</td><td data-label="Where it strains">Nowhere we measured</td></tr>
+            <tr><th scope="row">10,000 elements</th><td data-label="Load">383 ms</td><td data-label="Drawing time">8.3 ms</td><td data-label="Saving a move">8.3 ms</td><td data-label="Where it strains">Each autosave pauses the page for about 170 ms</td></tr>
+            <tr><th scope="row">100,000 rectangles</th><td data-label="Load">2.6 s</td><td data-label="Drawing time">49 ms zoomed out</td><td data-label="Saving a move">12.3 ms</td><td data-label="Where it strains">About 20 frames a second with everything in view</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">Not yet measured in Firefox, Safari or on phones. The full method and raw results ship with the source in <code>docs/performance.md</code>.</p>
+    </div>
+  </section>
+
+  <section id="embed" class="section section-alt" aria-labelledby="embed-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="embed-title" class="section-title">Put the editor in your own page</h2>
+        <p>The engine runs without the app around it. Give it a positioned element and a document, then listen for changes. Several editors can share a page without sharing state.</p>
+        <p>Custom shapes, tools and commands are added as extensions, the same way the built-in ones are registered.</p>
+        <p class="muted small">Reference: <a href="/docs/embedding">Embedding the engine</a>. Working examples ship with the source in <code>examples/embed</code> and <code>examples/extension</code>.</p>
+      </div>
+      <pre class="code" tabindex="0" aria-label="Embedding example"><code><span class="k">import</span> { createEditor, createDocumentMeta } <span class="k">from</span> <span class="s">"./src/engine/index.js"</span>;
+
+<span class="k">const</span> editor = createEditor(document.getElementById(<span class="s">"host"</span>), {
+  document: { meta: createDocumentMeta({ title: <span class="s">"Demo"</span> }), elements: [] },
+});
+
+editor.createElement(<span class="s">"service"</span>, { x: 0, y: 0, text: <span class="s">"API"</span> });
+editor.subscribe(<span class="s">"change"</span>, ({ revision }) =&gt; save(revision));</code></pre>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="privacy-title">
+    <div class="wrap privacy">
+      <h2 id="privacy-title" class="section-title">Your boards stay with you</h2>
+      <div class="privacy-grid">
+        <p><strong>No tracking, no email.</strong> The editor makes no requests outside its own site: no analytics, fonts, CDNs or telemetry, and a test fails the build if it ever does. Accounts are optional and ask only for a username and a password.</p>
+        <p><strong>Stored where you are.</strong> Boards live in this browser's storage until you export them. Clearing site data deletes them, so download a backup from the board menu when it matters.</p>
+        <p><strong>Shared only when you say so.</strong> A share link carries a view-only copy of one board inside the link itself, so it is never uploaded. Larger boards can get a hosted link with a free account; that one board is uploaded when you create it, and you can revoke it at any time.</p>
+      </div>
+      <p class="privacy-more"><a href="/privacy">Read the privacy policy</a> or <a href="/security">how Fieldline is secured</a>.</p>
+    </div>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="wrap closing-inner">
+      <h2 id="closing-title">Open a blank board and start drawing.</h2>
+      <div class="actions">
+        <a class="btn btn-primary" href="/app#/new">Start drawing</a>
+        <a class="btn" href="/app#/library">See your boards</a>
+      </div>
+    </div>
+  </section>
+</main>
