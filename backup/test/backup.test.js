@@ -110,6 +110,7 @@ describe("runBackup in workerd", () => {
     assert.equal(manifest.object, "nightly/2027-01-03T031500Z.flbk");
     const stored = JSON.parse((await objectBytes(bucket, "nightly/2027-01-03T031500Z.manifest.json")).toString("utf8"));
     assert.deepEqual(stored, manifest);
+    assert.deepEqual(JSON.parse((await objectBytes(bucket, "latest.manifest.json")).toString("utf8")), manifest);
     assert.equal(manifest.createdAt, "2027-01-03T03:15:00.000Z");
     assert.deepEqual(manifest.migration, SNAPSHOT.migration);
     assert.deepEqual(manifest.tables, [{ name: "app_user", rows: 2 }, { name: "empty_table", rows: 0 }, { name: "share", rows: 1 }]);
@@ -154,6 +155,7 @@ describe("runBackup in workerd", () => {
     const bucket = await mf.getR2Bucket("BACKUPS");
     assert.equal(await bucket.head("nightly/2027-01-07T031500Z.flbk"), null);
     assert.equal(await bucket.head("nightly/2027-01-07T031500Z.manifest.json"), null);
+    assert.equal(JSON.parse((await objectBytes(bucket, "latest.manifest.json")).toString("utf8")).object, "nightly/2027-01-06T031500Z.flbk");
   });
 });
 

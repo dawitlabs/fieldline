@@ -1,6 +1,7 @@
 import { encryptEnvelope, gzip, pemToDer, sha256Hex } from "./envelope.js";
 
 export const OBJECT_PREFIX = "nightly/";
+export const LATEST_MANIFEST = "latest.manifest.json";
 
 const encoder = new TextEncoder();
 
@@ -55,7 +56,10 @@ export async function runBackup({ snapshot, bucket, recipientPem, now = new Date
     ciphertextSha256,
     recipientKeySha256: await sha256Hex(pemToDer(recipientPem, "PUBLIC KEY")),
   };
-  await bucket.put(key.replace(/\.flbk$/, ".manifest.json"), JSON.stringify(manifest, null, 2), { httpMetadata: { contentType: "application/json" } });
+  const manifestJson = JSON.stringify(manifest, null, 2);
+  await bucket.put(key.replace(/\.flbk$/, ".manifest.json"), manifestJson, { httpMetadata: { contentType: "application/json" } });
+  // wrangler cannot list a bucket, so the drill starts from this fixed name.
+  await bucket.put(LATEST_MANIFEST, manifestJson, { httpMetadata: { contentType: "application/json" } });
   log({ event: "backup.stored", object: key, tables: manifest.tables.length, rows: manifest.tables.reduce((n, t) => n + t.rows, 0), bytes: envelope.byteLength });
   return manifest;
 }
