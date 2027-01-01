@@ -85,7 +85,9 @@ export const selectTool = {
           beginHandle(h, e);
           return;
         }
-        const hit = editor.hitTest(e.world, { tolerancePx: e.coarse ? 12 : 6 });
+        // On touch, the inside of a closed unfilled shape counts as a hit, but only when nothing
+        // drawn or filled is under the finger, so small shapes inside a hollow one stay reachable.
+        const hit = editor.hitTest(e.world, { tolerancePx: e.coarse ? 12 : 6 }) ?? (e.coarse ? editor.hitTest(e.world, { tolerancePx: 12, fillHitsEmpty: true, frameBody: false }) : null);
         if (hit) {
           const target = editor.selectableFor(hit.el);
           const wasSelected = editor.selection.includes(target.id);
