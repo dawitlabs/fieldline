@@ -9,7 +9,8 @@ export function installTouchTaps(root = document) {
   if (touchTapsInstalled) return;
   touchTapsInstalled = true;
   let down = null;
-  let tappedAt = 0;
+  // performance.now() starts at page load, so 0 would swallow every click in the first 700 ms.
+  let tappedAt = -Infinity;
   root.addEventListener("pointerdown", (e) => {
     const b = e.pointerType === "touch" ? e.target.closest?.("button:not([disabled])") : null;
     down = b ? { b, id: e.pointerId, x: e.clientX, y: e.clientY } : null;
