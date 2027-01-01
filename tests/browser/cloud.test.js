@@ -126,6 +126,46 @@ describe("cloud boards", () => {
     }
   });
 
+  it("a board over the server's 4 MB limit is never uploaded: Save to cloud and cloud saves say why", { timeout: 90_000 }, async () => {
+    const { browser, page, cloud, errors } = await signedIn();
+    const fill = () =>
+      ed(page, async () => {
+        const { createElement } = await import("./src/engine/state/operations.js");
+        const letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let seed = 11;
+        const rand = () => (seed = (seed * 48271) % 2147483647) % letters.length;
+        window.fieldline.editor.transaction("Fill", (tx, env) => {
+          for (let i = 0; i < 100; i++) {
+            let text = "";
+            for (let j = 0; j < 45_000; j++) text += letters[rand()];
+            createElement(tx, env, "text", { x: (i % 10) * 400, y: Math.floor(i / 10) * 300, w: 380, h: 280, text });
+          }
+        });
+      });
+    try {
+      await page.goto(`${APP}?debug#/new`);
+      await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved", null, { timeout: 10_000 });
+      await fill();
+      await page.locator('.docbar button[aria-label="Board menu"]').click();
+      await page.locator('.menu [role="menuitem"]', { hasText: "Save to cloud" }).click();
+      const toast = page.locator(".toast", { hasText: "more than the 4 MB a cloud board can hold" });
+      await toast.waitFor({ timeout: 20_000 });
+      assert.match(await toast.textContent(), /This board is \d+\.\d MB, more than the 4 MB a cloud board can hold\. Remove some elements or images, then try again\./);
+      assert.equal(cloud.calls.some((c) => c.method === "POST" && c.path === "boards"), false, "nothing was uploaded");
+
+      const board = addCloudBoard(cloud, { owner: "ada", title: "Orders", document: doc(2, "Orders") });
+      await openCloud(page, board.id);
+      await page.locator('.cloud-live[data-state="off"]').waitFor();
+      await fill();
+      await until(() => ed(page, () => window.fieldline.saveQueue.state === "error"), "the save failing before upload", 20_000);
+      assert.match(await ed(page, () => window.fieldline.saveQueue.error.message), /more than the 4 MB a cloud board can hold/);
+      assert.equal(puts(cloud, board.id).length, 0, "the oversized board was not sent");
+      assert.deepEqual(unexpectedErrors(errors), []);
+    } finally {
+      await browser.close();
+    }
+  });
+
   it("saves with baseVersion; a stale version shows the conflict banner; Load theirs and Save mine as a copy both resolve it", { timeout: 90_000 }, async () => {
     const { browser, page, cloud, errors } = await signedIn();
     try {

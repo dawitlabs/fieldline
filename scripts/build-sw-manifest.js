@@ -23,7 +23,9 @@ const files = [];
 for (const p of include) files.push(...(await walk(p)));
 files.sort();
 const hash = createHash("sha256");
-for (const f of files) hash.update(f).update(await readFile(join(root, f)));
+// sw.js is hashed but not cached: a change to the worker alone still gets a cache of its own, so a
+// new worker never writes into the cache the running release serves from.
+for (const f of [...files, "sw.js"]) hash.update(f).update(await readFile(join(root, f)));
 const version = hash.digest("hex").slice(0, 12);
 // app.html loads sw-manifest.js for the release name, so the offline shell needs it too.
 const list = [...files.map((f) => `./${relative(root, join(root, f)).split("\\").join("/")}`), "./sw-manifest.js"];

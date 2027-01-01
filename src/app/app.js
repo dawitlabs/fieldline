@@ -9,11 +9,15 @@ import { download, pickFiles } from "../ui/dom.js";
 import { toast } from "../ui/overlays.js";
 import { registerAppCommands } from "./app-commands.js";
 import { loadPreferences, savePreferences } from "./preferences.js";
+import { APP_VERSION } from "./version.js";
 
 const LIGHT_BOARD = "#ffffff";
 const DARK_BOARD = "#1b1c20";
 const THUMB_DELAY_MS = 4000;
 const AUTO_CHECKPOINT_MS = 10 * 60 * 1000;
+const UPDATE_CHECK_MS = 60 * 60 * 1000;
+// Renders the default 16 px label at 10 px: the smallest size that stays legible on a phone.
+const READABLE_ZOOM = 0.625;
 const ACCOUNT_ROUTES = new Set(["signin", "signup", "recover", "account"]);
 
 /**
@@ -53,7 +57,16 @@ export class App {
     });
     this.registerServiceWorker();
     await this.route();
+    this.#showWhatsNew();
     this.prefetchLazyModules();
+  }
+
+  /** Once per version, after a returning user reloads into it; a first visit only records it. */
+  #showWhatsNew() {
+    const seen = this.prefs.lastSeenVersion;
+    if (seen === APP_VERSION) return;
+    this.setPref("lastSeenVersion", APP_VERSION);
+    if (seen || this.prefs.lastBoardId) import("../ui/whats-new.js").then((m) => m.openWhatsNew()).catch(() => {});
   }
 
   /**
@@ -223,7 +236,9 @@ export class App {
     const editor = this.ensureEditor();
     this.root.dataset.view = "editor";
     try {
-      editor.load({ meta: loaded.doc.meta, elements: loaded.doc.elements, assets: loaded.doc.assets }, { camera: this.prefs.cameras?.[id] ?? null });
+      const camera = this.prefs.cameras?.[id] ?? null;
+      editor.load({ meta: loaded.doc.meta, elements: loaded.doc.elements, assets: loaded.doc.assets }, { camera });
+      if (!camera) this.readableFit();
     } catch (error) {
       this.#showCorruptBoard(loaded, error);
       return;
@@ -282,6 +297,15 @@ export class App {
       text: "This board could not be validated, so editing is disabled to protect it.",
       actions: [{ label: "Download raw data", run: () => download(new Blob([JSON.stringify(loaded.doc)], { type: "application/json" }), safeFileName(loaded.board.title, ".raw.json")) }],
     });
+  }
+
+  /**
+   * First view of a board on a small screen: fitting everything would draw labels a few pixels
+   * tall, so show the middle of the diagram at a legible zoom. Zoom to fit shows the rest.
+   */
+  readableFit() {
+    if (Math.min(innerWidth, innerHeight) >= 600) return;
+    this.editor.fit("all", { animate: false, maxZoom: 1, minZoom: READABLE_ZOOM, padding: 24 });
   }
 
   setReadOnlyReason(reason) {
@@ -532,37 +556,50 @@ export class App {
 
   registerServiceWorker() {
     if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
-    navigator.serviceWorker
-      .register("sw.js", { scope: "./" })
+    const sw = navigator.serviceWorker;
+    let offered = null;
+    const offer = (worker, reg) => {
+      if (offered === worker) return;
+      offered = worker;
+      toast("A new version of Fieldline is ready.", {
+        timeout: 0,
+        action: {
+          label: "Reload",
+          run: async () => {
+            await this.saveQueue?.flush();
+            this.updateAccepted = true;
+            // Already active (another tab accepted it, or it replaced a worker from before 0.2.0).
+            if (reg?.waiting) reg.waiting.postMessage({ type: "skip-waiting" });
+            else location.reload();
+          },
+        },
+      });
+    };
+    let hadController = Boolean(sw.controller);
+    let reloading = false;
+    // The first install also fires controllerchange (clients.claim); only an update the user
+    // accepted may reload the page, otherwise a fresh visit would lose its first edits.
+    sw.addEventListener("controllerchange", () => {
+      if (this.updateAccepted && !reloading) {
+        reloading = true;
+        location.reload();
+      } else if (hadController && sw.controller) offer(sw.controller, null);
+      hadController = Boolean(sw.controller);
+    });
+    sw.register("sw.js", { scope: "./" })
       .then((reg) => {
+        if (reg.waiting && sw.controller) offer(reg.waiting, reg);
         reg.addEventListener("updatefound", () => {
           const worker = reg.installing;
           worker?.addEventListener("statechange", () => {
-            if (worker.state === "installed" && navigator.serviceWorker.controller) {
-              toast("A new version of Fieldline is ready.", {
-                timeout: 0,
-                action: {
-                  label: "Reload",
-                  run: async () => {
-                    await this.saveQueue?.flush();
-                    this.updateAccepted = true;
-                    worker.postMessage({ type: "skip-waiting" });
-                  },
-                },
-              });
-            }
+            if (worker.state === "installed" && sw.controller) offer(worker, reg);
           });
         });
+        const check = () => reg.update().catch(() => {});
+        setInterval(check, UPDATE_CHECK_MS);
+        document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && check());
       })
       .catch(() => {});
-    // The first install also fires controllerchange (clients.claim); only an update the user
-    // accepted may reload the page, otherwise a fresh visit would lose its first edits.
-    let reloading = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (reloading || !this.updateAccepted) return;
-      reloading = true;
-      location.reload();
-    });
   }
 }
 

@@ -53,14 +53,16 @@ export async function startServer({ env = {} } = {}) {
  * Launches the browser and returns {browser, context, page, errors, requests}. Console errors and
  * page errors are collected so every test can assert none happened.
  */
-export async function launch({ viewport = { width: 1366, height: 768 }, deviceScaleFactor = 1, hasTouch = false, colorScheme = "light", reducedMotion = "no-preference", forcedColors = "none" } = {}) {
+export async function launch({ viewport = { width: 1366, height: 768 }, deviceScaleFactor = 1, hasTouch = false, isMobile = false, colorScheme = "light", reducedMotion = "no-preference", forcedColors = "none" } = {}) {
   const browser = await launchBrowser({ reducedMotion, forcedColors });
-  return { browser, ...(await openContext(browser, { viewport, deviceScaleFactor, hasTouch, colorScheme, reducedMotion, forcedColors })) };
+  return { browser, ...(await openContext(browser, { viewport, deviceScaleFactor, hasTouch, isMobile, colorScheme, reducedMotion, forcedColors })) };
 }
 
 /** A fresh, fully separate browser context (its own storage) with the same error and request logging. */
-export async function openContext(browser, { viewport = { width: 1366, height: 768 }, deviceScaleFactor = 1, hasTouch = false, colorScheme = "light", reducedMotion = "no-preference", forcedColors = "none", acceptDownloads } = {}) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor, hasTouch, colorScheme, reducedMotion, forcedColors, acceptDownloads });
+export async function openContext(browser, { viewport = { width: 1366, height: 768 }, deviceScaleFactor = 1, hasTouch = false, isMobile = false, colorScheme = "light", reducedMotion = "no-preference", forcedColors = "none", acceptDownloads } = {}) {
+  // Firefox has no mobile emulation; isMobile is a Chromium option.
+  const mobile = BROWSER === "chromium" && isMobile ? { isMobile } : {};
+  const context = await browser.newContext({ viewport, deviceScaleFactor, hasTouch, colorScheme, reducedMotion, forcedColors, acceptDownloads, ...mobile });
   const page = await context.newPage();
   const errors = [];
   const requests = [];

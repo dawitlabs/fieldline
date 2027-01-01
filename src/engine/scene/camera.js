@@ -60,13 +60,14 @@ export function pinch(startCam, startMid, startDist, curMid, curDist) {
  * Camera that fits world bounds into the viewport rectangle `view` (CSS px, may exclude panels).
  * Zero-area bounds get padding so a single point or line still frames sensibly.
  */
-export function fitBounds(b, view, { padding = 48, maxZoom = 1 } = {}) {
+/** `minZoom` wins over fitting: the bounds' centre is shown at that zoom even if the rest is cut off. */
+export function fitBounds(b, view, { padding = 48, maxZoom = 1, minZoom = 0 } = {}) {
   if (isEmpty(b)) return createCamera(view.x + view.w / 2, view.y + view.h / 2, 1);
   const w = Math.max(width(b), 1);
   const h = Math.max(height(b), 1);
   const availW = Math.max(view.w - padding * 2, 16);
   const availH = Math.max(view.h - padding * 2, 16);
-  const zoom = clampZoom(Math.min(availW / w, availH / h, maxZoom));
+  const zoom = clampZoom(Math.min(maxZoom, Math.max(minZoom, Math.min(availW / w, availH / h))));
   const c = center(b);
   return sanitize({ x: view.x + view.w / 2 - c.x * zoom, y: view.y + view.h / 2 - c.y * zoom, zoom });
 }

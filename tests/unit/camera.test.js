@@ -65,6 +65,17 @@ describe("camera", () => {
     assert.ok(close(c.x, 500) && close(c.y, 300));
   });
 
+  it("a minimum zoom keeps the bounds' centre in view at that zoom instead of fitting everything", () => {
+    const view = { x: 0, y: 0, w: 390, h: 700 };
+    const b = { minX: 0, minY: 0, maxX: 2000, maxY: 1000 };
+    assert.ok(fitBounds(b, view, { padding: 24 }).zoom < 0.2);
+    const cam = fitBounds(b, view, { padding: 24, minZoom: 0.62 });
+    assert.equal(cam.zoom, 0.62);
+    const c = worldToScreen(cam, { x: 1000, y: 500 });
+    assert.ok(close(c.x, 195) && close(c.y, 350));
+    assert.equal(fitBounds(b, view, { minZoom: 2, maxZoom: 1 }).zoom, 1, "maxZoom still caps");
+  });
+
   it("chooses a grid step that never draws lines closer than the minimum spacing", () => {
     for (const z of [0.02, 0.1, 0.5, 1, 3, 16, 32]) {
       const step = gridStep(z);

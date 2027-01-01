@@ -41,6 +41,7 @@ export async function openSharedBoard(app, kind, value) {
   app.board = { id: "shared", title, temporary: true, shared: true };
   try {
     editor.load({ meta: { ...doc.meta, title }, elements: doc.elements, assets: doc.assets });
+    app.readableFit();
   } catch (error) {
     await app.closeBoard();
     showProblem(app, kind, error);

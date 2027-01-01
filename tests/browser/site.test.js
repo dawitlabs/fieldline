@@ -81,7 +81,7 @@ describe("website", () => {
         ["x-content-type-options", /^nosniff$/],
         ["referrer-policy", /^no-referrer$/],
         ["x-frame-options", /^SAMEORIGIN$/],
-        ["permissions-policy", /^camera=\(\), microphone=\(\), geolocation=\(\), payment=\(\), usb=\(\), interest-cohort=\(\)$/],
+        ["permissions-policy", /^camera=\(\), microphone=\(\), geolocation=\(\), payment=\(\), usb=\(\)$/],
       ]) assert.match(res.headers.get(name) ?? "", value, `${res.url} ${name}`);
     }
   });

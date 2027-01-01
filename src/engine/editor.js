@@ -597,7 +597,7 @@ export class Editor {
   }
 
   /** Fits "all", "selection", an element id list or world bounds into view. */
-  fit(target = "all", { animate = true, maxZoom = 2, padding = 64 } = {}) {
+  fit(target = "all", { animate = true, maxZoom = 2, minZoom = 0, padding = 64 } = {}) {
     let b;
     if (target === "all") b = this.contentBounds();
     else if (target === "selection") b = this.selectionBounds();
@@ -608,7 +608,7 @@ export class Editor {
       this.setCamera(createCamera(r.x + r.w / 2, r.y + r.h / 2, 1), { animate });
       return;
     }
-    this.setCamera(fitBounds(b, this.visibleRect(), { padding, maxZoom }), { animate });
+    this.setCamera(fitBounds(b, this.visibleRect(), { padding, maxZoom, minZoom }), { animate });
   }
 
   contentBounds() {

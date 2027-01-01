@@ -12,8 +12,8 @@ import { loadSession } from "./sessions.ts";
 import { sharesApp } from "./shares.ts";
 import { writebackApp } from "./writeback.ts";
 
-/** Vercel refuses request bodies above 4.5 MB; a 4 MiB board plus its envelope fits below that. */
-export const MAX_BODY_BYTES = 4.5 * 1024 * 1024;
+/** Vercel refuses request bodies above 4.5 MB (decimal); a 4 MiB board plus its envelope fits below that. */
+export const MAX_BODY_BYTES = 4_500_000;
 const MAX_AUTH_BODY_BYTES = 16 * 1024;
 
 const UNAVAILABLE_CODES = new Set(["ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN", "53300", "57P01", "57P03"]);

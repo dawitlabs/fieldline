@@ -15,3 +15,16 @@ try {
 } catch {
   // Storage blocked or unreadable: show the first-visit actions.
 }
+
+// The menu is a <details>, which only closes from its own summary; close it from outside too.
+const openMenus = () => document.querySelectorAll("details.top-menu[open]");
+document.addEventListener("click", (e) => {
+  for (const menu of openMenus()) if (!menu.contains(e.target)) menu.open = false;
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  for (const menu of openMenus()) {
+    menu.open = false;
+    menu.querySelector("summary").focus();
+  }
+});

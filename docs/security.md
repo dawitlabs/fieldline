@@ -21,7 +21,7 @@ Private drawings and images on the user's device, the integrity of saved boards,
 | View-only link (`#/v/<data>`) | Hostile or corrupt data, decompression bombs | Only base64url characters, at most 100 KB of link text; inflation stops at 16 MB; the result goes through `parseBoardFile` like a file import. Opens read-only and writes nothing to the library unless the user presses "Save a copy". Images never travel in a link: each becomes a same-size placeholder. | `tests/browser/share.test.js` (hostile links, round trip) |
 | Hosted share (`#/s/<token>`) | Hostile server response, token leakage | The token is sent in a POST body, never a URL path or query; the response document is validated with `validateBoard`; unknown, revoked and expired links show one message. | `tests/browser/share.test.js` (hosted flows, stubbed API) |
 | Account forms | Weak input, error detail leaks | Native validation (username pattern, password 15 to 128) before any request; errors shown as fixed sentences, or the server's safe `message` for validation errors only; no request runs at startup, so signed-out users never call the API. | `tests/browser/account.test.js` |
-| Service worker | Stale or mixed code, cache poisoning | Caches only the app's own files with a content-hash version; installs atomically; deletes only its own old caches; never caches user documents | `sw.js`, offline browser test |
+| Service worker | Stale or mixed code, cache poisoning | Caches only the app's own files with a content-hash version; installs atomically; serves each page from the release its HTML came from; deletes only its own old caches, once no open page uses them; never caches user documents | `sw.js`, `tests/browser/update.test.js`, offline browser test |
 
 ## Hard limits
 
