@@ -73,7 +73,11 @@ export class AssetCache {
   async #load(id, e) {
     try {
       const blob = await this.source.get(id);
-      if (!blob) throw new Error("missing");
+      if (!blob) {
+        if (this.entries.get(id) === e) e.status = "missing";
+        if (!this.disposed) this.onReady(id);
+        return;
+      }
       const bmp = await createImageBitmap(blob);
       if (this.disposed || this.entries.get(id) !== e) {
         bmp.close();

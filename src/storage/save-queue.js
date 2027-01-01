@@ -8,7 +8,8 @@ import { ConflictError, QuotaError } from "./repository.js";
  *   never land after a newer one.
  * - "saved" is reported only for the revision whose transaction completed.
  * - Conflicts and quota errors stop autosave (no retry loop) and keep the in-memory document;
- *   the UI offers retry, download or resolution.
+ *   the UI offers retry, download or resolution. Any other failed save is tried again on the
+ *   next edit, since it may have been transient.
  *
  * States: saved | pending | saving | error | conflict | temporary
  */
@@ -42,6 +43,8 @@ export class SaveQueue {
   notify() {
     if (this.stopped) return;
     if (this.state === "conflict" || this.state === "temporary") return;
+    // Storage stays full until the user frees space, so each edit would only fail again and re-alert.
+    if (this.state === "error" && this.error instanceof QuotaError) return;
     if (!this.dirty) return;
     if (this.state !== "saving") this.#set("pending");
     const now = performance.now();

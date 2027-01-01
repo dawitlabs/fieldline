@@ -362,19 +362,20 @@ function paintImage(ctx, el, env) {
     ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img.source, img.width * c.x, img.height * c.y, Math.max(sw, 1e-3), Math.max(sh, 1e-3), 0, 0, el.w, el.h);
   } else {
-    ctx.fillStyle = img?.status === "error" ? "#fdecea" : "#f1f3f5";
+    const failed = img?.status === "error" || img?.status === "missing";
+    ctx.fillStyle = failed ? "#fdecea" : "#f1f3f5";
     ctx.fillRect(0, 0, el.w, el.h);
-    ctx.strokeStyle = img?.status === "error" ? "#c92a2a" : "#adb5bd";
+    ctx.strokeStyle = failed ? "#c92a2a" : "#adb5bd";
     ctx.lineWidth = 1 / env.zoom;
     ctx.setLineDash([4 / env.zoom, 4 / env.zoom]);
     ctx.strokeRect(0, 0, el.w, el.h);
-    if (img?.status === "error" && env.zoom * 12 > 6) {
+    if (failed && env.zoom * 12 > 6) {
       ctx.setLineDash([]);
       ctx.fillStyle = "#c92a2a";
       ctx.font = fontString({ fontStyle: "normal", fontWeight: 500, fontFamily: "sans" }, 12 / env.zoom);
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText("Image could not be decoded", el.w / 2, el.h / 2);
+      ctx.fillText(img.status === "missing" ? "Image file is missing" : "Image could not be decoded", el.w / 2, el.h / 2);
     }
   }
   ctx.restore();

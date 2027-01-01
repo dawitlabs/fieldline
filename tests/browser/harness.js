@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync } from "node:fs";
 import { join, resolve } from "node:path";
-import { chromium } from "playwright-core";
+import { chromium, firefox } from "playwright-core";
 
 export const ROOT = resolve(new URL("../..", import.meta.url).pathname);
 export const PORT = Number(process.env.PORT ?? 4173);
@@ -10,6 +10,24 @@ export const BASE = `http://127.0.0.1:${PORT}${BASE_PATH}`;
 export const EVIDENCE = join(ROOT, "test-results");
 
 const CHROMIUM = process.env.CHROMIUM_PATH ?? ["/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome"].find((p) => existsSync(p));
+const FIREFOX = process.env.FIREFOX_PATH ?? ["/usr/bin/firefox", "/usr/lib/firefox/firefox"].find((p) => existsSync(p));
+export const BROWSER = process.env.BROWSER === "firefox" ? "firefox" : "chromium";
+
+// Stock Firefox is driven over WebDriver BiDi. Playwright's own sandboxed helper tries to insert an
+// inline script, which our CSP blocks and Firefox reports as a page error. Those reports are dropped
+// here; any other CSP violation is still collected (see the securitypolicyviolation listener below).
+const isDriverCspNoise = (text) => BROWSER === "firefox" && text.startsWith("Content-Security-Policy: The page’s settings blocked an inline script");
+
+async function launchBrowser({ reducedMotion }) {
+  if (BROWSER === "firefox") {
+    if (!FIREFOX) throw new Error("No Firefox found; set FIREFOX_PATH");
+    // Over BiDi, Playwright's reducedMotion context option has no effect, so set Firefox's own pref.
+    const firefoxUserPrefs = reducedMotion === "reduce" ? { "ui.prefersReducedMotion": 1 } : {};
+    return firefox.launch({ channel: "moz-firefox", executablePath: FIREFOX, headless: true, firefoxUserPrefs });
+  }
+  if (!CHROMIUM) throw new Error("No Chromium found; set CHROMIUM_PATH");
+  return chromium.launch({ executablePath: CHROMIUM, args: ["--no-sandbox", "--disable-gpu-sandbox"] });
+}
 
 /** Starts the static server and waits until it answers. */
 export async function startServer() {
@@ -32,16 +50,25 @@ export async function startServer() {
  * are collected so every test can assert none happened.
  */
 export async function launch({ viewport = { width: 1366, height: 768 }, deviceScaleFactor = 1, hasTouch = false, colorScheme = "light", reducedMotion = "no-preference" } = {}) {
-  if (!CHROMIUM) throw new Error("No Chromium found; set CHROMIUM_PATH");
-  const browser = await chromium.launch({ executablePath: CHROMIUM, args: ["--no-sandbox", "--disable-gpu-sandbox"] });
+  const browser = await launchBrowser({ reducedMotion });
   const context = await browser.newContext({ viewport, deviceScaleFactor, hasTouch, colorScheme, reducedMotion });
   const page = await context.newPage();
   const errors = [];
   const requests = [];
-  page.on("console", (msg) => {
-    if (msg.type() === "error") errors.push(msg.text());
+  await context.exposeBinding("__flCspViolation", (_, v) => errors.push(`CSP violation: ${JSON.stringify(v)}`));
+  await context.addInitScript(() => {
+    document.addEventListener("securitypolicyviolation", (e) => {
+      if (e.sourceFile === "sandbox eval code") return;
+      window.__flCspViolation({ directive: e.violatedDirective, blocked: e.blockedURI, source: e.sourceFile, line: e.lineNumber });
+    });
   });
-  page.on("pageerror", (err) => errors.push(String(err?.stack ?? err)));
+  page.on("console", (msg) => {
+    if (msg.type() === "error" && !isDriverCspNoise(msg.text())) errors.push(msg.text());
+  });
+  page.on("pageerror", (err) => {
+    const text = String(err?.stack ?? err);
+    if (!isDriverCspNoise(text)) errors.push(text);
+  });
   page.on("request", (req) => requests.push(req.url()));
   return { browser, context, page, errors, requests };
 }
