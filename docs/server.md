@@ -37,7 +37,7 @@ The function refuses to start when `DATABASE_URL` or `FIELDLINE_SECRET` is missi
 
 ## Database
 
-Tables (`server/db/schema.ts`): `app_user`, `session`, `recovery_code`, `rate_limit`, `security_event`, `share` (migration `0000_init`), and `board`, `board_member`, `invitation`, `notification`, `comment`, `board_version` (migration `0001_cloud_boards`). Every user-owned row cascades on account deletion: owned boards with their members, invitations, comments and versions, the user's memberships, invitations, notifications and comments. `security_event.user_id` and `board_version.created_by` are set to null instead, so the audit trail and other people's history keep no link to a deleted account.
+Tables (`server/db/schema.ts`): `app_user`, `session`, `recovery_code`, `rate_limit`, `security_event`, `share` (migration `0000_init`), and `board`, `board_member`, `invitation`, `notification`, `comment`, `board_version` (migration `0001_cloud_boards`), plus `daily_count` and `client_error` (`server/db/ops-schema.ts`, migration `0002_ops`; see [operations.md](operations.md)). Every user-owned row cascades on account deletion: owned boards with their members, invitations, comments and versions, the user's memberships, invitations, notifications and comments. `security_event.user_id` and `board_version.created_by` are set to null instead, so the audit trail and other people's history keep no link to a deleted account.
 
 `board.realtime_clock` is the realtime room's Lamport clock at its last write-back (docs/realtime.md). Deleting a cloud board keeps its row with `deleted_at` set and the document cleared, so the write-back endpoint can answer 410; its members, invitations, comments and versions are deleted at once.
 
@@ -93,6 +93,8 @@ All responses are JSON and carry `X-Request-Id`. Errors are `{ "error": { "code"
 | `DELETE /api/comments/:id` | `204` (author or board owner) | `not_author` (403), 404 |
 | `POST /api/boards/:id/ticket` | `200 {ticket}`, 60-second room ticket; owners get role `editor` | 404, 429, `realtime_unavailable` (503) |
 | `GET`/`PUT /api/internal/realtime/boards/:boardId` | Worker only, signed with `WRITEBACK_SECRET` (docs/realtime.md) | 401 bad signature, 404 missing, 410 deleted |
+| `POST /api/count {event, page}` | `204`; also `204` and nothing stored for `Sec-GPC: 1` / `DNT: 1` | `invalid_field` (400), 413 over 1 KB, 429 |
+| `POST /api/errors {message, source?, line?, column?, stack?, page?, release?}` | `204`, redacted and deduplicated ([operations.md](operations.md)) | `invalid_field` (400), 413 over 48 KB, 429 |
 
 Other failures: `503 service_unavailable` when the database cannot be reached, `500 internal_error` for anything unexpected. Neither includes a stack, query, path, address or version; the details go only to the private log under the same request id.
 
@@ -116,6 +118,7 @@ Notes for the client: `title` on create defaults to the board's own title. `expi
 | Cloud board writes / comment writes | 120 / 30 per account per minute |
 | Invitations | 60 per account per hour |
 | Room tickets | 30 per account per minute |
+| Counts / error reports | 120 / 20 per IP per minute |
 
 ## Security model
 

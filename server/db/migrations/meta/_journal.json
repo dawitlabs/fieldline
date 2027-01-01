@@ -15,6 +15,13 @@
       "when": 1798791053811,
       "tag": "0001_cloud_boards",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798795419599,
+      "tag": "0002_ops",
+      "breakpoints": true
     }
   ]
 }

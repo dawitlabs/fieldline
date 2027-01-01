@@ -4,6 +4,7 @@ import { authApp } from "./auth.ts";
 import { boardsApp } from "./boards.ts";
 import { commentsApp } from "./comments.ts";
 import { ApiError, type AppEnv, errorResponse, notFound, requestContext, sameOriginJson } from "./http.ts";
+import { opsApp } from "./ops.ts";
 import type { Services } from "./services.ts";
 import { invitationsApp } from "./members.ts";
 import { notificationsApp } from "./notifications.ts";
@@ -41,6 +42,8 @@ export function createApp(services: Services): Hono<AppEnv> {
 
   app.get("/health", (c) => c.json({ ok: true }));
   app.route("/internal/realtime/boards", writebackApp(services));
+  // Before loadSession: counts and error reports must never look up, or log, who sent them.
+  app.route("/", opsApp(services));
 
   app.use(loadSession(services));
   app.route("/auth", authApp(services));

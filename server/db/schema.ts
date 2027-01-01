@@ -195,3 +195,5 @@ export const boardVersion = pgTable(
 );
 
 export const schema = { appUser, session, recoveryCode, rateLimit, securityEvent, share, board, boardMember, invitation, notification, comment, boardVersion };
+
+export { clientError, dailyCount } from "./ops-schema.ts";
