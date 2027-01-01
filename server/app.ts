@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { authApp } from "./auth.ts";
 import { ApiError, type AppEnv, errorResponse, notFound, requestContext, sameOriginJson } from "./http.ts";
+import { opsApp } from "./ops.ts";
 import type { Services } from "./services.ts";
 import { loadSession } from "./sessions.ts";
 import { sharesApp } from "./shares.ts";
@@ -32,6 +33,8 @@ export function createApp(services: Services): Hono<AppEnv> {
   app.use(sameOriginJson(services.allowedOrigins));
 
   app.get("/health", (c) => c.json({ ok: true }));
+  // Before loadSession: counts and error reports must never look up, or log, who sent them.
+  app.route("/", opsApp(services));
 
   app.use(loadSession(services));
   app.route("/auth", authApp(services));

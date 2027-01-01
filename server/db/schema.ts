@@ -78,3 +78,5 @@ export const share = pgTable(
 );
 
 export const schema = { appUser, session, recoveryCode, rateLimit, securityEvent, share };
+
+export { clientError, dailyCount } from "./ops-schema.ts";
