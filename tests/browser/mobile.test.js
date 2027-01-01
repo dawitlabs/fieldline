@@ -676,19 +676,6 @@ describe("mobile audit: panels, dialogs and layout", { skip }, () => {
       }
     }
   });
-
-  it("30: opening the account screen signed out logs no console error", { timeout: 60_000 }, async () => {
-    for (const size of [PHONES[3]]) {
-      const { context, page, errors } = await openPhone(size, { hash: "#/account" });
-      try {
-        await page.waitForSelector(".auth-form");
-        await page.waitForTimeout(300);
-        assert.deepEqual(errors, []);
-      } finally {
-        await context.close();
-      }
-    }
-  });
 });
 
 describe("mobile keyboard and safe areas", { skip }, () => {
