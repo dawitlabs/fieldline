@@ -204,7 +204,9 @@ describe("hosted share links (stubbed API)", () => {
     addUser(state, "ada", "correct horse battery staple");
     await stubApi(context, state, { signedInAs: "ada" });
     try {
-      await context.addInitScript(() => localStorage.setItem("fieldline:prefs", JSON.stringify({ ...JSON.parse(localStorage.getItem("fieldline:prefs") ?? "{}"), account: "ada" })));
+      await context.addInitScript(() => {
+        if (location.protocol.startsWith("http")) localStorage.setItem("fieldline:prefs", JSON.stringify({ ...JSON.parse(localStorage.getItem("fieldline:prefs") ?? "{}"), account: "ada" }));
+      });
       await openTemplate(page);
       await page.waitForTimeout(500);
       assert.equal(state.calls.filter((c) => c.path.startsWith("shares")).length, 0, "opening a board uploads nothing");
@@ -272,7 +274,9 @@ describe("hosted share links (stubbed API)", () => {
     addUser(state, "ada", "correct horse battery staple");
     const me = await stubApi(context, state, { signedInAs: "ada" });
     try {
-      await context.addInitScript(() => localStorage.setItem("fieldline:prefs", JSON.stringify({ ...JSON.parse(localStorage.getItem("fieldline:prefs") ?? "{}"), account: "ada" })));
+      await context.addInitScript(() => {
+        if (location.protocol.startsWith("http")) localStorage.setItem("fieldline:prefs", JSON.stringify({ ...JSON.parse(localStorage.getItem("fieldline:prefs") ?? "{}"), account: "ada" }));
+      });
       await openTemplate(page);
       await openShare(page);
       const create = page.locator(".share-dialog button", { hasText: "Create hosted link" });
@@ -309,7 +313,9 @@ describe("hosted share links (stubbed API)", () => {
     addUser(state, "ada", "correct horse battery staple");
     await stubApi(context, state, { signedInAs: "ada" });
     try {
-      await context.addInitScript(() => localStorage.setItem("fieldline:prefs", JSON.stringify({ ...JSON.parse(localStorage.getItem("fieldline:prefs") ?? "{}"), account: "ada" })));
+      await context.addInitScript(() => {
+        if (location.protocol.startsWith("http")) localStorage.setItem("fieldline:prefs", JSON.stringify({ ...JSON.parse(localStorage.getItem("fieldline:prefs") ?? "{}"), account: "ada" }));
+      });
       await page.goto(`${APP}?debug#/new`);
       await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved");
       await ed(page, async () => {

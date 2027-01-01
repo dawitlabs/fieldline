@@ -34,7 +34,8 @@ describe("accounts (stubbed API)", () => {
       assert.equal(await page.locator('input[type="email"]').count(), 0, "no email anywhere");
       await page.getByLabel("Username").fill("Grace");
       assert.equal(await page.getByLabel("Username").inputValue(), "grace", "usernames are lowercase");
-      await page.getByLabel("Password", { exact: true }).fill("fourteen chars");
+      // Typed, not filled: browsers apply minlength only to values the user edited.
+      await page.getByLabel("Password", { exact: true }).pressSequentially("fourteen chars");
       await submit(page, "Create account");
       assert.equal(await page.getByLabel("Password", { exact: true }).evaluate((el) => el.validity.tooShort), true);
       await page.getByLabel("Username").fill("g!");
@@ -127,6 +128,8 @@ describe("accounts (stubbed API)", () => {
       await page.locator(".toast", { hasText: "Password changed. Signed in as ada. You have 9 recovery codes left" }).waitFor();
       assert.equal(user.password, "a brand new long password");
       assert.equal(await ed(page, () => window.fieldline.prefs.account), "ada");
+      await page.waitForFunction(() => ["library", "welcome", "editor"].includes(document.getElementById("app").dataset.view) && (document.querySelector(".fl-editor, .library-view, .welcome")));
+      await page.waitForTimeout(300);
 
       await route(page, "/recover");
       await page.getByLabel("Username").fill("ada");
