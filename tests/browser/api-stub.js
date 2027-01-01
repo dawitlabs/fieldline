@@ -91,7 +91,7 @@ export async function stubApi(context, state, { signedInAs = null } = {}) {
       return fail(f.status, f.code, f.message || "Stubbed failure.");
     }
     if (method !== "GET" && !/^application\/json/.test(req.headers()["content-type"] ?? "")) return fail(415, "unsupported_media_type", "Send the request as application/json.");
-    if (raw && raw.length > 4.5 * 1024 * 1024) return fail(413, "body_too_large", "The request is too large.");
+    if (raw && raw.length > 4_500_000) return fail(413, "body_too_large", "The request is too large.");
     const user = current();
     const needUser = () => (user ? null : fail(401, "unauthorized", "Sign in to continue."));
     const validPassword = (p) => typeof p === "string" && p.length >= 15 && p.length <= 128;

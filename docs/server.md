@@ -51,7 +51,7 @@ Rolling back `0001_cloud_boards`: `drop table board_version, comment, notificati
 
 ## API
 
-All responses are JSON and carry `X-Request-Id`. Errors are `{ "error": { "code", "message", "requestId" } }`; the message is safe to show. Every `POST`, `PUT`, `PATCH` and `DELETE` must send `Origin` equal to the app's origin and `Content-Type: application/json` (an empty body is fine), otherwise `403 forbidden_origin` or `415 unsupported_media_type`. Bodies over 4.5 MB (16 KB under `/api/auth`) get `413 body_too_large`. The realtime routes under `/api/internal/` need no `Origin`: they verify an HMAC signature instead.
+All responses are JSON and carry `X-Request-Id`. Errors are `{ "error": { "code", "message", "requestId" } }`; the message is safe to show. Every `POST`, `PUT`, `PATCH` and `DELETE` must send `Origin` equal to the app's origin and `Content-Type: application/json` (an empty body is fine), otherwise `403 forbidden_origin` or `415 unsupported_media_type`. Bodies over 4,500,000 bytes, Vercel's own 4.5 MB cut-off (16 KB under `/api/auth`), get `413 body_too_large`. The realtime routes under `/api/internal/` need no `Origin`: they verify an HMAC signature instead.
 
 | Route | Success | Errors |
 |---|---|---|

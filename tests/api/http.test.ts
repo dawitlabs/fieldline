@@ -149,14 +149,16 @@ describe("realtime write-back signature (docs/realtime.md)", () => {
 });
 
 describe("request size limits", () => {
-  it("rejects bodies over 4.5 MB with 413 before reading them", async () => {
-    assert.equal(MAX_BODY_BYTES, 4.5 * 1024 * 1024);
+  it("rejects bodies over 4,500,000 bytes (Vercel's 4.5 MB) with 413 before reading them", async () => {
+    assert.equal(MAX_BODY_BYTES, 4_500_000);
     for (const path of ["/api/shares", "/api/boards"]) {
-      const reply = await agent().call("POST", path, undefined, { rawBody: JSON.stringify({ document: "x".repeat(4.6 * 1024 * 1024) }) });
+      const reply = await agent().call("POST", path, undefined, { rawBody: JSON.stringify({ document: "x".repeat(4_500_001) }) });
       assertSafeError(reply, 413, "body_too_large");
     }
-    const writeback = await agent().call("PUT", "/api/internal/realtime/boards/00000000-0000-4000-8000-000000000000", undefined, { rawBody: "x".repeat(4.6 * 1024 * 1024), headers: { Origin: "" } });
+    const writeback = await agent().call("PUT", "/api/internal/realtime/boards/00000000-0000-4000-8000-000000000000", undefined, { rawBody: "x".repeat(4_500_001), headers: { Origin: "" } });
     assertSafeError(writeback, 413, "body_too_large");
+    const fits = await agent().call("POST", "/api/boards", undefined, { rawBody: JSON.stringify({ document: "x".repeat(4_499_000) }) });
+    assert.notEqual(fits.status, 413, "a body just under the limit is read");
   });
 
   it("caps auth bodies at 16 KB", async () => {
