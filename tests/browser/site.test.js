@@ -68,7 +68,7 @@ describe("website", () => {
     const home = await fetch(url("/"));
     for (const res of [app, home]) {
       for (const [name, value] of [
-        ["strict-transport-security", /^max-age=31536000; includeSubDomains$/],
+        ["strict-transport-security", /^max-age=63072000; includeSubDomains$/],
         ["content-security-policy", /frame-ancestors 'self'/],
         ["x-content-type-options", /^nosniff$/],
         ["referrer-policy", /^no-referrer$/],

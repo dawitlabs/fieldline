@@ -3,6 +3,17 @@ import { encodeBoard, MAX_LINK_CHARS } from "../app/share-link.js";
 import { formatBytes, formatRelativeTime, h, icon } from "./dom.js";
 import { confirmDialog, createDialog, toast } from "./overlays.js";
 
+const MAX_HOSTED_BYTES = 4 * 1024 * 1024;
+const MAX_HOSTED_ELEMENTS = 20_000;
+
+/** The server's limit for one hosted board, checked here so nothing oversized is ever uploaded. */
+function hostedLimitProblem(snapshot) {
+  if (snapshot.elements.length > MAX_HOSTED_ELEMENTS) return `This board has ${snapshot.elements.length.toLocaleString("en")} elements, more than the 20,000 a hosted link can hold.`;
+  const bytes = new TextEncoder().encode(JSON.stringify(snapshot)).length;
+  if (bytes > MAX_HOSTED_BYTES) return `This board is ${formatBytes(bytes)}, more than the 4 MB a hosted link can hold.`;
+  return null;
+}
+
 const appUrl = (hash) => new URL(`app#${hash}`, document.baseURI).href;
 
 async function copy(text, input) {
@@ -140,7 +151,32 @@ export function openShareDialog(app) {
     else renderExisting(link);
   }
 
+  async function renderTooLarge(problem) {
+    hostedBody.replaceChildren(h("p", { class: "share-error", role: "alert", "data-kind": "host-too-large" }, problem), h("p", { class: "small muted" }, "Checking whether it fits in a link…"));
+    let fits = false;
+    try {
+      fits = (await encodeBoard(editor.getSnapshot())).data.length <= MAX_LINK_CHARS;
+    } catch {
+      fits = false;
+    }
+    if (fits) {
+      hostedBody.replaceChildren(hostedBody.firstChild, h("div", { class: "share-actions" }, h("button", { class: "btn btn-primary", type: "button", onclick: () => makeAnonLink() }, "Create the link with the board inside")));
+      return;
+    }
+    anonBody.replaceChildren(h("p", { class: "share-error", "data-kind": "too-large" }, "It is also too large for a link with the board inside."));
+    hostedBody.replaceChildren(
+      hostedBody.firstChild,
+      h("p", { class: "small muted" }, "Send the board file instead. Anyone can open it in Fieldline with Import."),
+      h("div", { class: "share-actions" }, h("button", { class: "btn btn-primary", type: "button", onclick: () => app.downloadBoard() }, icon("export", "icon-s"), "Download the board file")),
+    );
+  }
+
   function renderCreate() {
+    const problem = hostedLimitProblem(editor.getSnapshot());
+    if (problem) {
+      renderTooLarge(problem);
+      return;
+    }
     const create = h("button", { class: "btn btn-primary", type: "button", onclick: async () => {
       create.disabled = true;
       create.textContent = "Uploading this board…";
@@ -183,6 +219,12 @@ export function openShareDialog(app) {
       options.map(([value, label]) => h("option", { value, selected: value === (link.expiresAt ? "current" : "") }, label)),
     );
     const update = h("button", { class: "btn btn-outline", type: "button", onclick: async () => {
+      const problem = hostedLimitProblem(editor.getSnapshot());
+      if (problem) {
+        hostedBody.querySelector(".share-error")?.remove();
+        hostedBody.prepend(h("p", { class: "share-error", role: "alert", "data-kind": "host-too-large" }, `${problem} The link still shows the last version you uploaded.`));
+        return;
+      }
       update.disabled = true;
       update.textContent = "Updating…";
       try {

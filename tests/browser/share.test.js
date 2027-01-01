@@ -301,6 +301,45 @@ describe("hosted share links (stubbed API)", () => {
     }
   });
 
+  it("past 4 MB a board is never uploaded: the dialog says so and offers the board file", { timeout: 90_000 }, async () => {
+    const { browser, context, page, errors } = await launch();
+    const state = createApiState();
+    addUser(state, "ada", "correct horse battery staple");
+    await stubApi(context, state, { signedInAs: "ada" });
+    try {
+      await context.addInitScript(() => localStorage.setItem("fieldline:prefs", JSON.stringify({ ...JSON.parse(localStorage.getItem("fieldline:prefs") ?? "{}"), account: "ada" })));
+      await page.goto(`${APP}?debug#/new`);
+      await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved");
+      await ed(page, async () => {
+        const { createElement } = await import("./src/engine/state/operations.js");
+        const letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        let seed = 11;
+        const rand = () => (seed = (seed * 48271) % 2147483647) % letters.length;
+        window.fieldline.editor.transaction("Fill", (tx, env) => {
+          for (let i = 0; i < 100; i++) {
+            let text = "";
+            for (let j = 0; j < 45_000; j++) text += letters[rand()];
+            createElement(tx, env, "text", { x: (i % 10) * 400, y: Math.floor(i / 10) * 300, w: 380, h: 280, text });
+          }
+        });
+      });
+      await openShare(page);
+      const note = page.locator('.share-dialog [data-kind="host-too-large"]');
+      await note.waitFor({ timeout: 20_000 });
+      assert.match(await note.textContent(), /^This board is \d+\.\d MB, more than the 4 MB a hosted link can hold\.$/);
+      const download = page.getByRole("button", { name: "Download the board file" });
+      await download.waitFor({ timeout: 20_000 });
+      assert.equal(await page.locator(".share-dialog button", { hasText: "Create hosted link" }).count(), 0);
+      assert.match(await page.locator('.share-dialog [data-kind="too-large"]').textContent(), /also too large for a link/);
+      const [file] = await Promise.all([page.waitForEvent("download"), download.click()]);
+      assert.match(file.suggestedFilename(), /\.fieldline\.json$/);
+      assert.equal(state.calls.some((c) => c.path === "shares" && c.method === "POST"), false, "nothing was uploaded");
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser.close();
+    }
+  });
+
   it("signing up from the share dialog returns to the board and reopens Share", { timeout: 60_000 }, async () => {
     const { browser, context, page, errors } = await launch();
     const state = createApiState();

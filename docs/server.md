@@ -6,7 +6,7 @@ The editor needs no server. This server exists only for optional accounts and ho
 
 | Path | What it is |
 |---|---|
-| `api/[[...route]].ts` | Vercel Function entry (Node runtime). Builds the services from env and exports the Hono app, whose `fetch` Vercel calls. |
+| `api/index.ts` (every `/api/*` path is rewritten to it in vercel.json) | Vercel Function entry (Node runtime). Builds the services from env and exports the Hono app, whose `fetch` Vercel calls. |
 | `server/app.ts` | `createApp(services)`: middleware order, routes, the global error handler. |
 | `server/auth.ts`, `server/sessions.ts` | Accounts, sessions, recovery codes. No auth library: Better Auth needs an email on every user and Fieldline collects none. |
 | `server/shares.ts`, `server/board.ts` | Hosted share links; board validation reuses `validateBoard` from `src/formats/native.js`. |
