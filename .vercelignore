@@ -1,0 +1,13 @@
+node_modules
+test-results
+tests
+benchmarks
+.github
+realtime/*
+!realtime/src
+realtime/src/*
+!realtime/src/hmac.js
+.claude
+.env*
+dist
+site/pages

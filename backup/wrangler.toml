@@ -1,0 +1,26 @@
+name = "fieldline-backup"
+main = "src/index.js"
+compatibility_date = "2026-12-17"
+workers_dev = false
+preview_urls = false
+
+[triggers]
+crons = ["15 3 * * *"]
+
+[[r2_buckets]]
+binding = "BACKUPS"
+bucket_name = "fieldline-backups"
+
+# Secret (wrangler secret put DATABASE_URL): the Neon direct (unpooled) URL. See docs/operations.md.
+[vars]
+BACKUP_SCHEMA = "public"
+MIGRATIONS_TABLE = "drizzle.__drizzle_migrations"
+# Public half of the backup key, the only copy in the repository (a test checks it is an X25519 key).
+RECIPIENT_PUBLIC_KEY = """
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VuAyEAGV9A6kKOJ3CoNXqcfDWuDTjLtV67lE9K5bbxLKsPOwU=
+-----END PUBLIC KEY-----
+"""
+
+[observability]
+enabled = true

@@ -1,0 +1,25 @@
+name = "fieldline-realtime"
+main = "src/index.js"
+compatibility_date = "2026-12-17"
+workers_dev = false
+preview_urls = false
+
+routes = [{ pattern = "realtime.fieldline.dawit.lol", custom_domain = true }]
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "BoardRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["BoardRoom"]
+
+# Secrets (wrangler secret put): ROOM_TICKET_SECRET, WRITEBACK_SECRET. See docs/realtime.md.
+[vars]
+ALLOWED_ORIGINS = "https://fieldline.dawit.lol"
+WRITEBACK_URL = "https://fieldline.dawit.lol/api/internal/realtime/boards/{boardId}"
+MAX_ELEMENTS = "20000"
+MAX_DOCUMENT_BYTES = "4194304"
+
+[observability]
+enabled = true

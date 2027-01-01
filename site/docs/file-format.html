@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' wss://realtime.fieldline.dawit.lol; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1c1d21" media="(prefers-color-scheme: dark)">
+<title>File format · Fieldline</title>
+<meta name="description" content="The Fieldline board file format: plain, documented JSON with versioned schemas.">
+<link rel="canonical" href="https://fieldline.dawit.lol/docs/file-format">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Fieldline">
+<meta property="og:title" content="File format · Fieldline">
+<meta property="og:description" content="The Fieldline board file format: plain, documented JSON with versioned schemas.">
+<meta property="og:url" content="https://fieldline.dawit.lol/docs/file-format">
+<meta property="og:image" content="https://fieldline.dawit.lol/site/img/og/docs-file-format.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Fieldline (beta): File format, with a diagram drawn in the editor.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="File format · Fieldline">
+<meta name="twitter:description" content="The Fieldline board file format: plain, documented JSON with versioned schemas.">
+<meta name="twitter:image" content="https://fieldline.dawit.lol/site/img/og/docs-file-format.png">
+<link rel="icon" href="/public/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles/tokens.css">
+<link rel="stylesheet" href="/site/site.css">
+<script src="/site/boot.js"></script>
+<script type="module" src="/site/count.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="/" aria-label="Fieldline beta, home">
+      <img src="/public/icons/icon.svg" alt="" width="28" height="28">
+      <span>Fieldline</span>
+      <span class="beta-tag">Beta</span>
+    </a>
+    <nav class="top-nav" aria-label="Main">
+        <a href="/features">Features</a>
+        <a href="/templates">Templates</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs" aria-current="page">Docs</a>
+    </nav>
+    <div class="top-actions">
+      <a class="top-link" href="/app#/signin">Sign in</a>
+      <a class="btn btn-primary btn-small" href="/app">Open Fieldline</a>
+    </div>
+    <details class="top-menu">
+      <summary aria-label="Menu"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M3.5 6h13M3.5 10h13M3.5 14h13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+      <nav class="top-menu-panel" aria-label="Main">
+        <a href="/features">Features</a>
+        <a href="/templates">Templates</a>
+        <a href="/pricing">Pricing</a>
+        <a href="/docs" aria-current="page">Docs</a>
+        <a href="/app#/signin">Sign in</a>
+        <a class="btn btn-primary" href="/app">Open Fieldline</a>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<main id="main" class="doc-layout wrap">
+  <nav class="doc-nav" aria-label="Documentation">
+    <p class="doc-nav-title">Docs</p>
+    <ul>
+      <li><a href="/docs">User guide</a></li>
+      <li><a href="/docs/file-format" aria-current="page">File format</a></li>
+      <li><a href="/docs/embedding">Embedding the engine</a></li>
+      <li><a href="/docs/architecture">Architecture</a></li>
+    </ul>
+  </nav>
+  <article class="prose">
+    <h1>Fieldline file format</h1>
+    <nav class="doc-toc" aria-label="On this page"><p>On this page</p><ul><li><a href="#board-file">Board file</a></li><li><a href="#element">Element</a></li><li><a href="#types-and-their-data">Types and their data</a></li><li><a href="#rules-checked-on-import">Rules checked on import</a></li><li><a href="#versioning">Versioning</a></li><li><a href="#other-files">Other files</a></li><li><a href="#architecture-text-arch-txt">Architecture text (<code>.arch.txt</code>)</a></li></ul></nav>
+    <p>Files use the extension <code>.fieldline.json</code>. They are UTF-8 JSON. The native format is the only one that keeps everything; PNG, SVG, graph JSON and Mermaid are exports for other tools.</p>
+<h2 id="board-file">Board file</h2>
+<pre class="code" tabindex="0"><code>{
+  &quot;format&quot;: &quot;fieldline&quot;,
+  &quot;version&quot;: 1,
+  &quot;exportedAt&quot;: &quot;2027-01-01T09:00:00.000Z&quot;,
+  &quot;board&quot;: {
+    &quot;meta&quot;: { &quot;schemaVersion&quot;: 1, &quot;id&quot;: &quot;b_x7k2...&quot;, &quot;title&quot;: &quot;Payments&quot;, &quot;background&quot;: &quot;#ffffff&quot;, &quot;createdAt&quot;: 1767225600000, &quot;updatedAt&quot;: 1767229200000 },
+    &quot;elements&quot;: [ ... ],
+    &quot;assets&quot;: [ { &quot;id&quot;: &quot;a_3f9c...&quot;, &quot;mime&quot;: &quot;image/png&quot;, &quot;width&quot;: 800, &quot;height&quot;: 600, &quot;bytes&quot;: 51234, &quot;name&quot;: &quot;screen.png&quot; } ]
+  },
+  &quot;assetData&quot;: { &quot;a_3f9c...&quot;: &quot;data:image/png;base64,...&quot; }
+}</code></pre>
+<p><code>assetData</code> is optional. Without it, images show as missing on another device.</p>
+<h2 id="element">Element</h2>
+<p>Every element has the same fields. Unknown fields are rejected on import.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Meaning</th></tr></thead><tbody><tr><td><code>id</code></td><td>string, 1 to 64 of <code>A-Z a-z 0-9 _ -</code></td><td>Stable identity, kept across saves and imports</td></tr><tr><td><code>type</code></td><td>string</td><td>A registered type (see below); unknown types import as <code>unknown</code> placeholders</td></tr><tr><td><code>parentId</code></td><td>string or null</td><td>Containing group or frame</td></tr><tr><td><code>z</code></td><td>number</td><td>Order among siblings (higher paints on top)</td></tr><tr><td><code>x</code>, <code>y</code>, <code>w</code>, <code>h</code></td><td>number</td><td>Unrotated box in world units (top-left, size). Connectors and groups ignore them</td></tr><tr><td><code>rotation</code></td><td>number</td><td>Radians in [0, 2π), about the box center</td></tr><tr><td><code>flipX</code>, <code>flipY</code></td><td>boolean</td><td>Mirroring about the box center</td></tr><tr><td><code>locked</code>, <code>hidden</code></td><td>boolean</td><td>Locked elements cannot be edited on the canvas; hidden ones are not drawn or exported</td></tr><tr><td><code>name</code></td><td>string ≤ 200</td><td>Optional name shown in the outline</td></tr><tr><td><code>text</code></td><td>string ≤ 50,000</td><td>Label or content</td></tr><tr><td><code>style</code></td><td>object</td><td>All of: <code>stroke</code>, <code>fill</code> (<code>#rrggbb</code>, <code>#rrggbbaa</code> or <code>transparent</code>), <code>fillStyle</code> (<code>solid</code> or <code>hatch</code>), <code>strokeWidth</code> (0 to 64), <code>strokeStyle</code> (<code>solid</code>, <code>dashed</code>, <code>dotted</code>), <code>opacity</code> (0 to 1), <code>radius</code>, <code>sketch</code> (boolean), <code>fontFamily</code> (<code>sans</code>, <code>serif</code>, <code>mono</code>), <code>fontSize</code> (4 to 512), <code>fontWeight</code> (400, 500, 600, 700), <code>fontStyle</code>, <code>textAlign</code>, <code>verticalAlign</code>, <code>lineHeight</code>, <code>textColor</code></td></tr><tr><td><code>meta</code></td><td>object</td><td><code>kind</code>, <code>tech</code>, <code>notes</code>, <code>url</code> (http, https or mailto), <code>tags</code> (up to 32 strings)</td></tr><tr><td><code>data</code></td><td>object</td><td>Type-specific, below</td></tr></tbody></table></div>
+<h2 id="types-and-their-data">Types and their data</h2>
+<ul><li>Box shapes, no data: <code>rect</code>, <code>ellipse</code>, <code>diamond</code>, <code>triangle</code>, <code>pill</code>, <code>parallelogram</code>, <code>document</code>, <code>sticky</code>, <code>service</code>, <code>database</code>, <code>cache</code>, <code>queue</code>, <code>gateway</code>, <code>client</code>, <code>mobile</code>, <code>external</code>, <code>storage</code>, <code>actor</code>, <code>boundary</code>, <code>lifeline</code>, <code>wire-window</code>, <code>wire-button</code>, <code>wire-input</code>, <code>wire-image</code>.</li><li><code>polygon</code>: <code>{ &quot;sides&quot;: 3..24 }</code>.</li><li><code>text</code>: <code>{ &quot;autoWidth&quot;: boolean }</code>.</li><li><code>frame</code>: <code>{ &quot;clip&quot;: boolean }</code>. Children with this frame as <code>parentId</code> belong to it.</li><li><code>group</code>: no data; bounds come from children.</li><li><code>image</code>: <code>{ &quot;assetId&quot;: &quot;a_...&quot;, &quot;crop&quot;: { &quot;x&quot;, &quot;y&quot;, &quot;w&quot;, &quot;h&quot; } }</code>, crop normalized to the source image.</li><li><code>path</code> (lines and polylines): <code>{ &quot;points&quot;: [x0, y0, x1, y1, ...], &quot;closed&quot;: boolean, &quot;curved&quot;: boolean }</code>, points in the element's local box.</li><li><code>freehand</code>: <code>{ &quot;points&quot;: [x, y, pressure, ...], &quot;highlighter&quot;: boolean }</code>.</li><li><code>connector</code>: <code>{ &quot;start&quot;: End, &quot;end&quot;: End, &quot;route&quot;: &quot;straight&quot; | &quot;orthogonal&quot; | &quot;curved&quot;, &quot;waypoints&quot;: [{x, y}], &quot;arrowStart&quot;, &quot;arrowEnd&quot;: &quot;none&quot; | &quot;arrow&quot; | &quot;triangle&quot; | &quot;dot&quot; | &quot;bar&quot; | &quot;diamond&quot;, &quot;labelPos&quot;: 0..1, &quot;edgeKind&quot;: &quot;generic&quot; | &quot;request&quot; | &quot;event&quot; | &quot;replication&quot; | &quot;dependency&quot; }</code> where <code>End</code> is <code>{ &quot;x&quot;, &quot;y&quot;, &quot;targetId&quot;: string | null, &quot;anchor&quot;: { &quot;nx&quot;, &quot;ny&quot; } | null }</code>. A bound end follows its target; <code>anchor: null</code> attaches to the outline facing the other end.</li><li><code>unknown</code>: <code>{ &quot;originalType&quot;: string, &quot;payload&quot;: string }</code>, an element from a type this version does not know, kept unchanged.</li><li>Extension types use <code>namespace:name</code>.</li></ul>
+<h2 id="rules-checked-on-import">Rules checked on import</h2>
+<p>Finite numbers within limits, unique ids, valid parents that are containers (frames cannot be inside groups), no cycles, nesting at most 12 deep, connector ends that reference existing bindable elements. A file that breaks any rule is rejected as a whole.</p>
+<h2 id="versioning">Versioning</h2>
+<p><code>version</code> is the format version. Files from a newer version are refused without changes. Older versions upgrade step by step through <code>MIGRATIONS</code> in <code>src/formats/native.js</code>, each covered by a fixture test. Version 1 is the first release.</p>
+<h2 id="other-files">Other files</h2>
+<ul><li>Multi-board backup: <code>{ &quot;format&quot;: &quot;fieldline-backup&quot;, &quot;version&quot;: 1, &quot;boards&quot;: [board...], &quot;library&quot;: [...], &quot;assetData&quot;: {...} }</code>.</li><li>Component library: <code>{ &quot;format&quot;: &quot;fieldline-library&quot;, &quot;version&quot;: 1, &quot;items&quot;: [{ &quot;name&quot;, &quot;category&quot;, &quot;elements&quot;, &quot;assets&quot; }], &quot;assetData&quot;: {...} }</code>.</li><li>Graph export: <code>{ &quot;format&quot;: &quot;fieldline-graph&quot;, &quot;version&quot;: 1, &quot;nodes&quot;: [{id, type, label, kind, technology?, tags?, notes?, url?, parent?}], &quot;edges&quot;: [{id, source, target, label?, kind, direction}], &quot;warnings&quot;: [] }</code>. Nodes are bindable shapes that have connections or are architecture components; connectors not attached at both ends are left out and reported.</li><li>Mermaid export: <code>flowchart LR</code> with nodes <code>n1, n2, ...</code> and escaped labels. Positions, sizes, styles, routes, frames, drawings and images are not representable and are listed as lost.</li></ul>
+<h2 id="architecture-text-arch-txt">Architecture text (<code>.arch.txt</code>)</h2>
+<p>A small line-based format for writing or reviewing a system's structure as text: nodes with a type, label, kind and technology; containers (frames, groups, boundaries); and connections with labels and a relationship kind. It keeps structure only. Positions are computed by the layered auto layout on import, and styles, sizes, routes, drawings and images are not kept (the export dialog lists what was left out). Import creates a new board; the current board is never changed. Parser and writer: <code>src/formats/architecture.js</code>.</p>
+<pre class="code" tabindex="0"><code>fieldline-architecture 1
+title &quot;Web service architecture&quot;
+
+boundary private_network &quot;Private network&quot; {
+  gateway api_gateway &quot;API gateway&quot; tech &quot;TLS, rate limits&quot;
+  service orders &quot;Orders service&quot; tech &quot;Node.js&quot;
+  database orders_db &quot;Orders DB&quot; kind &quot;database owned by Orders service&quot; tech &quot;PostgreSQL&quot;
+  queue order_events &quot;order-events&quot; kind &quot;topic&quot;
+}
+client web_app &quot;Web app&quot; tech &quot;Browser&quot;
+
+web_app -&gt; api_gateway &quot;HTTPS&quot; request
+api_gateway -&gt; orders request
+orders -&gt; orders_db &quot;SQL&quot;
+orders -&gt; order_events &quot;publish&quot; event</code></pre>
+<p>Rules:</p>
+<ul><li>The first line that is not blank or a comment must be exactly <code>fieldline-architecture 1</code>. Lines starting with <code>#</code> are comments. Indentation is ignored; the writer indents two spaces per level.</li><li>Header lines, at the top level only: <code>title &quot;&lt;text&gt;&quot;</code> (the new board's title) and <code>direction LR</code> or <code>direction TB</code> (layout direction on import, default <code>LR</code>).</li><li>Node: <code>&lt;type&gt; &lt;id&gt; &quot;&lt;label&gt;&quot;</code>, then optionally <code>kind &quot;&lt;text&gt;&quot;</code> and <code>tech &quot;&lt;text&gt;&quot;</code> in that order. <code>&lt;type&gt;</code> is any element type except <code>connector</code>, <code>path</code>, <code>freehand</code>, <code>image</code> and <code>unknown</code> (for example <code>service</code>, <code>database</code>, <code>queue</code>, <code>sticky</code>, <code>text</code>, <code>lifeline</code>). <code>kind</code> is written only when it differs from the type's default kind.</li><li>Container: a node line of type <code>frame</code>, <code>group</code> or <code>boundary</code> ending in <code>{</code>, its members on the following lines, and a line holding only <code>}</code>. Containers nest up to 12 levels. Frames and groups own their members (<code>parentId</code>). A boundary is drawn around its members instead: on export an element belongs to the smallest boundary of the same parent that contains its center.</li><li>Connection: <code>&lt;id&gt; &lt;arrow&gt; &lt;id&gt;</code>, then optionally <code>&quot;&lt;label&gt;&quot;</code> and a kind: <code>request</code>, <code>event</code>, <code>replication</code> or <code>dependency</code> (no kind means <code>generic</code>). Arrows: <code>-&gt;</code> (arrow at the second node), <code>&lt;-</code> (arrow at the first), <code>&lt;-&gt;</code> (both), <code>--</code> (none). Connections may name nodes declared further down.</li><li>Ids: a letter or <code>_</code>, then letters, digits, <code>_</code> or <code>-</code>, at most 64 characters, unique in the file. Imported elements keep these ids, so exporting an imported board gives the same ids back. Elements created in the editor get ids made from their labels (<code>Orders service</code> becomes <code>orders_service</code>, then <code>orders_service_2</code> for a second one).</li><li>Quoted text uses JSON string syntax: <code>\&quot;</code>, <code>\\</code>, <code>\n</code> and <code>\uXXXX</code> escapes.</li><li>Limits: 2 MB of text, 5,000 nodes, 20,000 connections, labels up to 5,000 characters, <code>kind</code> up to 64 and <code>tech</code> up to 200. An error names the line and the problem, and nothing is imported.</li><li>Round trip: writing a board, reading the text back and building a board from it gives the same text again. This is tested on every built-in template (<code>tests/unit/architecture.test.js</code>).</li></ul>
+  </article>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="/"><img src="/public/icons/icon.svg" alt="" width="24" height="24"><span>Fieldline</span></a>
+      <p>A diagram editor for software systems. Free during the beta. Built with HTML, CSS and JavaScript, no framework.</p>
+      <p class="foot-beta">Fieldline is in beta. Features may change, and boards live in your browser, so keep a backup.</p>
+    </div>
+    <nav aria-label="Product">
+      <h2>Product</h2>
+      <ul>
+        <li><a href="/features">Features</a></li>
+        <li><a href="/templates">Templates</a></li>
+        <li><a href="/pricing">Pricing</a></li>
+        <li><a href="/changelog">Changelog</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Resources">
+      <h2>Resources</h2>
+      <ul>
+        <li><a href="/docs" aria-current="page">Docs</a></li>
+        <li><a href="/security">Security</a></li>
+        <li><a href="/about">About</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Legal">
+      <h2>Legal</h2>
+      <ul>
+        <li><a href="/privacy">Privacy</a></li>
+        <li><a href="/terms">Terms</a></li>
+      </ul>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

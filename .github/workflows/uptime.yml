@@ -1,0 +1,87 @@
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SITE: https://fieldline.dawit.lol
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Fetch the site, the editor, pricing and two API routes
+        id: probe
+        run: |
+          set -u
+          # path|expected status|text the response must contain
+          # /api/auth/session is multi-segment on purpose: that routing broke once while /api/health still worked.
+          checks=(
+            "/|200|<title>Fieldline:"
+            "/app|200|src/main.js"
+            "/pricing|200|<title>Pricing"
+            "/api/health|200|\"ok\":true"
+            "/api/auth/session|200|\"user\":null"
+          )
+          failures=""
+          for check in "${checks[@]}"; do
+            IFS='|' read -r path expected marker <<< "$check"
+            ok=""
+            # A second attempt 20 seconds later keeps one dropped connection from opening an issue.
+            for attempt in 1 2; do
+              status=$(curl -sS -o body.txt -w '%{http_code}' --max-time 20 -A "fieldline-uptime" "$SITE$path") || true
+              if [ "$status" = "$expected" ] && grep -qF -- "$marker" body.txt; then ok=1; break; fi
+              [ "$attempt" = 1 ] && sleep 20
+            done
+            if [ -n "$ok" ]; then
+              echo "ok   $path"
+            elif [ "$status" = "$expected" ]; then
+              echo "FAIL $path: $status but the response no longer contains its marker"
+              failures="$failures- \`$path\`: status $status, marker \`$marker\` missing"$'\n'
+            else
+              echo "FAIL $path: status $status, expected $expected"
+              failures="$failures- \`$path\`: status $status, expected $expected"$'\n'
+            fi
+          done
+          {
+            echo "failures<<EOF"
+            printf '%s' "$failures"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the outage issue, or close it when healthy
+        env:
+          FAILURES: ${{ steps.probe.outputs.failures }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -eu
+          now=$(date -u +"%Y-%m-%d %H:%M UTC")
+          open=$(gh issue list --label outage --state open --json number --jq '.[0].number // empty')
+          if [ -n "$FAILURES" ]; then
+            body=$(printf 'Uptime check failing since this issue opened. Latest check: %s ([run](%s)).\n\n%s\nSteps: docs/operations.md, "Incident steps".\n' "$now" "$RUN_URL" "$FAILURES")
+            if [ -n "$open" ]; then
+              gh issue edit "$open" --body "$body"
+              echo "Updated outage issue #$open"
+            else
+              gh label create outage --color B60205 --description "Opened and closed by the uptime workflow" 2>/dev/null || true
+              gh issue create --title "Outage: fieldline.dawit.lol failing uptime checks" --label outage --body "$body"
+            fi
+            exit 1
+          fi
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body "All checks healthy again at $now ([run]($RUN_URL)). Closing."
+            gh issue close "$open"
+            echo "Closed outage issue #$open"
+          fi

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="../../public/icons/icon.svg" type="image/svg+xml">
+<title>Fieldline embed example</title>
+<link rel="stylesheet" href="../../styles/engine.css">
+<link rel="stylesheet" href="example.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<header>
+  <h1>Two independent Fieldline editors</h1>
+  <p>Left is editable, right is read-only. They share nothing: separate documents, history, shortcuts and registries. This page uses only the engine (no app shell).</p>
+</header>
+<main>
+  <section>
+    <div class="bar">
+      <strong>Editable</strong>
+      <button type="button" id="add">Add service</button>
+      <button type="button" id="undo">Undo</button>
+      <button type="button" id="copy">Copy JSON to the right</button>
+      <button type="button" id="dispose">Dispose</button>
+    </div>
+    <div class="host" id="left"></div>
+  </section>
+  <section>
+    <div class="bar"><strong>Read-only</strong> <span id="status" aria-live="polite"></span></div>
+    <div class="host" id="right"></div>
+  </section>
+</main>
+<pre id="log" aria-live="polite"></pre>
+</body>
+</html>

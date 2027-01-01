@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CHROMIUM_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install server packages and dev tools
+        run: pnpm install --frozen-lockfile
+      - name: Zero runtime dependencies in the editor, secret scan
+        run: node scripts/check-deps.js
+      - name: Unit tests
+        run: node --test --test-reporter=spec "tests/unit/*.test.js"
+      - name: Server types
+        run: pnpm check:types
+      - name: API tests (database suites skip here; run them locally, see docs/server.md)
+        run: pnpm test:api
+      - name: Startup size budget
+        run: node scripts/size-report.js
+      - name: Service worker manifest is current
+        run: |
+          node scripts/build-sw-manifest.js
+          git diff --exit-code sw-manifest.js sw.js
+      - name: Website is current
+        run: |
+          node scripts/build-site.js
+          git diff --exit-code site sitemap.xml robots.txt
+      - name: Browser tests (root path)
+        run: node --test --test-concurrency=1 --test-reporter=spec "tests/browser/*.test.js"
+      - name: Browser smoke test (sub-path)
+        env:
+          BASE_PATH: /fieldline/
+        run: node --test --test-concurrency=1 --test-name-pattern="journey A" tests/browser/journeys.test.js
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results/
+          retention-days: 14

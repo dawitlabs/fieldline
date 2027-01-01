@@ -1,0 +1,48 @@
+name: Visual regression
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CHROMIUM_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Install dev tools
+        run: pnpm install --frozen-lockfile
+      - name: Compare key screens with the committed baselines
+        run: |
+          code=0
+          node scripts/visual-check.js || code=$?
+          if [ "$code" = 2 ]; then
+            # Fonts differ per OS, so this runner needs its own baselines; until they are committed the job only reports.
+            echo "::warning title=No visual baselines for this runner::Download the visual-results artifact and commit its PNGs to tests/visual/ubuntu-google-chrome/ (see docs/operations.md)."
+            exit 0
+          fi
+          exit "$code"
+      - name: Upload screenshots and diffs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-results
+          path: test-results/visual/
+          retention-days: 14
+          if-no-files-found: ignore

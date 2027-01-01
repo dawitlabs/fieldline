@@ -1,0 +1,68 @@
+---
+title: Security
+description: How Fieldline protects your boards and accounts: local-first storage, strict imports, no third-party code, hashed passwords and tokens, revocable share links and strict security headers.
+---
+<main id="main">
+  <section class="page-head">
+    <div class="wrap">
+      <p class="eyebrow">Security</p>
+      <h1>Secure by keeping less.</h1>
+      <p class="lede">The safest data is data a server never has. Fieldline keeps boards on your device, asks for no email, and stores only what an optional account or a hosted link needs.</p>
+    </div>
+  </section>
+
+  <section class="page-body">
+    <div class="wrap prose prose-wide">
+      <h2>Local by default</h2>
+      <p>Boards, images and history are saved in your browser's storage on your device. Without an account, the editor sends no board content to any server. It sends only anonymous daily totals (no cookies, no IP address, no data about any person, and nothing under Do Not Track or Global Privacy Control) and reports of unexpected errors, redacted and deleted after 30 days. It loads no third-party analytics, fonts, CDNs or other outside code, and an automated test fails the build if a page ever makes a request to another site.</p>
+
+      <h2>Files and links are treated as hostile</h2>
+      <ul>
+        <li>Every imported board, shared link and pasted selection is checked in full before anything changes. Each element is rebuilt from known fields only, and one invalid element rejects the whole file.</li>
+        <li>SVG import reads static shapes only. Scripts, entity declarations and external references are refused.</li>
+        <li>Images are identified by their bytes, not their file name, and limited in size before they are decoded.</li>
+        <li>Links inside a board accept only web and mail addresses, and open only when you click them.</li>
+        <li>A compressed share link is limited in how far it may expand, so a crafted link cannot exhaust memory.</li>
+      </ul>
+
+      <h2>Accounts</h2>
+      <ul>
+        <li>An account is a username and a password. There is no email address to leak.</li>
+        <li>Passwords are 15 to 128 characters, with no composition rules, and are checked against known breached passwords. Only a salted scrypt hash is stored.</li>
+        <li>Recovery codes replace email recovery. You get ten at sign-up, each works once, and only their hashes are stored.</li>
+        <li>Sessions use a random token in a secure, HttpOnly cookie. The server stores only a hash of it. Sessions expire, and you can see and revoke them from your account. Changing your password or recovering the account signs out every session.</li>
+        <li>Sign-in, sign-up and recovery are rate limited, and sign-in gives the same answer for an unknown username as for a wrong password.</li>
+      </ul>
+
+      <h2>Share links</h2>
+      <ul>
+        <li>A view-only link made without an account carries the board after the <code>#</code> in the address. Browsers do not send that part to servers, so Fieldline never receives the board.</li>
+        <li>A hosted link uses a long random token. Only its hash is stored, and the token is sent in the request body rather than the address, so it stays out of server logs.</li>
+        <li>You can update or revoke a hosted link at any time. Revoked, expired and unknown links all look the same to a visitor.</li>
+        <li>Shared boards always open read-only. Nothing from a shared board is saved on the visitor's device unless they choose "Save a copy".</li>
+      </ul>
+
+      <h2>In the browser</h2>
+      <ul>
+        <li>A strict Content Security Policy allows scripts, styles and connections from Fieldline's own site only.</li>
+        <li>HTTPS is enforced with HTTP Strict Transport Security.</li>
+        <li>Pages cannot be framed by other sites, send no referrer, and forbid content type sniffing.</li>
+        <li>The code does not use <code>eval</code> or any way of running code from a board.</li>
+      </ul>
+
+      <h2>On the server</h2>
+      <ul>
+        <li>Every request to change data must come from Fieldline's own site.</li>
+        <li>Errors return a short message and a request reference, never internal details.</li>
+        <li>Logs record the route, status and timing of requests. They never contain passwords, session or share tokens, or board contents.</li>
+        <li>Deleting your account deletes its sessions, recovery codes and hosted links.</li>
+      </ul>
+
+      <h2>Limits worth knowing</h2>
+      <p>Boards on your device are not encrypted, and anyone with access to your browser profile can read them. Clearing site data deletes them, so keep a backup. Anyone who has a share link can read that board, so share links only with people you trust with the content.</p>
+
+      <h2>Contact</h2>
+      <p>To report a security problem, email <a href="mailto:dawit.dev.gg@gmail.com">dawit.dev.gg@gmail.com</a>.</p>
+    </div>
+  </section>
+</main>
