@@ -6,7 +6,7 @@ import { BoardRepository } from "../storage/repository.js";
 import { download, formatBytes, formatRelativeTime, h, icon } from "./dom.js";
 import { confirmDialog, createDialog, promptDialog, toast } from "./overlays.js";
 import { TEMPLATES } from "../app/templates.js";
-import { APP_VERSION } from "../app/version.js";
+import { buildLabel } from "../app/version.js";
 
 function seg(label, options, current, onPick) {
   const group = h("div", { class: "seg", role: "radiogroup", "aria-label": label });
@@ -201,7 +201,7 @@ export async function openSettings(app) {
       check("reducedMotion", "Reduce motion", "Camera moves jump instead of animating. The system setting is always respected."),
     ),
     h("section", { class: "field" }, h("span", { class: "label" }, "Storage on this device"), storage, h("p", { class: "small muted" }, "Boards are kept in this browser's storage for this site. Clearing site data, private windows or a different browser start empty. Download board files or a backup from the board library to keep copies.")),
-    h("section", { class: "field" }, h("span", { class: "label" }, "About"), h("p", { class: "small muted" }, `Fieldline ${APP_VERSION}, beta. No account needed, and your boards stay on this device. Only anonymous daily totals and redacted error reports are sent, and nothing under Do Not Track or Global Privacy Control.`)),
+    h("section", { class: "field" }, h("span", { class: "label" }, "About"), h("p", { class: "small muted" }, `${buildLabel()}, beta. No account needed, and your boards stay on this device. Only anonymous daily totals and redacted error reports are sent, and nothing under Do Not Track or Global Privacy Control.`)),
   );
   const est = await BoardRepository.estimate();
   storage.textContent = app.repo
@@ -249,7 +249,7 @@ export function openShortcuts(app) {
     tbody.append(h("tr", {}, h("th", { colspan: 2 }, cat)));
     for (const c of list) tbody.append(h("tr", {}, h("td", {}, c.label), h("td", {}, c.keys.map((k) => h("kbd", { style: { marginLeft: "4px" } }, formatBinding(k))))));
   }
-  d.body.append(table, h("p", { class: "small muted" }, `Fieldline ${APP_VERSION}`));
+  d.body.append(table, h("p", { class: "small muted" }, buildLabel()));
 }
 
 /** Template picker: creates a new board from an original template. */

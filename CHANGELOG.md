@@ -2,6 +2,12 @@
 
 Versions follow semantic versioning for the engine API (`API_VERSION`) and the file format (`format` version), which are versioned separately. See docs/api.md and docs/format.md. The app itself has its own version, shown in Settings and in the keyboard shortcuts dialog.
 
+## 0.2.1 (beta)
+
+- Password eye on every password field: show or hide what you typed.
+- Updates now apply automatically on the next visit: a new version takes over as soon as it has downloaded, pages already open keep working on the version they started with, and the next load of the editor runs the new one. A short note offers a reload, but nothing depends on it.
+- The build number is shown in Settings, in the keyboard shortcuts dialog and on the account screens, as "Version 0.2.1 (build ...)".
+
 ## 0.2.0 (beta)
 
 Released on 2027-01-01. Sharing links and optional accounts were already live earlier the same day, in 0.1.0 (below); this release adds everything else.

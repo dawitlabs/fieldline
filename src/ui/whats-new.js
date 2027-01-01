@@ -3,11 +3,9 @@ import { h } from "./dom.js";
 import { createDialog } from "./overlays.js";
 
 const CHANGES = [
-  "Cloud boards: invite people by username as viewers, commenters or editors, comment on shapes and edit together live.",
-  "Graph intelligence: see what a shape affects, check the architecture, import and export it as text, and compare two versions.",
-  "Large boards pan smoothly, even with 10,000 elements.",
-  "Phones and tablets: layouts that fit, a tray that shows every tool, 44 px targets and fields that stay above the keyboard.",
-  "Updates arrive on their own: Fieldline checks every hour and when you come back to the tab, and asks before it reloads.",
+  "Password eye on every password field: show or hide what you typed.",
+  "Updates now apply automatically on the next visit. Pages already open keep working on the version they started with.",
+  "The build number is shown in Settings, so you can always tell which version you run.",
 ];
 
 /** Shown once after the app reloads into a new version. */

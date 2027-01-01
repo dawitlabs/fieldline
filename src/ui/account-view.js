@@ -1,5 +1,6 @@
 import { api, ApiError, currentUser, errorText } from "../app/api.js";
 import { count } from "../app/count.js";
+import { buildLabel } from "../app/version.js";
 import { download, formatRelativeTime, h, icon } from "./dom.js";
 import { confirmDialog, toast } from "./overlays.js";
 
@@ -97,6 +98,7 @@ function page(app, root, { title, lede, body, wide = false }) {
       lede ? h("p", { class: "muted auth-lede" }, lede) : null,
       body,
     ),
+    h("p", { class: "small muted auth-build", style: { textAlign: "center", margin: "16px 0 0" } }, buildLabel()),
   );
   root.replaceChildren(main);
   document.title = `${title} · Fieldline`;
