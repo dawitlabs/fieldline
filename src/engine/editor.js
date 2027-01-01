@@ -103,6 +103,8 @@ export class Editor {
     this.toolId = "select";
     this.preview = null;
     this.overlayState = {};
+    /** @type {Set<(ctx: CanvasRenderingContext2D, editor: Editor, helpers: {outline: Function}) => void>} screen-space layers drawn under the local overlay */
+    this.overlayLayers = new Set();
     this.defaultStyle = { ...(options.defaultStyle ?? {}) };
     this.disposed = false;
     this.#listeners = new Map();
