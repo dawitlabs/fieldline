@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { History } from "../../src/engine/state/history.js";
+import { rebaseHistory } from "../../src/engine/state/history-rebase.js";
 import { moveElements } from "../../src/engine/state/operations.js";
 import { setup } from "./helpers.js";
 
@@ -8,7 +9,7 @@ import { setup } from "./helpers.js";
 function remote(store, history, fn) {
   const r = store.transact(fn, { source: "remote" });
   assert.ok(r.ok, r.error?.message);
-  history.rebase(r.changes);
+  rebaseHistory(history, r.changes);
   return r;
 }
 

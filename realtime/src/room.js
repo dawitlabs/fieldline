@@ -87,8 +87,6 @@ export class RoomCore {
     this.gone = new WeakSet();
   }
 
-  // Connections ---------------------------------------------------------------------------------
-
   /** Call right after accepting a socket. */
   opened(ws) {
     const live = [...this.sockets()].filter((s) => s !== ws && !this.gone.has(s)).length;
@@ -235,8 +233,6 @@ export class RoomCore {
     }
   }
 
-  // Join ----------------------------------------------------------------------------------------
-
   async #join(ws, msg) {
     ws.serializeAttachment({ ...this.#att(ws), joining: true });
     const now = this.now();
@@ -334,8 +330,6 @@ export class RoomCore {
     if (skipped) this.log({ event: "room.seed_skipped", boardId: this.boardId, count: skipped });
   }
 
-  // Edits ---------------------------------------------------------------------------------------
-
   /** JSON size of every live value, so the write-back body stays under the API's request limit. */
   #measure() {
     this.sizes = new Map();
@@ -387,8 +381,6 @@ export class RoomCore {
     }
     this.#send(ws, JSON.stringify({ type: "ack", seq: msg.seq, clock: r.clock, restamped: re.ops }));
   }
-
-  // Write-back, alarms, compaction ----------------------------------------------------------------
 
   #setKv(patch) {
     Object.assign(this.kv, patch);
@@ -470,8 +462,6 @@ export class RoomCore {
     }
     this.#scheduleAlarm();
   }
-
-  // Internal API -----------------------------------------------------------------------------------
 
   /** Closes a user's connections (role change, removal) or everyone's (board deleted). */
   async revoke({ userId = null, all = false, deleted = false }) {

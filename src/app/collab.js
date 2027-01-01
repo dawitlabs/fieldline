@@ -1,3 +1,4 @@
+import { rebaseHistory } from "../engine/state/history-rebase.js";
 import { createId } from "../engine/state/ids.js";
 import { sameElement } from "../engine/state/store.js";
 import { CLOSE_CODES, parseServerMessage, PROTOCOL_VERSION, WIRE_LIMITS } from "../engine/sync/protocol.js";
@@ -12,7 +13,7 @@ import { createIndexedDbOutbox } from "./collab-outbox.js";
  *
  * Local commits become operations (batched, at most 20 messages a second); remote operations apply
  * through store.transact with source "remote", so they never enter undo history, and the history
- * is re-based onto them so undo keeps reverting only this session's own edits. Unacknowledged
+ * is re-based onto them (history-rebase.js) so undo keeps reverting only this session's own edits. Unacknowledged
  * operations persist in an outbox (IndexedDB by default) and replay after reconnecting with
  * exponential backoff. Remote cursors and selections draw through editor.overlayLayers.
  */
@@ -147,8 +148,6 @@ export class CollabSession {
     this.#connect();
   }
 
-  // Local edits ---------------------------------------------------------------------------------
-
   #onLocalChange(e) {
     if (e.source === "remote" || this.disposed) return;
     // Deferred so the editor records the commit in history first; fix-ups and re-basing then see it.
@@ -220,10 +219,8 @@ export class CollabSession {
       this.#resync();
       return;
     }
-    if (!result.noop) history?.rebase(result.changes);
+    if (!result.noop && history) rebaseHistory(history, result.changes);
   }
-
-  // Connection ----------------------------------------------------------------------------------
 
   async #connect() {
     if (this.disposed || this.ws) return;
@@ -347,8 +344,6 @@ export class CollabSession {
     this.#restoreReadOnly();
   }
 
-  // Messages ------------------------------------------------------------------------------------
-
   #onMessage(data) {
     if (data === "pong") return;
     const parsed = parseServerMessage(data, this.editor.registry);
@@ -446,8 +441,6 @@ export class CollabSession {
     this.editor.setReadOnly?.(false);
   }
 
-  // Sending -------------------------------------------------------------------------------------
-
   #scheduleFlush(delay = FLUSH_MS) {
     if (this.#timers.flush || !this.queue.size) return;
     this.#timers.flush = setTimeout(() => {
@@ -524,8 +517,6 @@ export class CollabSession {
     }, PRESENCE_MS);
   }
 
-  // Presence drawing ----------------------------------------------------------------------------
-
   #peersChanged() {
     this.editor.renderer?.invalidate("overlay");
     this.#emit("peers", [...this.peers.values()]);
@@ -567,8 +558,6 @@ export class CollabSession {
       ctx.restore();
     }
   };
-
-  // Lifecycle -----------------------------------------------------------------------------------
 
   /** Leaves the room, keeps unacknowledged operations in the outbox, and detaches from the editor. */
   async dispose() {
