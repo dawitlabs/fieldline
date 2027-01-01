@@ -11,7 +11,7 @@ import { TEMPLATES } from "../src/app/templates.js";
  */
 const root = resolve(new URL("..", import.meta.url).pathname);
 const ORIGIN = "https://fieldline.dawit.lol";
-const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'";
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' wss://realtime.fieldline.dawit.lol; object-src 'none'; base-uri 'self'; form-action 'none'";
 
 const DOCS = [
   { slug: "", file: "docs/user-guide.md", label: "User guide", description: "How to use Fieldline: boards, drawing, connectors, layouts, sharing, accounts, exporting and keyboard use." },

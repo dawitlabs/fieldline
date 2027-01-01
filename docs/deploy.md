@@ -25,7 +25,7 @@ Local check of a sub-path: `BASE_PATH=/fieldline/ node scripts/serve.js` and ope
 ## Recommended headers
 
 ```
-Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; worker-src 'self'; connect-src 'self' wss://realtime.fieldline.dawit.lol; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'
 Strict-Transport-Security: max-age=63072000; includeSubDomains
 X-Content-Type-Options: nosniff
 X-Frame-Options: SAMEORIGIN

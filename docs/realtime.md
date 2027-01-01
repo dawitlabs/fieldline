@@ -171,7 +171,7 @@ await session.dispose();           // before loading another board into the edit
 - Reconnects use exponential backoff with jitter (0.5 s doubling to 30 s), immediately on the browser's `online` event, and after 75 seconds of silence.
 - `baseClock`: pass the `realtime_clock` stored with the board, so edits made before the first snapshot are stamped after the stored state. Without it they can lose to the room's registers.
 - Remote cursors and selections draw through `editor.overlayLayers`, the one engine hook added for this.
-- Wired into cloud boards by `src/app/cloud.js`: it connects when a member opens a cloud board, shows the status and the people present, and saves through `PUT /api/boards/:id` until the room has answered once (after that the room is the only writer). A `503 realtime_unavailable` ticket answer or a CSP refusal of the socket stops the session instead of retrying. Still needed: `wss://realtime.fieldline.dawit.lol` in `connect-src` in `vercel.json` and `scripts/serve.js` (exactly that origin).
+- Wired into cloud boards by `src/app/cloud.js`: it connects when a member opens a cloud board, shows the status and the people present, and saves through `PUT /api/boards/:id` until the room has answered once (after that the room is the only writer). A `503 realtime_unavailable` ticket answer or a CSP refusal of the socket stops the session instead of retrying. `connect-src` allows exactly `wss://realtime.fieldline.dawit.lol` in `vercel.json` (which `scripts/serve.js` reads), `app.html` and the website pages; `tests/unit/static-build.test.js` checks all of them.
 
 ## Tests
 
@@ -207,7 +207,7 @@ curl https://realtime.fieldline.dawit.lol/health   # {"ok":true}
 
 - `wrangler deploy` creates the custom domain's DNS record and certificate itself (`routes` in `wrangler.toml`, `custom_domain = true`). It fails if a record for that hostname already exists.
 - `[vars]` in `wrangler.toml` hold the non-secret settings: `ALLOWED_ORIGINS`, `WRITEBACK_URL`, `MAX_ELEMENTS`, `MAX_DOCUMENT_BYTES`. `workers_dev` and preview URLs are off.
-- Then update the CSP `connect-src` (three files listed above) and deploy the site.
+- The CSP already allows the socket's origin, so the site needs no change for the Worker to go live.
 - Cloudflare now also documents an `exports` field as the newer way to declare Durable Object classes; `migrations` (used here) stays supported, but a Worker cannot switch back after adopting `exports`.
 - Rollback: `pnpm exec wrangler rollback`. Room state lives in the Durable Objects and survives a rollback; every board is also written back to Neon.
 

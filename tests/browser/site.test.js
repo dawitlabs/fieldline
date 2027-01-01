@@ -70,6 +70,7 @@ describe("website", () => {
       for (const [name, value] of [
         ["strict-transport-security", /^max-age=63072000; includeSubDomains$/],
         ["content-security-policy", /frame-ancestors 'self'/],
+        ["content-security-policy", /connect-src 'self' wss:\/\/realtime\.fieldline\.dawit\.lol;/],
         ["x-content-type-options", /^nosniff$/],
         ["referrer-policy", /^no-referrer$/],
         ["x-frame-options", /^SAMEORIGIN$/],

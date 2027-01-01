@@ -45,4 +45,19 @@ describe("static build (what Vercel publishes)", () => {
       for (const path of apiPaths) assert.equal(toRegExp(r.source).test(path), false, `${r.source} must not match ${path}`);
     }
   });
+
+  it("every CSP allows exactly this origin and the realtime Worker to connect", async () => {
+    const config = JSON.parse(await readFile(join(root, "vercel.json"), "utf8"));
+    const connectSrc = (csp) => csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("connect-src "));
+    const header = config.headers.flatMap((h) => h.headers).find((h) => h.key === "Content-Security-Policy").value;
+    const expected = "connect-src 'self' wss://realtime.fieldline.dawit.lol";
+    assert.equal(connectSrc(header), expected, "vercel.json header");
+    const pages = ["app.html", ...(await walk(join(root, "site"))).filter((f) => f.endsWith(".html") && !f.startsWith("pages/")).map((f) => `site/${f}`)];
+    assert.ok(pages.length > 20);
+    for (const file of pages) {
+      const meta = (await readFile(join(root, file), "utf8")).match(/http-equiv="Content-Security-Policy" content="([^"]+)"/);
+      assert.ok(meta, `${file} has a CSP meta tag`);
+      assert.equal(connectSrc(meta[1]), expected, file);
+    }
+  });
 });
