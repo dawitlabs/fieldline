@@ -190,6 +190,26 @@ describe("realtime worker (workerd via Miniflare)", () => {
     assert.equal(forged.of("error")[0].code, "bad_ticket");
   });
 
+  it("closes sockets that never complete a valid join within 10 seconds with 4008", { timeout: 30_000 }, async () => {
+    const board = newBoard();
+    const opened = Date.now();
+    const silent = await raw(board);
+    const chatty = await raw(board);
+    chatty.send({ type: "presence", cursor: { x: 1, y: 2 }, selection: [] });
+    const member = await raw(board);
+    await member.join();
+    await until(() => silent.closed && chatty.closed, 15_000, "join timeout");
+    const waited = Date.now() - opened;
+    assert.ok(waited >= 9_500 && waited <= 13_000, `closed after ${waited} ms`);
+    for (const c of [silent, chatty]) {
+      assert.deepEqual(c.closed, { code: 4008, reason: "join_timeout" });
+      assert.equal(c.of("error").at(-1).code, "join_timeout");
+    }
+    assert.equal(chatty.of("error")[0].code, "not_joined");
+    assert.equal(member.closed, null, "a joined socket stays open");
+    member.ws.close(1000, "done");
+  });
+
   it("refuses edits from viewers while sending them updates", async () => {
     const board = newBoard();
     const editor = await raw(board);

@@ -12,6 +12,8 @@ Status (2027-01-01): built and tested locally, **not deployed**. The backend ser
 | Wire protocol validation | `src/engine/sync/protocol.js` | browser and Worker |
 | Board room logic (platform independent) | `realtime/src/room.js` | Worker, tests |
 | Worker entry, Durable Object, SQLite storage | `realtime/src/index.js`, `sqlite-storage.js` | Cloudflare |
+
+The Worker entry relays each room socket to the client (`relay()` in `index.js`) instead of returning the Durable Object's socket as is. In workerd a socket passed straight through never delivered the room's close frame to a client that had sent nothing, so a silent client outlived the 4008 join timeout. The relay forwards text and binary messages both ways (including the `ping` the room answers with `pong`) and forwards close codes, turning the reserved 1005 into 1000 and 1006 or 1015 into 1011.
 | Tickets and signed internal requests | `realtime/src/hmac.js` | Worker, API (importable from Node 22+) |
 | Client adapter, lazy loaded | `src/app/collab.js`, `collab-outbox.js` | browser |
 | Engine hooks | `rebaseHistory()` (`src/engine/state/history-rebase.js`, lazy) plus `History.notify()`, and `editor.overlayLayers` | browser |
@@ -83,7 +85,7 @@ Every inbound message on both sides is validated: JSON, a known `type`, exactly 
 | Rejected messages | 20 strikes (malformed, refused or over the rate) close the socket with 1008 |
 | Operation clock | at most 1,000,000 ahead of the room clock |
 | Board | `MAX_ELEMENTS` (20,000) live elements and `MAX_DOCUMENT_BYTES` (4 MiB) of JSON, so a write-back fits the API's request limit |
-| Connections | 64 per room; sockets that do not join within 10 seconds are closed (4008) |
+| Connections | 64 per room; a socket that has not completed a valid join 10 seconds after it opened is closed with 4008 and error `join_timeout`, whether it stayed silent or sent only other messages (the room's alarm enforces it) |
 | Tickets | single use, valid 60 seconds |
 
 ### Error codes
@@ -179,7 +181,7 @@ await session.dispose();           // before loading another board into the edit
 |---|---|---|
 | `node --test "tests/unit/*.test.js"` | whole unit suite, including sync (36), room core (18), collab adapter (7), history rebase (5) | 141 of 141 pass |
 | `PORT=4177 node --test --test-concurrency=1 tests/browser/collab.test.js` | two real editors on one page, memory room, real IndexedDB | 2 of 2 pass |
-| `cd realtime && pnpm install && pnpm test` | builds the deploy bundle, runs it in workerd (Miniflare) with SQLite Durable Objects | 10 of 10 pass |
+| `cd realtime && pnpm install && pnpm test` | builds the deploy bundle, runs it in workerd (Miniflare) with SQLite Durable Objects | 11 of 11 pass |
 
 The randomized convergence tests use 20 seeds of 3 simulated clients with random interleavings, batching and duplicate delivery. A deliberately broken tie-break and a stamp-based cycle cut both make them fail, so the gate catches what it claims to.
 
@@ -213,7 +215,7 @@ curl https://realtime.fieldline.dawit.lol/health   # {"ok":true}
 
 ## Not verified
 
-- Nothing has run on Cloudflare itself: behaviour under real hibernation, alarm timing and production limits is verified only in workerd through Miniflare.
+- Nothing has run on Cloudflare itself: behaviour under real hibernation, alarm timing and production limits is verified only in workerd through Miniflare. That includes the join timeout close reaching a silent client, which failed without the Worker relay locally; whether production passes sockets straight through the same way was not checked.
 - Whether `dawit.lol` is on Cloudflare (a custom domain requires it) was not checked.
 - The backend endpoints are tested with `tests/api/boards.test.ts` against the real `hmac.js`, but the Worker and the API have not yet talked to each other over the network.
 - Safari and Firefox were not run for the browser collaboration test (Chromium only).

@@ -19,6 +19,36 @@ const json = (status, body) => new Response(JSON.stringify(body), { status, head
 const failure = (status, code, message) => json(status, { error: { code, message } });
 const log = (event) => console.log(JSON.stringify(event));
 
+// close() refuses the codes that only describe a closure (no status, abnormal, TLS failure).
+const RESERVED_CLOSE = new Set([1005, 1006, 1015]);
+
+function forwardClose(to, { code, reason }) {
+  try {
+    if (RESERVED_CLOSE.has(code)) to.close(code === 1005 ? 1000 : 1011, reason);
+    else to.close(code, reason);
+  } catch {
+    // the other side is already closed
+  }
+}
+
+/**
+ * Relays the room's socket to the client instead of returning it as is. A socket passed straight
+ * through never delivers the room's close frame to a client that has not sent anything yet (seen
+ * in workerd), so a client that connects and stays silent would outlive the 4008 join timeout.
+ */
+function relay(room) {
+  const [client, server] = Object.values(new WebSocketPair());
+  room.accept();
+  server.accept();
+  room.addEventListener("message", (e) => server.send(e.data));
+  server.addEventListener("message", (e) => room.send(e.data));
+  room.addEventListener("close", (e) => forwardClose(server, e));
+  server.addEventListener("close", (e) => forwardClose(room, e));
+  room.addEventListener("error", () => forwardClose(server, { code: 1011, reason: "room error" }));
+  server.addEventListener("error", () => forwardClose(room, { code: 1011, reason: "client error" }));
+  return new Response(null, { status: 101, webSocket: client });
+}
+
 function roomStub(env, boardId) {
   return env.ROOMS.get(env.ROOMS.idFromName(boardId));
 }
@@ -36,7 +66,8 @@ export default {
       const allowed = (env.ALLOWED_ORIGINS ?? "").split(",").map((o) => o.trim()).filter(Boolean);
       if (!allowed.includes(request.headers.get("Origin") ?? "")) return failure(403, "origin_refused", "This origin may not open rooms");
       const headers = new Headers({ Upgrade: "websocket", [BOARD_HEADER]: boardId });
-      return roomStub(env, boardId).fetch("https://room/connect", { headers });
+      const res = await roomStub(env, boardId).fetch("https://room/connect", { headers });
+      return res.webSocket ? relay(res.webSocket) : res;
     }
 
     const revoke = /^\/internal\/rooms\/([^/]+)\/revoke$/.exec(url.pathname);
