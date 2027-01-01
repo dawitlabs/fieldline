@@ -103,7 +103,7 @@ export class Editor {
     this.toolId = "select";
     this.preview = null;
     this.overlayState = {};
-    /** @type {Set<(ctx: CanvasRenderingContext2D, editor: Editor, helpers: {outline: Function}) => void>} screen-space layers drawn under the local overlay */
+    /** @type {Set<(ctx: CanvasRenderingContext2D, editor: Editor, helpers: {outline: Function}) => void>} screen-space layers drawn under the local overlay (presence, comment markers, diff highlights); they survive gestures */
     this.overlayLayers = new Set();
     this.defaultStyle = { ...(options.defaultStyle ?? {}) };
     this.disposed = false;
@@ -555,7 +555,7 @@ export class Editor {
     if (camerasEqual(next, this.camera)) return;
     this.camera = next;
     this.#lastViewChange = performance.now();
-    this.renderer.invalidate("all");
+    this.renderer.invalidate("view");
     this.textEditor.reposition();
     this.emit("camera", this.getCamera());
   }
@@ -573,7 +573,7 @@ export class Editor {
     const step = (now) => {
       const t = Math.min(1, (now - start) / duration);
       this.camera = interpolateCamera(from, target, t, this.renderer.width, this.renderer.height);
-      this.renderer.invalidate("all");
+      this.renderer.invalidate("view");
       this.textEditor.reposition();
       this.emit("camera", this.getCamera());
       this.#cameraAnim = t < 1 ? requestAnimationFrame(step) : 0;
@@ -875,6 +875,7 @@ export class Editor {
     this.#unsubStore();
     this.#unsubHistory();
     this.#listeners.clear();
+    this.overlayLayers.clear();
     this.root.remove();
     this.disposed = true;
   }

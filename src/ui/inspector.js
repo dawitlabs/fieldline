@@ -529,6 +529,7 @@ export function mountInspector(app, view) {
           h("button", { class: "btn btn-outline btn-s", type: "button", onclick: () => highlight("in"), disabled: !nb.incoming.length }, "Upstream"),
           h("button", { class: "btn btn-outline btn-s", type: "button", onclick: () => highlight("out"), disabled: !nb.outgoing.length }, "Downstream"),
           h("button", { class: "btn btn-outline btn-s", type: "button", onclick: () => highlight("both"), disabled: !nb.outgoing.length && !nb.incoming.length }, "All"),
+          h("button", { class: "btn btn-outline btn-s", type: "button", onclick: () => editor.dispatch("graph.impact"), disabled: !nb.outgoing.length && !nb.incoming.length }, "Impact"),
         ),
         h("button", { class: "btn btn-outline btn-s", type: "button", onclick: () => editor.dispatch("graph.inspect") }, icon("graph", "icon-s"), "Graph insights"),
       ),

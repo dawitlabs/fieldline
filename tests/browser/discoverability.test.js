@@ -132,7 +132,7 @@ describe("discoverability", () => {
       assert.ok(names.indexOf("Style") < names.indexOf("Position and size"), "geometry moves below styling");
       assert.deepEqual(order.filter(([, open]) => !open).map(([n]) => n).sort(), ["Arrange", "Details", "Position and size"], "only rarely used sections start closed");
       const diagramButtons = await page.$$eval('.inspector details[data-section="Connections"] button', (els) => els.map((el) => el.textContent.trim()));
-      assert.deepEqual(diagramButtons, ["Upstream", "Downstream", "All", "Graph insights"]);
+      assert.deepEqual(diagramButtons, ["Upstream", "Downstream", "All", "Impact", "Graph insights"]);
 
       await page.focus('.inspector details[data-section="Position and size"] > summary');
       await page.keyboard.press("Enter");

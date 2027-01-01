@@ -68,3 +68,37 @@ Finite numbers within limits, unique ids, valid parents that are containers (fra
 - Component library: `{ "format": "fieldline-library", "version": 1, "items": [{ "name", "category", "elements", "assets" }], "assetData": {...} }`.
 - Graph export: `{ "format": "fieldline-graph", "version": 1, "nodes": [{id, type, label, kind, technology?, tags?, notes?, url?, parent?}], "edges": [{id, source, target, label?, kind, direction}], "warnings": [] }`. Nodes are bindable shapes that have connections or are architecture components; connectors not attached at both ends are left out and reported.
 - Mermaid export: `flowchart LR` with nodes `n1, n2, ...` and escaped labels. Positions, sizes, styles, routes, frames, drawings and images are not representable and are listed as lost.
+
+## Architecture text (`.arch.txt`)
+
+A small line-based format for writing or reviewing a system's structure as text: nodes with a type, label, kind and technology; containers (frames, groups, boundaries); and connections with labels and a relationship kind. It keeps structure only. Positions are computed by the layered auto layout on import, and styles, sizes, routes, drawings and images are not kept (the export dialog lists what was left out). Import creates a new board; the current board is never changed. Parser and writer: `src/formats/architecture.js`.
+
+```text
+fieldline-architecture 1
+title "Web service architecture"
+
+boundary private_network "Private network" {
+  gateway api_gateway "API gateway" tech "TLS, rate limits"
+  service orders "Orders service" tech "Node.js"
+  database orders_db "Orders DB" kind "database owned by Orders service" tech "PostgreSQL"
+  queue order_events "order-events" kind "topic"
+}
+client web_app "Web app" tech "Browser"
+
+web_app -> api_gateway "HTTPS" request
+api_gateway -> orders request
+orders -> orders_db "SQL"
+orders -> order_events "publish" event
+```
+
+Rules:
+
+- The first line that is not blank or a comment must be exactly `fieldline-architecture 1`. Lines starting with `#` are comments. Indentation is ignored; the writer indents two spaces per level.
+- Header lines, at the top level only: `title "<text>"` (the new board's title) and `direction LR` or `direction TB` (layout direction on import, default `LR`).
+- Node: `<type> <id> "<label>"`, then optionally `kind "<text>"` and `tech "<text>"` in that order. `<type>` is any element type except `connector`, `path`, `freehand`, `image` and `unknown` (for example `service`, `database`, `queue`, `sticky`, `text`, `lifeline`). `kind` is written only when it differs from the type's default kind.
+- Container: a node line of type `frame`, `group` or `boundary` ending in `{`, its members on the following lines, and a line holding only `}`. Containers nest up to 12 levels. Frames and groups own their members (`parentId`). A boundary is drawn around its members instead: on export an element belongs to the smallest boundary of the same parent that contains its center.
+- Connection: `<id> <arrow> <id>`, then optionally `"<label>"` and a kind: `request`, `event`, `replication` or `dependency` (no kind means `generic`). Arrows: `->` (arrow at the second node), `<-` (arrow at the first), `<->` (both), `--` (none). Connections may name nodes declared further down.
+- Ids: a letter or `_`, then letters, digits, `_` or `-`, at most 64 characters, unique in the file. Imported elements keep these ids, so exporting an imported board gives the same ids back. Elements created in the editor get ids made from their labels (`Orders service` becomes `orders_service`, then `orders_service_2` for a second one).
+- Quoted text uses JSON string syntax: `\"`, `\\`, `\n` and `\uXXXX` escapes.
+- Limits: 2 MB of text, 5,000 nodes, 20,000 connections, labels up to 5,000 characters, `kind` up to 64 and `tech` up to 200. An error names the line and the problem, and nothing is imported.
+- Round trip: writing a board, reading the text back and building a board from it gives the same text again. This is tested on every built-in template (`tests/unit/architecture.test.js`).

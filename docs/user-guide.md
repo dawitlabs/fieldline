@@ -26,6 +26,8 @@ Drag to move; Shift locks the direction. Objects snap to the grid (when enabled)
 
 Open the command palette (Ctrl/Cmd+K) and type "layout": top to bottom, left to right, tree, mind map or grid. You get a preview first; Apply makes it one undo step. "Graph insights" lists cycles, isolated shapes and connectors that are not attached at both ends. Select a shape and use "Upstream" or "Downstream" in the properties panel to highlight what it depends on or what depends on it.
 
+"Impact" in the properties panel (or "Impact analysis" in the palette) lists everything downstream and upstream of the selected shape, grouped by how many steps away it is; click a name to select it, or select everything downstream at once. "Check architecture" runs a checklist: unconnected shapes, cycles, connectors with a free end, duplicate names, and services using another service's database (set the database's kind to "database owned by Orders service" to declare the owner). Click a finding to select what it is about.
+
 ## Images
 
 Drop, paste or insert PNG, JPEG, WebP or GIF images (GIFs show their first frame). Crop and replace them from the properties panel.
@@ -36,7 +38,9 @@ Ctrl/Cmd+Alt+P or the Present button shows each frame as a slide, top to bottom 
 
 ## Exporting and backups
 
-Export (Ctrl/Cmd+Shift+E) produces PNG (1× to 4×, with or without background), SVG, a Fieldline board file, graph JSON, a Mermaid flowchart or a text summary, for the whole board, the selection or one frame. Only the board file keeps everything; keep one as a backup. Version history (board menu) saves automatic checkpoints every 10 minutes of editing and named checkpoints on request; restoring is undoable.
+Export (Ctrl/Cmd+Shift+E) produces PNG (1× to 4×, with or without background), SVG, a Fieldline board file, graph JSON, a Mermaid flowchart or a text summary, for the whole board, the selection or one frame. Only the board file keeps everything; keep one as a backup. Version history (board menu) saves automatic checkpoints every 10 minutes of editing and named checkpoints on request; restoring is undoable. "Compare" in version history, or "Compare with a board file" in the palette, lists what was added, removed, moved, restyled, relabelled or reconnected, and "Show on canvas" marks each change on the board without editing it.
+
+Architecture text is a plain-text description of nodes, containers and connections (see docs/format.md). Export it from the export dialog, edit it anywhere, and bring it back with "Import architecture text" in the palette: it opens as a new board, laid out automatically.
 
 ## Sharing
 
