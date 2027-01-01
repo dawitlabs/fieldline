@@ -228,6 +228,13 @@ describe("deployable Worker", () => {
       await admin.query(`insert into share (owner_id, token_hash, title, document, bytes, element_count) values ('00000000-0000-4000-8000-000000000002', 'h2', 'Board "one"', '{"elements":[{"id":"r1"}],"meta":{"title":"ü"}}', 40, 1)`);
       await admin.query("insert into security_event (category) values ('signin'), ('signin_failure'), ('signup')");
       await admin.query("insert into daily_count values ('2027-01-01', 'page_view', '/', 7)");
+      const board = "00000000-0000-4000-8000-0000000000b1";
+      await admin.query(`insert into board (id, owner_id, title, document, bytes, element_count) values ($1, '00000000-0000-4000-8000-000000000001', 'Cloud "board"', '{"elements":[],"meta":{"title":"ü"}}', 36, 0)`, [board]);
+      await admin.query(`insert into board_member (board_id, user_id, role) values ($1, '00000000-0000-4000-8000-000000000002', 'editor')`, [board]);
+      await admin.query(`insert into board_version (board_id, document, version, created_by) values ($1, '{"elements":[]}', 1, '00000000-0000-4000-8000-000000000001'), ($1, '{"elements":[]}', 2, null)`, [board]);
+      await admin.query(`insert into comment (board_id, element_id, author_id, body) values ($1, 'r1', '00000000-0000-4000-8000-000000000002', 'Looks right')`, [board]);
+      await admin.query(`insert into invitation (board_id, invitee_id, role, invited_by, expires_at) values ($1, '00000000-0000-4000-8000-000000000002', 'viewer', '00000000-0000-4000-8000-000000000001', now() + interval '7 days')`, [board]);
+      await admin.query(`insert into notification (user_id, kind, payload) values ('00000000-0000-4000-8000-000000000002', 'invitation', '{"boardId":"b1"}')`);
     });
     after(async () => {
       if (schema?.startsWith("fieldline_test_")) await admin?.query(`drop schema if exists "${schema}", "${schema}_drizzle" cascade`);
@@ -244,7 +251,7 @@ describe("deployable Worker", () => {
       const manifest = JSON.parse((await objectBytes(bucket, "nightly/2027-01-09T031500Z.manifest.json")).toString("utf8"));
       assert.deepEqual(
         manifest.tables.map((t) => [t.name, t.rows]),
-        [["app_user", 2], ["client_error", 0], ["daily_count", 1], ["rate_limit", 0], ["recovery_code", 0], ["security_event", 3], ["session", 1], ["share", 1]],
+        [["app_user", 2], ["board", 1], ["board_member", 1], ["board_version", 2], ["client_error", 0], ["comment", 1], ["daily_count", 1], ["invitation", 1], ["notification", 1], ["rate_limit", 0], ["recovery_code", 0], ["security_event", 3], ["session", 1], ["share", 1]],
       );
       assert.equal(manifest.migration.hash, "0002_ops");
 
