@@ -398,7 +398,7 @@
   .share-prompt { display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface-0); width: 100%; }
   @media (max-width: 520px) {
     .share-row { flex-direction: column; }
-    .share-url { flex: none; height: 40px; }
+    .share-url { flex: none; height: max(40px, var(--control)); }
   }
 
   /* Forced colors remove backgrounds, so selected states and color swatches need their own signals. */
