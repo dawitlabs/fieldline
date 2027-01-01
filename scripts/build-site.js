@@ -184,7 +184,12 @@ function markdown(text, { links = {}, shiftHeadings = 0 } = {}) {
   const lines = text.replace(/\r/g, "").split("\n");
   const html = [];
   let i = 0;
-  const cells = (row) => row.trim().replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|"));
+  // A "|" inside inline code belongs to the code, not the table, so code spans are set aside first.
+  const cells = (row) => {
+    const codes = [];
+    const masked = row.trim().replace(/`[^`]*`/g, (c) => `\u0001${codes.push(c) - 1}\u0001`);
+    return masked.replace(/^\||\|$/g, "").split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, "|").replace(/\u0001(\d+)\u0001/g, (_, i) => codes[Number(i)]));
+  };
   while (i < lines.length) {
     const line = lines[i];
     if (!line.trim()) {

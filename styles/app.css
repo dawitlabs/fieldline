@@ -319,6 +319,7 @@
   .account-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: 1px solid var(--line); }
   .account-name { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-xl); font-weight: 650; }
   .account-section { display: grid; gap: var(--space-2); }
+  .account-section + .account-section { padding-top: var(--space-5); border-top: 1px solid var(--line); }
   .account-section h2 { font-size: var(--text-l); font-weight: 650; }
   .account-section .auth-form { max-width: 420px; margin-top: 0; }
   .account-list > li { align-items: center; flex-wrap: wrap; }
@@ -336,6 +337,7 @@
   .share-body { display: grid; gap: var(--space-2); justify-items: start; }
   .share-body > * { max-width: 100%; }
   .share-row { display: flex; gap: var(--space-2); width: 100%; }
+  .editor-view[data-shared="true"] :is(.rail, .tray, .actionbar [aria-label="Undo"], .actionbar [aria-label="Redo"], .actionbar [aria-label="Share"]) { display: none; }
   .share-url { flex: 1; font-family: var(--font-mono); font-size: var(--text-s); height: var(--control); }
   .share-row .btn, .share-actions .btn, .share-actions .select { height: var(--control); }
   .share-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
@@ -343,6 +345,7 @@
   .share-prompt { display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--surface-0); width: 100%; }
   @media (max-width: 520px) {
     .share-row { flex-direction: column; }
+    .share-url { flex: none; height: 40px; }
   }
 
   /* Forced colors remove backgrounds, so selected states and color swatches need their own signals. */

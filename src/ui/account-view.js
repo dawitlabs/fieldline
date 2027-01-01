@@ -92,7 +92,7 @@ function codesPanel(codes, username) {
     h(
       "div",
       { class: "auth-actions" },
-      h("button", { class: "btn btn-outline", type: "button", onclick: () => download(new Blob([text], { type: "text/plain" }), `fieldline-recovery-codes-${username}.txt`) }, icon("export", "icon-s"), "Download as a text file"),
+      h("button", { class: "btn btn-outline", type: "button", onclick: () => download(new Blob([text], { type: "text/plain" }), `fieldline-recovery-codes-${username}.txt`) }, icon("import", "icon-s"), "Download as a text file"),
       h("button", { class: "btn btn-outline", type: "button", onclick: async () => {
         try {
           await navigator.clipboard.writeText(text);
@@ -139,6 +139,7 @@ function renderSignUp(app, root, params) {
         },
       }),
       h("p", { class: "small auth-alt" }, "Already have an account? ", h("a", { href: `#/signin${keepNext(params)}` }, "Sign in")),
+      h("p", { class: "small auth-alt" }, h("a", { href: "#/" }, "Keep drawing without an account")),
     ),
   });
   user.input.focus();
@@ -194,6 +195,7 @@ function renderSignIn(app, root, params) {
       }),
       h("p", { class: "small auth-alt" }, "Forgot your password? ", h("a", { href: `#/recover${keepNext(params)}` }, "Use a recovery code")),
       h("p", { class: "small auth-alt" }, "No account yet? ", h("a", { href: `#/signup${keepNext(params)}` }, "Create a free account")),
+      h("p", { class: "small auth-alt" }, h("a", { href: "#/" }, "Keep drawing without an account")),
     ),
   });
   user.input.focus();
@@ -227,6 +229,7 @@ function renderRecover(app, root, params) {
         },
       }),
       h("p", { class: "small auth-alt" }, "Remembered it? ", h("a", { href: `#/signin${keepNext(params)}` }, "Sign in")),
+      h("p", { class: "small auth-alt" }, h("a", { href: "#/" }, "Keep drawing without an account")),
     ),
   });
   user.input.focus();
@@ -383,7 +386,7 @@ async function renderAccountPage(app, root) {
             h("span", { class: "grow" }, h("strong", {}, String(s.userAgent || "Unknown browser")), s.current ? h("span", { class: "tag" }, "This browser") : null, h("span", { class: "small muted account-meta" }, `Signed in ${formatRelativeTime(Date.parse(s.createdAt))}, last used ${formatRelativeTime(Date.parse(s.lastSeenAt))}`)),
             s.current
               ? null
-              : h("button", { class: "btn btn-s btn-outline", type: "button", onclick: async (e) => {
+              : h("button", { class: "btn btn-s btn-outline", type: "button", "aria-label": `End session on ${String(s.userAgent || "unknown browser")}`, onclick: async (e) => {
                 e.currentTarget.disabled = true;
                 try {
                   await api(`auth/sessions/${encodeURIComponent(s.id)}`, { method: "DELETE" });
@@ -392,7 +395,7 @@ async function renderAccountPage(app, root) {
                   if (!onSignedOut(error)) toast(errorText(error), { tone: "danger" });
                 }
                 loadSessions();
-              } }, "Sign out"),
+              } }, "End session"),
           ),
         ),
       );

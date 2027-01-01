@@ -40,6 +40,23 @@ export async function stubApi(context, state, { signedInAs = null } = {}) {
     ];
     if (user.sessions.length === 1) user.sessions.push({ id: `s${state.nextId++}`, createdAt: "2026-12-20T08:00:00.000Z", lastSeenAt: "2026-12-30T08:00:00.000Z", userAgent: "Firefox on Android" });
   }
+  // Firefox over WebDriver BiDi gives routed requests no body, so the page reports each API body
+  // through a binding before the request leaves; Chromium's own postData is used when present.
+  const bodies = [];
+  await context.exposeBinding("__flApiBody", (_, method, path, body) => bodies.push({ method, path, body }));
+  await context.addInitScript(() => {
+    const send = window.fetch.bind(window);
+    window.fetch = async (input, init = {}) => {
+      const target = new URL(typeof input === "string" || input instanceof URL ? input : input.url, location.href);
+      if (/\/api\//.test(target.pathname)) await window.__flApiBody(init.method ?? "GET", target.pathname.replace(/^.*?\/api\//, ""), typeof init.body === "string" ? init.body : null);
+      return send(input, init);
+    };
+  });
+  const takeBody = (method, path) => {
+    const i = bodies.findIndex((b) => b.method === method && b.path === path);
+    return i < 0 ? null : bodies.splice(i, 1)[0].body;
+  };
+
   const current = () => (me.username && state.users.get(me.username)?.sessions.some((s) => s.id === me.sessionId) ? state.users.get(me.username) : null);
 
   await context.route(/\/api\//, async (route) => {
@@ -47,7 +64,8 @@ export async function stubApi(context, state, { signedInAs = null } = {}) {
     const url = new URL(req.url());
     const path = url.pathname.replace(/^.*?\/api\//, "");
     const method = req.method();
-    const raw = req.postData();
+    const reported = takeBody(method, path);
+    const raw = req.postData() ?? reported;
     let body = null;
     try {
       body = raw ? JSON.parse(raw) : null;
