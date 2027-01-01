@@ -233,4 +233,14 @@
     .board-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--space-3); }
   }
   @keyframes sheet-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Forced colors remove backgrounds, so selected states and color swatches need their own signals. */
+  @media (forced-colors: active) {
+    .btn[aria-pressed="true"], .btn.is-active, .seg button[aria-pressed="true"],
+    .outline-item[aria-selected="true"], .palette-item[aria-selected="true"], .tabs button[aria-selected="true"] {
+      forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight;
+    }
+    .swatch { forced-color-adjust: none; border-color: CanvasText; }
+    .swatch[aria-pressed="true"] { box-shadow: none; outline: 3px solid Highlight; outline-offset: 2px; }
+  }
 }

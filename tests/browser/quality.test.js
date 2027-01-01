@@ -109,6 +109,82 @@ describe("accessibility", () => {
     }
   });
 
+  it("forced colors: the selected tool and options stay distinguishable and swatches keep their colors", { timeout: 60_000 }, async () => {
+    const { browser, page, errors } = await launch({ forcedColors: "active" });
+    try {
+      await openTemplate(page, "architecture");
+      assert.equal(await page.evaluate(() => matchMedia("(forced-colors: active)").matches), true, "forced colors are really on");
+      await page.evaluate(() => {
+        const e = window.fieldline.editor;
+        e.setSelection([[...e.store.elements.values()].find((x) => x.text === "Orders service").id]);
+      });
+      await page.waitForSelector(".inspector .swatch");
+      const r = await page.evaluate(() => {
+        const bg = (el) => getComputedStyle(el).backgroundColor;
+        const differs = (sel) => {
+          const on = document.querySelector(`${sel}[aria-pressed="true"]`);
+          const off = document.querySelector(`${sel}[aria-pressed="false"]`);
+          return Boolean(on && off && bg(on) !== bg(off));
+        };
+        const swatchColors = new Set([...document.querySelectorAll(".inspector .swatch:not(.none):not(.custom)")].map(bg));
+        return { tool: differs(".rail .btn"), segment: differs(".inspector .seg button"), swatchColors: swatchColors.size };
+      });
+      assert.equal(r.tool, true, "the active tool looks different from the others");
+      assert.equal(r.segment, true, "the chosen option in a segmented control looks different");
+      assert.ok(r.swatchColors >= 8, `color swatches show their colors (${r.swatchColors} distinct)`);
+      await page.screenshot({ path: evidencePath("forced-colors-editor.png") });
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser.close();
+    }
+  });
+
+  it("screen readers get named regions, a navigable outline and announcements for selection and undo", { timeout: 60_000 }, async () => {
+    const { browser, page, errors } = await launch();
+    try {
+      await openTemplate(page, "architecture");
+      const snapshot = await page.locator("body").ariaSnapshot();
+      for (const expected of ['application "', 'toolbar "Tools"', 'toolbar "Actions"']) assert.ok(snapshot.includes(expected), `accessibility tree has ${expected}`);
+
+      await page.focus(".fl-editor");
+      await page.keyboard.press("Control+Shift+O");
+      const tree = page.getByRole("tree", { name: "Board outline" });
+      await tree.waitFor();
+      const items = await tree.getByRole("treeitem").allTextContents();
+      assert.ok(items.length >= 10, `outline lists the board (${items.length} items)`);
+      const names = await tree.getByRole("treeitem").evaluateAll((els) => els.map((el) => el.getAttribute("aria-label")));
+      assert.ok(names.some((n) => /Orders service/.test(n)), "outline items are named by their content");
+
+      const live = page.locator(".fl-editor [aria-live]").first();
+      const focusOutlineItem = async (label) => {
+        await tree.getByRole("treeitem").first().focus();
+        for (let i = 0; i < 40; i++) {
+          if ((await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? "")) === label) return;
+          await page.keyboard.press("ArrowDown");
+        }
+        throw new Error(`no outline item "${label}" reachable with the arrow keys`);
+      };
+      await focusOutlineItem("API gateway → Orders service");
+      await page.keyboard.press("Space");
+      await page.waitForFunction(() => document.querySelector(".fl-editor [aria-live]").textContent.startsWith("Selected"));
+      assert.equal(await live.textContent(), "Selected Connector from API gateway to Orders service", "a connector is announced by what it joins");
+
+      await focusOutlineItem("Orders service");
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => /Selected .*"Orders service"/.test(document.querySelector(".fl-editor [aria-live]").textContent));
+      assert.equal(await live.textContent(), 'Selected Service "Orders service"');
+      assert.equal(await page.evaluate(() => document.activeElement === document.querySelector(".fl-editor")), true, "Enter moves focus to the canvas");
+
+      await page.keyboard.press("ArrowRight");
+      await page.keyboard.press("Control+z");
+      await page.waitForFunction(() => /^Undid /.test(document.querySelector(".fl-editor [aria-live]").textContent));
+      assert.match(await live.textContent(), /^Undid /);
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser.close();
+    }
+  });
+
   it("respects reduced motion for camera moves", { timeout: 30_000 }, async () => {
     const { browser, page } = await launch({ reducedMotion: "reduce" });
     try {

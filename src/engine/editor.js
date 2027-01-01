@@ -497,7 +497,7 @@ export class Editor {
       this.emit("selection", this.getSelection());
       if (unique.length === 1) {
         const el = this.store.get(unique[0]);
-        this.announce(`Selected ${describeElement(el, this.registry)}`);
+        this.announce(`Selected ${describeElement(el, this.registry, (id) => this.store.get(id))}`);
       } else if (unique.length > 1) this.announce(`${unique.length} elements selected`);
     }
   }
@@ -878,9 +878,15 @@ export class Editor {
   }
 }
 
-export function describeElement(el, registry) {
+export function describeElement(el, registry, get = null) {
   const label = registry.get(el.type)?.label ?? el.type;
   const text = (el.name || el.text || "").trim().split("\n")[0].slice(0, 60);
-  return text ? `${label} "${text}"` : label;
+  const own = text ? `${label} "${text}"` : label;
+  if (el.type !== "connector" || !get) return own;
+  const end = (p) => {
+    const target = p.targetId ? get(p.targetId) : null;
+    return target ? (target.name || target.text || registry.get(target.type)?.label || target.type).trim().split("\n")[0].slice(0, 40) : "a free end";
+  };
+  return `${own} from ${end(el.data.start)} to ${end(el.data.end)}`;
 }
 

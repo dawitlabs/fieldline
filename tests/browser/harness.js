@@ -18,11 +18,14 @@ export const BROWSER = process.env.BROWSER === "firefox" ? "firefox" : "chromium
 // here; any other CSP violation is still collected (see the securitypolicyviolation listener below).
 const isDriverCspNoise = (text) => BROWSER === "firefox" && text.startsWith("Content-Security-Policy: The page’s settings blocked an inline script");
 
-async function launchBrowser({ reducedMotion }) {
+async function launchBrowser({ reducedMotion, forcedColors }) {
   if (BROWSER === "firefox") {
     if (!FIREFOX) throw new Error("No Firefox found; set FIREFOX_PATH");
-    // Over BiDi, Playwright's reducedMotion context option has no effect, so set Firefox's own pref.
-    const firefoxUserPrefs = reducedMotion === "reduce" ? { "ui.prefersReducedMotion": 1 } : {};
+    // Over BiDi, Playwright's reducedMotion and forcedColors options have no effect, so set
+    // Firefox's own prefs. Tests that depend on them assert the media query actually matches.
+    const firefoxUserPrefs = {};
+    if (reducedMotion === "reduce") firefoxUserPrefs["ui.prefersReducedMotion"] = 1;
+    if (forcedColors === "active") Object.assign(firefoxUserPrefs, { "ui.useAccessibilityTheme": 1, "browser.display.document_color_use": 2 });
     return firefox.launch({ channel: "moz-firefox", executablePath: FIREFOX, headless: true, firefoxUserPrefs });
   }
   if (!CHROMIUM) throw new Error("No Chromium found; set CHROMIUM_PATH");
@@ -49,9 +52,9 @@ export async function startServer({ env = {} } = {}) {
  * Launches Chromium and returns {browser, context, page, errors}. Console errors and page errors
  * are collected so every test can assert none happened.
  */
-export async function launch({ viewport = { width: 1366, height: 768 }, deviceScaleFactor = 1, hasTouch = false, colorScheme = "light", reducedMotion = "no-preference" } = {}) {
-  const browser = await launchBrowser({ reducedMotion });
-  const context = await browser.newContext({ viewport, deviceScaleFactor, hasTouch, colorScheme, reducedMotion });
+export async function launch({ viewport = { width: 1366, height: 768 }, deviceScaleFactor = 1, hasTouch = false, colorScheme = "light", reducedMotion = "no-preference", forcedColors = "none" } = {}) {
+  const browser = await launchBrowser({ reducedMotion, forcedColors });
+  const context = await browser.newContext({ viewport, deviceScaleFactor, hasTouch, colorScheme, reducedMotion, forcedColors });
   const page = await context.newPage();
   const errors = [];
   const requests = [];
