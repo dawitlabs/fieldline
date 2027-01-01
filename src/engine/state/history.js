@@ -1,7 +1,7 @@
 import { invertChangeSet, mergeChangeSets } from "./store.js";
 
 /** Rough byte estimate of a change set: element JSON sizes are a stable proxy for retained memory. */
-function estimateBytes(cs) {
+export function estimateBytes(cs) {
   let n = 64;
   for (const [, [b, a]] of cs.elements) {
     if (b) n += 200 + (b.data?.points?.length ?? 0) * 8 + (b.text?.length ?? 0) * 2;
@@ -104,6 +104,11 @@ export class History {
     this.bytes += entry.bytes;
     this.#emit();
     return entry;
+  }
+
+  /** Tells subscribers the stacks changed outside record/undo/redo (see history-rebase.js). */
+  notify() {
+    this.#emit();
   }
 
   clear() {

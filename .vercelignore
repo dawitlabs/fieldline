@@ -3,8 +3,11 @@ test-results
 tests
 benchmarks
 .github
+realtime/*
+!realtime/src
+realtime/src/*
+!realtime/src/hmac.js
 .claude
 .env*
 dist
-realtime
 site/pages

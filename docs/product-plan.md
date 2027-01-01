@@ -45,7 +45,7 @@ Shares (session required unless noted):
 - `POST /api/shares/view {token}` (public, no session) → `200 {title, document, updatedAt}` or `404` for unknown, revoked or expired alike. The token travels in the body, never in a URL path or query, so it stays out of logs and referrers.
 - `GET /api/health` → `{ok: true}` (no database details).
 
-Limits: document JSON at most 2 MB and 20,000 elements; 50 active shares and 20 MB per account; request bodies over 2.5 MB rejected with 413; share views rate limited per IP.
+Limits (revised 2027-01-01, Dawit): document JSON at most 4 MiB and 20,000 elements, whichever comes first, for shares and cloud boards alike (the realtime room's `MAX_DOCUMENT_BYTES`; Vercel refuses request bodies above 4.5 MB); 50 active shares and 20 MB per account; request bodies over 4.5 MB rejected with 413; share views rate limited per IP.
 
 ## Data model (Drizzle)
 
@@ -85,6 +85,8 @@ Routes (session required, deny by default, 404 for boards the user cannot see):
 - `GET /api/boards/:id/comments`, `POST /api/boards/:id/comments {elementId?, body}` (commenter or above), `PATCH /api/comments/:id {body?, resolved?}`, `DELETE /api/comments/:id` (author or owner).
 - `GET /api/boards/:id/versions`, `GET /api/boards/:id/versions/:versionId`.
 Roles: viewer reads; commenter reads and comments; editor also writes the document; owner also manages members, invitations and deletion.
+
+Built 2027-01-01, with these details settled in the build: a cloud board opens at `#/c/<id>`; a comment reply is a new comment in the same thread (the board, or one element), notifying earlier participants who can still see the board; invitations expire after 14 days and pending ones are never listed back to the inviter (a list would reveal which usernames exist); each account keeps at most 100 cloud boards and 100 MB of current documents; a member may remove themselves (leave). Routes and limits in detail: `docs/server.md`.
 
 Client: library gains a "Cloud" tab (signed in only); a local board is uploaded only when the user chooses "Save to cloud" for that board; a cloud board opens in the editor and saves back with baseVersion (conflict banner offers "Save mine as a copy" or "Load theirs"); local boards are never touched by sign-in, sign-out or sync. Comments panel anchored to elements (a small marker on commented elements, list with resolve). Members dialog from the share dialog.
 

@@ -1,12 +1,18 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { authApp } from "./auth.ts";
+import { boardsApp } from "./boards.ts";
+import { commentsApp } from "./comments.ts";
 import { ApiError, type AppEnv, errorResponse, notFound, requestContext, sameOriginJson } from "./http.ts";
 import type { Services } from "./services.ts";
+import { invitationsApp } from "./members.ts";
+import { notificationsApp } from "./notifications.ts";
 import { loadSession } from "./sessions.ts";
 import { sharesApp } from "./shares.ts";
+import { writebackApp } from "./writeback.ts";
 
-export const MAX_BODY_BYTES = 2.5 * 1024 * 1024;
+/** Vercel refuses request bodies above 4.5 MB; a 4 MiB board plus its envelope fits below that. */
+export const MAX_BODY_BYTES = 4.5 * 1024 * 1024;
 const MAX_AUTH_BODY_BYTES = 16 * 1024;
 
 const UNAVAILABLE_CODES = new Set(["ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "ENOTFOUND", "EAI_AGAIN", "53300", "57P01", "57P03"]);
@@ -29,13 +35,20 @@ export function createApp(services: Services): Hono<AppEnv> {
   app.use(requestContext(services.log));
   app.use("/auth/*", oversize(MAX_AUTH_BODY_BYTES));
   app.use(oversize(MAX_BODY_BYTES));
-  app.use(sameOriginJson(services.allowedOrigins));
+  const csrf = sameOriginJson(services.allowedOrigins);
+  // The realtime Worker is not a browser and sends no Origin; those routes verify an HMAC signature instead.
+  app.use((c, next) => (c.req.path.startsWith("/api/internal/") ? next() : csrf(c, next)));
 
   app.get("/health", (c) => c.json({ ok: true }));
+  app.route("/internal/realtime/boards", writebackApp(services));
 
   app.use(loadSession(services));
   app.route("/auth", authApp(services));
   app.route("/shares", sharesApp(services));
+  app.route("/boards", boardsApp(services));
+  app.route("/invitations", invitationsApp(services));
+  app.route("/notifications", notificationsApp(services));
+  app.route("/comments", commentsApp(services));
 
   app.notFound((c) => errorResponse(c, notFound()));
   app.onError((error, c) => {

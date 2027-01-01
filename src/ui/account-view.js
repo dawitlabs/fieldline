@@ -10,6 +10,7 @@ function destination(params) {
   const next = params.get("next") ?? "";
   if (/^share\/[A-Za-z0-9_-]{1,64}$/.test(next)) return { hash: `#/b/${next.slice(6)}`, share: next.slice(6) };
   if (/^b\/[A-Za-z0-9_-]{1,64}$/.test(next)) return { hash: `#/${next}` };
+  if (/^c\/[0-9a-f-]{36}$/.test(next)) return { hash: `#/${next}` };
   if (next === "account" || next === "library") return { hash: `#/${next}` };
   return { hash: "#/" };
 }
@@ -274,6 +275,7 @@ async function renderAccountPage(app, root) {
   const sessionsList = h("ul", { class: "list-plain account-list" });
   const sessionsStatus = h("p", { class: "small muted", role: "status" }, "Loading sessions…");
   const sharesList = h("ul", { class: "list-plain account-list" });
+  const inboxHost = h("div", {}, h("p", { class: "small muted", role: "status" }, "Loading invitations…"));
   const sharesStatus = h("p", { class: "small muted", role: "status" }, "Loading hosted links…");
 
   const signOut = h("button", { class: "btn btn-outline", type: "button", onclick: async () => {
@@ -334,7 +336,7 @@ async function renderAccountPage(app, root) {
     busyLabel: "Deleting…",
     fields: [deletePass],
     onSubmit: async ({ showError }) => {
-      const ok = await confirmDialog({ title: "Delete your account?", message: "This deletes your account, its sessions and every hosted link, and cannot be undone. Boards on this device are not touched.", confirm: "Delete account", danger: true });
+      const ok = await confirmDialog({ title: "Delete your account?", message: "This deletes your account, its sessions, every hosted link, your cloud boards (for everyone on them), your comments and memberships, and cannot be undone. Boards on this device are not touched.", confirm: "Delete account", danger: true });
       if (!ok) return;
       try {
         await api("auth/account", { method: "DELETE", body: { password: deletePass.input.value } });
@@ -365,11 +367,12 @@ async function renderAccountPage(app, root) {
         h("div", {}, h("p", { class: "account-name" }, icon("user", "icon-s"), username), profile?.createdAt ? h("p", { class: "small muted" }, `Account created ${formatRelativeTime(Date.parse(profile.createdAt))}`) : null),
         h("div", { class: "auth-actions" }, h("a", { class: "btn btn-outline", href: "#/" }, "Back to your boards"), signOut),
       ),
+      section("Invitations and notifications", inboxHost),
       section("Hosted links", sharesStatus, sharesList),
       section("Sessions", h("p", { class: "small muted" }, "Browsers where you are signed in."), sessionsStatus, sessionsList, h("div", { class: "auth-actions" }, h("button", { class: "btn btn-outline", type: "button", onclick: (e) => revokeOthers(e.currentTarget) }, "Sign out everywhere else"))),
       section("Password", passwordForm),
       section("Recovery codes", h("p", { class: "small muted" }, "New codes replace all of your old ones."), codesForm, codesHost),
-      section("Delete account", h("p", { class: "small muted" }, "Deletes the account, its sessions and hosted links. Your boards on this device stay."), deleteForm),
+      section("Delete account", h("p", { class: "small muted" }, "Deletes the account, its sessions, hosted links and cloud boards. Your boards on this device stay."), deleteForm),
     ),
   });
 
@@ -473,6 +476,7 @@ async function renderAccountPage(app, root) {
 
   loadSessions();
   loadShares();
+  import("./cloud-inbox.js").then((m) => m.renderInbox(app, inboxHost));
 }
 
 async function forgetHostedLinks(app) {

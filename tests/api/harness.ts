@@ -6,7 +6,8 @@ import type { BreachResult } from "../../server/breach.ts";
 import type { ScryptCost } from "../../server/crypto.ts";
 import { createDatabase, type Db } from "../../server/db/client.ts";
 import type { LogEntry } from "../../server/http.ts";
-import { createServices } from "../../server/services.ts";
+import { createRealtime } from "../../server/realtime.ts";
+import { createServices, type ServiceOptions } from "../../server/services.ts";
 
 const DATABASE_URL = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
 
@@ -78,20 +79,29 @@ export type TestApp = {
   stop: () => Promise<void>;
 };
 
-export async function startTestApp(): Promise<TestApp> {
+export async function startTestApp(options: { services?: Partial<ServiceOptions> } = {}): Promise<TestApp> {
   if (!DATABASE_URL) throw new Error("No database configured");
   const schema = `fieldline_test_${randomBytes(6).toString("hex")}`;
-  const admin = new pg.Client({ connectionString: DATABASE_URL.replace(/([?&]sslmode=)(require|prefer|verify-ca)\b/, "$1verify-full") });
-  await admin.connect();
+  const adminUrl = DATABASE_URL.replace(/([?&]sslmode=)(require|prefer|verify-ca)\b/, "$1verify-full");
+  // A fresh connection for the drop: Neon closes connections that sit idle through a long suite.
   const dropSchema = async () => {
     if (!schema.startsWith("fieldline_test_")) throw new Error("Refusing to drop a non-test schema");
-    await admin.query(`drop schema if exists "${schema}" cascade`);
+    const cleaner = new pg.Client({ connectionString: adminUrl });
+    await cleaner.connect();
+    try {
+      await cleaner.query(`drop schema if exists "${schema}" cascade`);
+    } finally {
+      await cleaner.end();
+    }
   };
-  await admin.query(`create schema "${schema}"`);
+  const admin = new pg.Client({ connectionString: adminUrl });
+  await admin.connect();
   let database: ReturnType<typeof createDatabase> | undefined;
   try {
+    await admin.query(`create schema "${schema}"`);
     await admin.query(`set search_path to "${schema}"`);
     await applyMigrations(admin, schema);
+    await admin.end();
     database = createDatabase({ url: DATABASE_URL, searchPath: schema, max: 4 });
     const { db, pool } = database;
     const [check] = (await pool.query<{ sp: string }>("select current_setting('search_path') as sp")).rows;
@@ -99,7 +109,8 @@ export async function startTestApp(): Promise<TestApp> {
     const logs: LogEntry[] = [];
     const breachCheck = async (password: string): Promise<BreachResult> =>
       password === BREACHED_PASSWORD ? "breached" : password === UNCHECKABLE_PASSWORD ? "unavailable" : "clean";
-    const services = createServices({ db, log: (entry) => logs.push(entry), scrypt: TEST_SCRYPT, breachCheck, appOrigin: ORIGIN, secret: randomBytes(32).toString("base64") });
+    const log = (entry: LogEntry) => logs.push(entry);
+    const services = createServices({ db, log, scrypt: TEST_SCRYPT, breachCheck, appOrigin: ORIGIN, secret: randomBytes(32).toString("base64"), ...options.services });
     const app = createApp(services);
     return {
       app,
@@ -111,13 +122,12 @@ export async function startTestApp(): Promise<TestApp> {
       stop: async () => {
         await pool.end();
         await dropSchema();
-        await admin.end();
       },
     };
   } catch (error) {
+    await admin.end().catch(() => undefined);
     await database?.pool.end().catch(() => undefined);
     await dropSchema();
-    await admin.end();
     throw error;
   }
 }
@@ -142,4 +152,29 @@ export function errorOf(reply: Reply): { code: string; message: string; requestI
   const body = reply.body as { error?: { code: string; message: string; requestId: string } } | null; // Checked by callers.
   if (!body?.error) throw new Error(`expected an error body, got ${reply.status}: ${reply.text.slice(0, 200)}`);
   return body.error;
+}
+
+export const TICKET_SECRET = "ticket-secret-for-tests-only-0123456789"; // secret-scan: fake
+export const WRITEBACK_SECRET = "writeback-secret-for-tests-only-0123456789"; // secret-scan: fake
+export const REALTIME_URL = "https://realtime.test";
+
+export type RevokeCall = { url: string; body: unknown; signature: string };
+
+/** A realtime service whose revoke calls are recorded instead of sent; flush() waits for the background work. */
+export function realtimeStub(log: (entry: LogEntry) => void = () => undefined) {
+  const calls: RevokeCall[] = [];
+  const pending: Promise<unknown>[] = [];
+  const fakeFetch = async (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
+    const headers = new Headers(init?.headers);
+    calls.push({ url: String(url), body: JSON.parse(String(init?.body ?? "null")), signature: headers.get("X-Fieldline-Signature") ?? "" });
+    return new Response(JSON.stringify({ closed: 0 }), { status: 200 });
+  };
+  const realtime = createRealtime({ ticketSecret: TICKET_SECRET, writebackSecret: WRITEBACK_SECRET, baseUrl: REALTIME_URL, log, fetch: fakeFetch, defer: (work) => pending.push(work) });
+  return {
+    realtime,
+    calls,
+    flush: async () => {
+      await Promise.all(pending.splice(0));
+    },
+  };
 }

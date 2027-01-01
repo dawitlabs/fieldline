@@ -4,6 +4,7 @@ import { hashPassword, keyedHash, type ScryptCost } from "./crypto.ts";
 import type { Db } from "./db/client.ts";
 import { securityEvent } from "./db/schema.ts";
 import { type AppEnv, clientIp, type Logger } from "./http.ts";
+import { createRealtime, type Realtime } from "./realtime.ts";
 
 export type Services = {
   db: Db;
@@ -17,11 +18,13 @@ export type Services = {
   /** Hash verified against when a username is unknown, so sign-in takes the same time either way. */
   dummyHash: Promise<string>;
   event: (c: Context<AppEnv>, category: string, userId?: string | null) => Promise<void>;
+  realtime: Realtime;
 };
 
 export type ServiceOptions = Pick<Services, "db" | "log" | "scrypt" | "breachCheck" | "appOrigin"> & {
   secret: string;
   extraOrigins?: readonly string[];
+  realtime?: Realtime;
 };
 
 export function createServices(options: ServiceOptions): Services {
@@ -30,6 +33,7 @@ export function createServices(options: ServiceOptions): Services {
   dummyHash.catch(() => undefined);
   return {
     ...options,
+    realtime: options.realtime ?? createRealtime({ log: options.log }),
     allowedOrigins: [options.appOrigin, ...(options.extraOrigins ?? [])],
     keyed,
     dummyHash,

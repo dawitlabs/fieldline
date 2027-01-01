@@ -35,7 +35,7 @@ export function renderLibrary(app, root) {
     h("option", { value: "title", selected: sort === "title" }, "Title"),
   );
   const tabs = h("div", { class: "tabs", role: "tablist", "aria-label": "Board lists" });
-  for (const [id, label] of [["boards", "Boards"], ["trash", "Trash"]]) {
+  for (const [id, label] of [["boards", "Boards"], ["trash", "Trash"], ...(app.prefs.account ? [["cloud", "Cloud"]] : [])]) {
     tabs.append(h("button", { type: "button", role: "tab", "aria-selected": String(tab === id), "data-tab": id, onclick: () => {
       tab = id;
       for (const b of tabs.children) b.setAttribute("aria-selected", String(b.dataset.tab === id));
@@ -72,6 +72,7 @@ export function renderLibrary(app, root) {
   );
   installTooltips(view);
   root.append(view);
+  if (app.prefs.account) import("./cloud-inbox.js").then((m) => m.showUnreadBadge(app, view.querySelector('.library-tools a[href="#/account"]')));
 
   function moreMenu(anchor) {
     showMenu(
@@ -97,6 +98,7 @@ export function renderLibrary(app, root) {
   async function render() {
     for (const u of urls) URL.revokeObjectURL(u);
     urls.clear();
+    if (tab === "cloud") return (await import("./cloud-library.js")).renderCloudTab(app, { grid, status, query });
     let boards;
     try {
       boards = await repo.listBoards({ includeDeleted: true });
@@ -198,6 +200,7 @@ export function renderLibrary(app, root) {
           const text = await serializeBoard({ meta: loaded.doc.meta, elements: loaded.doc.elements, assets: loaded.doc.assets }, { getBlob: (id) => repo.getAssetBlob(id) });
           download(new Blob([text], { type: "application/json" }), safeFileName(b.title, FILE_EXTENSION));
         } },
+        app.prefs.account ? { label: "Save to cloud", icon: "share", run: async () => (await import("./cloud-library.js")).uploadLocalBoard(app, b.id) } : null,
         "-",
         { label: "Move to trash", icon: "trash", danger: true, run: async () => {
           await repo.trashBoard(b.id);
