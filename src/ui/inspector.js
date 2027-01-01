@@ -33,6 +33,8 @@ function common(list, get) {
  * element and common (or mixed) properties for many. Every edit is one transaction; slider and
  * typing bursts coalesce into one undo step.
  */
+const CLOSED_BY_DEFAULT = new Set(["Details", "Position and size", "Arrange", "Grid", "Background"]);
+
 export function mountInspector(app, view) {
   const editor = view.editor;
   const body = h("div", { class: "panel-body" });
@@ -69,8 +71,19 @@ export function mountInspector(app, view) {
     app.setPref("defaultStyle", { ...app.prefs.defaultStyle, [key]: value });
   };
 
+  // Sections are native <details>, so they open and close with the keyboard and say so to screen
+  // readers. Which ones are open is remembered per device; rarely used ones start closed.
   function section(title, ...children) {
-    return h("section", { class: "section" }, title ? h("h3", { class: "section-title" }, title) : null, ...children);
+    if (!title) return h("section", { class: "section" }, ...children);
+    const saved = app.prefs.inspectorSections?.[title];
+    const details = h(
+      "details",
+      { class: "section", "data-section": title, open: saved ?? !CLOSED_BY_DEFAULT.has(title) },
+      h("summary", { class: "section-title" }, h("span", {}, title), icon("chevron-down", "icon-s section-chevron")),
+      h("div", { class: "section-body" }, ...children),
+    );
+    details.addEventListener("toggle", () => app.setPref("inspectorSections", { ...app.prefs.inspectorSections, [title]: details.open }));
+    return details;
   }
 
   function swatches(label, colors, current, onPick) {
@@ -162,7 +175,10 @@ export function mountInspector(app, view) {
     const locked = list.every((x) => x.locked);
     if (locked) body.append(section(null, h("p", { class: "small muted" }, "Locked. Unlock to edit."), h("button", { class: "btn btn-outline btn-s", type: "button", onclick: () => editor.dispatch("arrange.lock") }, icon("unlock", "icon-s"), "Unlock")));
     if (single) renderIdentity(single);
-    if (single && !defs[0]?.derivedBounds) renderGeometry(single, defs[0]);
+    const connections = document.createDocumentFragment();
+    const details = document.createDocumentFragment();
+    if (single && editor.registry.get(single.type)?.bindable && single.type !== "frame") renderDiagram(single, connections, details);
+    body.append(connections);
     renderStyle(list);
     if (list.some((x, i) => TEXT_TYPES(defs[i], x))) renderText(list.filter((x, i) => TEXT_TYPES(defs[i], x)));
     const conns = list.filter((x) => x.type === "connector");
@@ -171,13 +187,22 @@ export function mountInspector(app, view) {
     if (single?.type === "polygon") body.append(section("Polygon", numField("Number of sides", "N", single.data.sides, (v) => apply("Change sides", () => ({ data: { sides: Math.round(v) } })), { min: 3, max: LIMITS.polygonSides })));
     if (single?.type === "image") renderImage(single);
     if (single?.type === "frame") renderFrame(single);
-    if (single && editor.registry.get(single.type)?.bindable && single.type !== "frame") renderDiagram(single);
+    body.append(details);
+    if (single && !defs[0]?.derivedBounds) renderGeometry(single, defs[0]);
     renderArrange(list);
   }
 
   function renderBoard() {
     const meta = editor.store.meta;
     body.append(
+      section(
+        "Board",
+        h("p", { class: "small muted" }, `${editor.store.elements.size} element${editor.store.elements.size === 1 ? "" : "s"}`),
+        h("div", { class: "row" },
+          h("button", { class: "btn btn-outline btn-s", type: "button", onclick: () => editor.fit("all") }, icon("fit", "icon-s"), "Fit all"),
+          h("button", { class: "btn btn-outline btn-s", type: "button", onclick: () => editor.dispatch("graph.inspect") }, icon("graph", "icon-s"), "Graph insights"),
+        ),
+      ),
       section(
         "Background",
         h(
@@ -207,14 +232,6 @@ export function mountInspector(app, view) {
         seg("Grid style", [["dots", "Dots"], ["lines", "Lines"], ["none", "None"]], editor.prefs.grid, (v) => app.setPref("grid", v)),
         h("label", { class: "check" }, h("input", { type: "checkbox", checked: editor.prefs.snapToGrid, onchange: (e) => app.setPref("snapToGrid", e.target.checked) }), "Snap to grid"),
         h("label", { class: "check" }, h("input", { type: "checkbox", checked: editor.prefs.snapToObjects, onchange: (e) => app.setPref("snapToObjects", e.target.checked) }), "Snap to other objects"),
-      ),
-      section(
-        "Board",
-        h("p", { class: "small muted" }, `${editor.store.elements.size} element${editor.store.elements.size === 1 ? "" : "s"}`),
-        h("div", { class: "row" },
-          h("button", { class: "btn btn-outline btn-s", type: "button", onclick: () => editor.fit("all") }, icon("fit", "icon-s"), "Fit all"),
-          h("button", { class: "btn btn-outline btn-s", type: "button", onclick: () => editor.dispatch("graph.inspect") }, icon("graph", "icon-s"), "Graph insights"),
-        ),
       ),
     );
   }
@@ -469,7 +486,7 @@ export function mountInspector(app, view) {
     );
   }
 
-  function renderDiagram(single) {
+  function renderDiagram(single, connections, details) {
     const m = single.meta;
     const field = (label, key, attrs = {}) =>
       h(
@@ -502,15 +519,9 @@ export function mountInspector(app, view) {
       editor.setSelection([single.id, ...r.nodes, ...r.edges]);
       editor.announce(`${r.nodes.size} connected element${r.nodes.size === 1 ? "" : "s"} ${dir === "out" ? "downstream" : dir === "in" ? "upstream" : "in total"}`);
     };
-    body.append(
+    connections.append(
       section(
-        "Diagram",
-        field("Kind", "kind", { placeholder: "service, database, queue…", max: 64 }),
-        field("Technology", "tech", { placeholder: "e.g. PostgreSQL 16" }),
-        field("Tags", "tags", { placeholder: "comma separated" }),
-        field("Link", "url", { placeholder: "https://", max: LIMITS.urlLength }),
-        m.url && isSafeUrl(m.url) ? h("a", { href: m.url, target: "_blank", rel: "noopener noreferrer", class: "small" }, "Open link in a new tab") : null,
-        field("Notes", "notes", { multiline: true, max: LIMITS.metaLength }),
+        "Connections",
         h("p", { class: "small muted" }, `${nb.incoming.length} incoming · ${nb.outgoing.length} outgoing`),
         h(
           "div",
@@ -519,6 +530,18 @@ export function mountInspector(app, view) {
           h("button", { class: "btn btn-outline btn-s", type: "button", onclick: () => highlight("out"), disabled: !nb.outgoing.length }, "Downstream"),
           h("button", { class: "btn btn-outline btn-s", type: "button", onclick: () => highlight("both"), disabled: !nb.outgoing.length && !nb.incoming.length }, "All"),
         ),
+        h("button", { class: "btn btn-outline btn-s", type: "button", onclick: () => editor.dispatch("graph.inspect") }, icon("graph", "icon-s"), "Graph insights"),
+      ),
+    );
+    details.append(
+      section(
+        "Details",
+        field("Kind", "kind", { placeholder: "service, database, queue…", max: 64 }),
+        field("Technology", "tech", { placeholder: "e.g. PostgreSQL 16" }),
+        field("Tags", "tags", { placeholder: "comma separated" }),
+        field("Link", "url", { placeholder: "https://", max: LIMITS.urlLength }),
+        m.url && isSafeUrl(m.url) ? h("a", { href: m.url, target: "_blank", rel: "noopener noreferrer", class: "small" }, "Open link in a new tab") : null,
+        field("Notes", "notes", { multiline: true, max: LIMITS.metaLength }),
       ),
     );
   }

@@ -76,6 +76,15 @@
   .section { padding: var(--space-3); display: grid; gap: var(--space-3); border-bottom: 1px solid var(--line); }
   .section:last-child { border-bottom: 0; }
   .section-title { font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-faint); display: flex; align-items: center; justify-content: space-between; }
+  details.section { gap: 0; }
+  details.section > summary { list-style: none; cursor: pointer; min-height: 24px; border-radius: var(--radius-s); }
+  details.section > summary::-webkit-details-marker { display: none; }
+  details.section > summary:hover { color: var(--ink-muted); }
+  details.section[open] > summary { margin-bottom: var(--space-3); }
+  .section-chevron { transition: transform var(--dur-fast) var(--ease-out); }
+  details.section:not([open]) .section-chevron { transform: rotate(-90deg); }
+  .section-body { display: grid; gap: var(--space-3); }
+  @media (prefers-reduced-motion: reduce) { .section-chevron { transition: none; } }
   .row { display: flex; align-items: center; gap: var(--space-2); min-width: 0; }
   .row > .grow { flex: 1; min-width: 0; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }

@@ -60,6 +60,7 @@ describe("inspector", () => {
       await page.click('.inspector button[aria-label="Red"]');
       const id = await ed(page, () => window.fieldline.editor.getSelection()[0]);
       assert.equal(await ed(page, (id) => window.fieldline.editor.store.get(id).style.stroke, id), "#e03131");
+      await page.click('.inspector details[data-section="Position and size"] > summary');
       await page.fill('.inspector input[aria-label="Width"]', "240");
       await page.press('.inspector input[aria-label="Width"]', "Enter");
       assert.equal(await ed(page, (id) => window.fieldline.editor.store.get(id).w, id), 240);

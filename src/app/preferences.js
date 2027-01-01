@@ -20,6 +20,7 @@ export const DEFAULT_APP_PREFS = Object.freeze({
   recentCommands: [],
   bookmarks: {},
   seenWelcome: false,
+  inspectorSections: {},
 });
 
 /**

@@ -116,6 +116,41 @@ describe("discoverability", () => {
     }
   });
 
+  it("the properties panel leads with the diagram, folds rarely used sections and remembers them", { timeout: 60_000 }, async () => {
+    const { browser, page, errors } = await launch();
+    try {
+      await open(page);
+      const boardFirst = await page.$eval(".inspector .section-title", (el) => el.textContent.trim());
+      assert.equal(boardFirst, "Board", "with nothing selected, the board summary and Graph insights come first");
+
+      await ed(page, () => window.fieldline.editor.dispatch("insert.service"));
+      await page.waitForSelector('.inspector details[data-section="Connections"]');
+      const order = await page.$$eval(".inspector details.section", (els) => els.map((el) => [el.dataset.section, el.open]));
+      const names = order.map(([n]) => n);
+      assert.ok(names.indexOf("Connections") < names.indexOf("Style"), `Connections come before Style (${names.join(", ")})`);
+      assert.ok(names.indexOf("Style") < names.indexOf("Details"), "metadata details follow styling");
+      assert.ok(names.indexOf("Style") < names.indexOf("Position and size"), "geometry moves below styling");
+      assert.deepEqual(order.filter(([, open]) => !open).map(([n]) => n).sort(), ["Arrange", "Details", "Position and size"], "only rarely used sections start closed");
+      const diagramButtons = await page.$$eval('.inspector details[data-section="Connections"] button', (els) => els.map((el) => el.textContent.trim()));
+      assert.deepEqual(diagramButtons, ["Upstream", "Downstream", "All", "Graph insights"]);
+
+      await page.focus('.inspector details[data-section="Position and size"] > summary');
+      await page.keyboard.press("Enter");
+      assert.equal(await page.$eval('.inspector details[data-section="Position and size"]', (d) => d.open), true, "a section opens from the keyboard");
+      await page.reload();
+      await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved");
+      await ed(page, () => {
+        const e = window.fieldline.editor;
+        e.setSelection([[...e.store.elements.keys()][0]]);
+      });
+      await page.waitForSelector('.inspector details[data-section="Position and size"]');
+      assert.equal(await page.$eval('.inspector details[data-section="Position and size"]', (d) => d.open), true, "the open section is remembered");
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser.close();
+    }
+  });
+
   it("board thumbnails show the whole diagram instead of cropping it", { timeout: 60_000 }, async () => {
     const { browser, page, errors } = await launch();
     try {
