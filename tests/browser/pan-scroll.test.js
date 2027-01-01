@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
-import { BASE, launch, startServer } from "./harness.js";
+import { APP, BASE, launch, startServer } from "./harness.js";
 
 let server;
 before(async () => {
@@ -72,7 +72,7 @@ describe("pan scrolling", () => {
   it("the minimap follows pans and shows edits while reusing its element layer", { timeout: 60_000 }, async () => {
     const { browser, page, errors } = await launch();
     try {
-      await page.goto(`${BASE}?debug#/new`);
+      await page.goto(`${APP}?debug#/new`);
       await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved");
       const snap = () => page.evaluate(() => Array.from(document.querySelector(".minimap canvas").getContext("2d").getImageData(0, 0, 200, 120).data).join(","));
       const frame = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));

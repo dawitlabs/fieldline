@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
-import { BASE, evidencePath, launch, startServer } from "./harness.js";
+import { APP, evidencePath, launch, startServer } from "./harness.js";
 
 let server;
 before(async () => {
@@ -11,7 +11,7 @@ after(() => server?.kill());
 const ed = (page, fn, arg) => page.evaluate(fn, arg);
 
 async function open(page, hash = "#/new") {
-  await page.goto(`${BASE}?debug${hash}`);
+  await page.goto(`${APP}?debug${hash}`);
   await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved", null, { timeout: 8000 });
 }
 
