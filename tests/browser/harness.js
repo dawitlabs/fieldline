@@ -59,8 +59,8 @@ export async function launch({ viewport = { width: 1366, height: 768 }, deviceSc
 }
 
 /** A fresh, fully separate browser context (its own storage) with the same error and request logging. */
-export async function openContext(browser, { viewport = { width: 1366, height: 768 }, deviceScaleFactor = 1, hasTouch = false, colorScheme = "light", reducedMotion = "no-preference", forcedColors = "none", acceptDownloads } = {}) {
-  const context = await browser.newContext({ viewport, deviceScaleFactor, hasTouch, colorScheme, reducedMotion, forcedColors, acceptDownloads });
+export async function openContext(browser, { viewport = { width: 1366, height: 768 }, deviceScaleFactor = 1, hasTouch = false, isMobile = undefined, colorScheme = "light", reducedMotion = "no-preference", forcedColors = "none", acceptDownloads } = {}) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor, hasTouch, isMobile, colorScheme, reducedMotion, forcedColors, acceptDownloads });
   const page = await context.newPage();
   const errors = [];
   const requests = [];
