@@ -58,11 +58,15 @@ export function mountToolbar(app, view) {
           : undefined,
         onpointerdown: group
           ? () => {
-              b._hold = setTimeout(() => openFlyout(b, group), 380);
+              b._hold = setTimeout(() => {
+                b.dataset.holdOpened = "true";
+                openFlyout(b, group);
+              }, 380);
             }
           : undefined,
         onpointerup: group ? () => clearTimeout(b._hold) : undefined,
         onpointerleave: group ? () => clearTimeout(b._hold) : undefined,
+        onpointercancel: group ? () => clearTimeout(b._hold) : undefined,
       },
       icon(iconName),
       group ? h("span", { class: "flyout-hint" }) : null,
@@ -75,7 +79,7 @@ export function mountToolbar(app, view) {
     const list = group === "shapes" ? SHAPES : PENS;
     flyout = h(
       "div",
-      { class: "flyout", role: "menu", "aria-label": group === "shapes" ? "Shapes" : "Pens" },
+      { class: "flyout", role: "menu", "aria-label": group === "shapes" ? "Shapes" : "Pens", "data-group": group },
       h("div", { class: "flyout-title" }, group === "shapes" ? "Shapes" : "Draw"),
       list.map(([tool, ic, label, key]) =>
         h(
@@ -140,8 +144,17 @@ export function mountToolbar(app, view) {
       if (!mobile) buttons.set(b, b.dataset.tool);
       return b;
     };
-    const shapeBtn = add(toolButton("shapes", "rect", "Shapes", null, { group: "shapes", onclick: () => editor.setTool(shapeChoice) }));
-    const penBtn = add(toolButton("pens", "pen", "Draw", null, { group: "pens", onclick: () => editor.setTool(penChoice) }));
+    // A tap on an inactive group picks its last tool; a tap on the active group opens its choices,
+    // so pen and shape types are reachable without a long press.
+    const groupTap = (group, choice) => (e) => {
+      const btn = e.currentTarget;
+      const active = btn.getAttribute("aria-pressed") === "true";
+      if (!active) return editor.setTool(choice());
+      if (flyout && flyout.dataset.group === group) return closeFlyout();
+      openFlyout(btn, group);
+    };
+    const shapeBtn = add(toolButton("shapes", "rect", "Shapes", null, { group: "shapes", onclick: groupTap("shapes", () => shapeChoice) }));
+    const penBtn = add(toolButton("pens", "pen", "Draw", null, { group: "pens", onclick: groupTap("pens", () => penChoice) }));
     const els = [
       add(toolButton("select", "select", "Select", "v")),
       add(toolButton("hand", "hand", "Hand", "h")),

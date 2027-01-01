@@ -11,7 +11,7 @@ importScripts("sw-manifest.js");
 
 // Written on every build so sw.js itself changes: browsers that do not compare imported scripts
 // would otherwise never see a new release.
-const BUILD = "e64ee3fbd4ed";
+const BUILD = "d8974bfa7b71";
 
 const PREFIX = "fieldline-shell-";
 const VERSION = `${PREFIX}${self.FIELDLINE_VERSION}`;

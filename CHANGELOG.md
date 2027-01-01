@@ -2,6 +2,11 @@
 
 Versions follow semantic versioning for the engine API (`API_VERSION`) and the file format (`format` version), which are versioned separately. See docs/api.md and docs/format.md. The app itself has its own version, shown in Settings and in the keyboard shortcuts dialog.
 
+## 0.2.2 (beta)
+
+- Phones and tablets: the first tap on a tool button after drawing a stroke is no longer lost, so switching to the eraser or any other tool works on the first tap. Touch taps on every button now act when the finger lifts on that button.
+- Tap Draw or Shapes again while it is selected to choose a pen or shape type; press and hold still works.
+
 ## 0.2.1 (beta)
 
 - Password eye on every password field: show or hide what you typed.

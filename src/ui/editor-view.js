@@ -82,6 +82,7 @@ export function buildEditorView(app) {
   const bannerHost = h("div");
   const el = h("div", { class: "editor-view", "data-mode": "edit" }, canvasHost, docbar, actionbar, bannerHost);
   installTooltips(el);
+  import("./touch-taps.js").then((m) => m.installTouchTaps()).catch(() => {});
 
   const view = {
     el,

@@ -833,4 +833,44 @@ describe("mobile keyboard and safe areas", { skip }, () => {
       await context.close();
     }
   });
+
+  it("the first tap on a tool after a quick pen stroke switches the tool, and a second tap on the active Draw opens the pen choices", { timeout: 90_000 }, async () => {
+    for (const size of [[390, 844], [320, 568]]) {
+      const { context, page, cdp, errors } = await openPhone(size);
+      try {
+        const box = async (label) => {
+          const b = page.locator(`.tray button[aria-label="${label}"]`).first();
+          await b.scrollIntoViewIfNeeded();
+          await page.waitForTimeout(150);
+          return center(await b.boundingBox());
+        };
+        const tool = () => page.evaluate(() => window.fieldline.editor.toolId);
+        const draw = await box("Draw");
+        await tap(cdp, draw.x, draw.y);
+        assert.equal(await tool(), "pen", `${size}: first tap on Draw picks the pen`);
+        assert.equal(await page.locator(".flyout").count(), 0);
+        await touchDrag(cdp, { x: 80, y: 300 }, { x: 300, y: 360 }, 3);
+        const eraser = await box("Eraser");
+        await tap(cdp, eraser.x, eraser.y);
+        assert.equal(await tool(), "eraser", `${size}: one tap on Eraser right after a quick stroke selects it`);
+        const drawAgain = await box("Draw");
+        await tap(cdp, drawAgain.x, drawAgain.y);
+        assert.equal(await tool(), "pen", `${size}: one tap on Draw returns to the pen`);
+        await tap(cdp, drawAgain.x, drawAgain.y);
+        assert.equal(await page.locator(".flyout").count(), 1, `${size}: a tap on the active Draw opens the pen choices`);
+        const hl = center(await page.locator('.flyout button[aria-label="Highlighter"]').boundingBox());
+        await tap(cdp, hl.x, hl.y);
+        assert.equal(await tool(), "highlighter", `${size}: choosing Highlighter works`);
+        assert.equal(await page.locator(".flyout").count(), 0, `${size}: the choices close after picking`);
+        const shapes = await box("Shapes");
+        await tap(cdp, shapes.x, shapes.y);
+        await tap(cdp, shapes.x, shapes.y);
+        assert.equal(await page.locator('.flyout[data-group="shapes"]').count(), 1, `${size}: a tap on the active Shapes opens the shape choices`);
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    }
+  });
 });
+

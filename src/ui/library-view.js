@@ -71,6 +71,7 @@ export function renderLibrary(app, root) {
     ),
   );
   installTooltips(view);
+  import("./touch-taps.js").then((m) => m.installTouchTaps()).catch(() => {});
   root.append(view);
   if (app.prefs.account) import("./cloud-inbox.js").then((m) => m.showUnreadBadge(app, view.querySelector('.library-tools a[href="#/account"]')));
 

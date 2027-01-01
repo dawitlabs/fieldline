@@ -3,6 +3,8 @@ import { h } from "./dom.js";
 import { createDialog } from "./overlays.js";
 
 const CHANGES = [
+  "On phones and tablets, the first tap on a tool after drawing now always switches tools, so the eraser and other tools respond right away.",
+  "Tap Draw or Shapes again while it is selected to pick a pen or shape type. Press and hold still works too.",
   "Password eye on every password field: show or hide what you typed.",
   "Updates now apply automatically on the next visit. Pages already open keep working on the version they started with.",
   "The build number is shown in Settings, so you can always tell which version you run.",

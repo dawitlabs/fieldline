@@ -1,6 +1,6 @@
 {
   "name": "fieldline",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "Local-first infinite canvas and technical diagram editor in vanilla JavaScript with zero runtime dependencies in the editor.",
   "type": "module",
