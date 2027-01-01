@@ -1,0 +1,148 @@
+{
+ "commit": "16b35d4-before",
+ "date": "2027-01-01T08:50:08.495Z",
+ "machine": {
+  "cpu": "Intel(R) Core(TM) i5-6300U CPU @ 2.40GHz",
+  "cores": 4,
+  "memGB": 15,
+  "kernel": "7.3.11-arch1-2"
+ },
+ "browser": "Chromium 159.0.8154.112 headless",
+ "results": [
+  {
+   "scenario": "S1",
+   "run": 1,
+   "elements": 354,
+   "dragTarget": "s96",
+   "dragConnectors": 6,
+   "latencyMs": {
+    "n": 121,
+    "median": 8.9,
+    "p95": 19.3,
+    "p99": 25,
+    "max": 29.1
+   },
+   "movedBy": 104,
+   "panSteady": {
+    "frameInterval": {
+     "n": 120,
+     "median": 16.7,
+     "p95": 16.8,
+     "p99": 16.8,
+     "max": 16.8
+    },
+    "renderMs": {
+     "n": 120,
+     "median": 2.3,
+     "p95": 3.5,
+     "p99": 5.4,
+     "max": 5.8
+    },
+    "missedFrames": 0,
+    "visible": 68,
+    "longTasks": 0
+   },
+   "memory": {
+    "heapMB": [
+     4.84,
+     6.14,
+     6.17,
+     6.18,
+     6.2
+    ],
+    "history": 300,
+    "elements": 354
+   }
+  },
+  {
+   "scenario": "S2-1k",
+   "run": 1,
+   "elements": 1000,
+   "dragTarget": "s11",
+   "dragConnectors": 4,
+   "latencyMs": {
+    "n": 121,
+    "median": 8.6,
+    "p95": 13.2,
+    "p99": 18.1,
+    "max": 18.7
+   },
+   "movedBy": 104,
+   "panSteady": {
+    "frameInterval": {
+     "n": 120,
+     "median": 16.7,
+     "p95": 16.7,
+     "p99": 16.8,
+     "max": 16.8
+    },
+    "renderMs": {
+     "n": 120,
+     "median": 2.3,
+     "p95": 3.7,
+     "p99": 4.2,
+     "max": 6
+    },
+    "missedFrames": 0,
+    "visible": 105,
+    "longTasks": 0
+   },
+   "memory": {
+    "heapMB": [
+     7.71,
+     8.76,
+     8.76,
+     8.74,
+     8.77
+    ],
+    "history": 300,
+    "elements": 1000
+   }
+  },
+  {
+   "scenario": "S2-10k",
+   "run": 1,
+   "elements": 10000,
+   "dragTarget": "s1268",
+   "dragConnectors": 6,
+   "latencyMs": {
+    "n": 121,
+    "median": 26.9,
+    "p95": 45.7,
+    "p99": 49.3,
+    "max": 54.2
+   },
+   "movedBy": 110,
+   "panSteady": {
+    "frameInterval": {
+     "n": 120,
+     "median": 33.4,
+     "p95": 66.7,
+     "p99": 83.4,
+     "max": 83.4
+    },
+    "renderMs": {
+     "n": 120,
+     "median": 12.9,
+     "p95": 21.7,
+     "p99": 33.4,
+     "max": 60.8
+    },
+    "missedFrames": 112,
+    "visible": 863,
+    "longTasks": 20
+   },
+   "memory": {
+    "heapMB": [
+     38.38,
+     39.31,
+     39.54,
+     39.54,
+     39.55
+    ],
+    "history": 300,
+    "elements": 10000
+   }
+  }
+ ]
+}
