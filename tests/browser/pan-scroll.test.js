@@ -68,4 +68,41 @@ describe("pan scrolling", () => {
       await browser.close();
     }
   });
+
+  it("the minimap follows pans and shows edits while reusing its element layer", { timeout: 60_000 }, async () => {
+    const { browser, page, errors } = await launch();
+    try {
+      await page.goto(`${BASE}?debug#/new`);
+      await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved");
+      const snap = () => page.evaluate(() => Array.from(document.querySelector(".minimap canvas").getContext("2d").getImageData(0, 0, 200, 120).data).join(","));
+      const frame = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      await page.evaluate(() => {
+        const e = window.fieldline.editor;
+        for (let i = 0; i < 6; i++) e.createElement("service", { x: i * 400, y: (i % 2) * 300, text: `S${i}` });
+        e.fit("all", { animate: false });
+        e.setCamera({ ...e.getCamera(), zoom: 1 });
+      });
+      await frame();
+      const a = await snap();
+      await page.evaluate(() => {
+        const e = window.fieldline.editor;
+        e.setCamera({ ...e.getCamera(), x: e.getCamera().x - 120 });
+      });
+      await frame();
+      const b = await snap();
+      assert.notEqual(a, b, "the viewport rectangle moved");
+      await page.evaluate(() => {
+        const e = window.fieldline.editor;
+        e.setCamera({ ...e.getCamera(), x: e.getCamera().x + 120 });
+      });
+      await frame();
+      assert.equal(await snap(), a, "panning back restores the same picture");
+      await page.evaluate(() => window.fieldline.editor.createElement("database", { x: 800, y: 150, text: "New" }));
+      await frame();
+      assert.notEqual(await snap(), a, "an added element appears");
+      assert.deepEqual(errors, []);
+    } finally {
+      await browser.close();
+    }
+  });
 });

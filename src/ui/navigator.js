@@ -24,6 +24,10 @@ export function mountNavigator(app, view) {
   const ctx = canvas.getContext("2d");
   let raf = 0;
   let mapping = null;
+  const layer = document.createElement("canvas");
+  let layerKey = "";
+  let contentKey = "";
+  let content = null;
 
   function toggleMap() {
     map.hidden = !map.hidden;
@@ -43,10 +47,10 @@ export function mountNavigator(app, view) {
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
     }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = editor.store.meta.background;
-    ctx.fillRect(0, 0, W, H);
-    const content = editor.contentBounds();
+    if (contentKey !== `${editor.store.meta.id}:${editor.store.revision}`) {
+      contentKey = `${editor.store.meta.id}:${editor.store.revision}`;
+      content = editor.contentBounds();
+    }
     const vb = editor.viewportWorldBounds();
     const all = isEmpty(content) ? vb : union(content, vb);
     const pad = 8;
@@ -55,19 +59,33 @@ export function mountNavigator(app, view) {
     const oy = pad + (H - pad * 2 - (all.maxY - all.minY) * s) / 2 - all.minY * s;
     mapping = { s, ox, oy };
     const dark = getComputedStyle(document.documentElement).colorScheme === "dark";
-    ctx.fillStyle = dark ? "rgba(200,205,215,0.55)" : "rgba(60,64,72,0.35)";
-    let n = 0;
-    for (const id of editor.store.paintOrder()) {
-      if (++n > 20_000) break;
-      const el = editor.store.get(id);
-      if (el.hidden || el.type === "group") continue;
-      const b = editor.scene.bounds(id);
-      if (isEmpty(b)) continue;
-      const w = Math.max(1, (b.maxX - b.minX) * s);
-      const hh = Math.max(1, (b.maxY - b.minY) * s);
-      if (el.type === "connector") continue;
-      ctx.fillRect(b.minX * s + ox, b.minY * s + oy, w, hh);
+    // Panning only moves the viewport rectangle, so the element layer is reused until the document,
+    // size, theme or scale changes. Redrawing 7,000 rectangles per frame cost a 10k board its 60 fps.
+    const key = [contentKey, W, H, dpr, s, ox, oy, dark, editor.store.meta.background].join("|");
+    if (key !== layerKey) {
+      layerKey = key;
+      if (layer.width !== canvas.width || layer.height !== canvas.height) {
+        layer.width = canvas.width;
+        layer.height = canvas.height;
+      }
+      const lctx = layer.getContext("2d");
+      lctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      lctx.fillStyle = editor.store.meta.background;
+      lctx.fillRect(0, 0, W, H);
+      lctx.fillStyle = dark ? "rgba(200,205,215,0.55)" : "rgba(60,64,72,0.35)";
+      let n = 0;
+      for (const id of editor.store.paintOrder()) {
+        if (++n > 20_000) break;
+        const el = editor.store.get(id);
+        if (el.hidden || el.type === "group" || el.type === "connector") continue;
+        const b = editor.scene.bounds(id);
+        if (isEmpty(b)) continue;
+        lctx.fillRect(b.minX * s + ox, b.minY * s + oy, Math.max(1, (b.maxX - b.minX) * s), Math.max(1, (b.maxY - b.minY) * s));
+      }
     }
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.drawImage(layer, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.strokeStyle = editor.theme.selection;
     ctx.lineWidth = 1.5;
     ctx.strokeRect(vb.minX * s + ox, vb.minY * s + oy, (vb.maxX - vb.minX) * s, (vb.maxY - vb.minY) * s);

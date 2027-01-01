@@ -40,9 +40,13 @@
 | Routing | `graph/routing.js` | Simple elbows first, then A* over obstacle edges with precomputed blocked edges; idle refinement on large boards (ADR 0005) |
 | Layout | `graph/layout.js` | Layered (Sugiyama style), tidy tree, mind map, grid; worker above 1,200 nodes |
 | Graph analysis | `graph/analysis.js` | Iterative Tarjan SCC, BFS reachability and shortest path |
+| Impact and lint | `graph/impact.js`, `graph/lint.js` | Downstream and upstream by hop count; pure lint rules returning `{message, ids}` findings |
+| Diagram diff | `diff.js` | Pairs elements by id, then by unique type and label; classifies added, removed, moved, restyled, relabelled, reconnected, other |
+| Architecture text | `src/formats/architecture.js` | Line-based format (docs/format.md); import lays out each container separately, then places it as one box in its parent |
+| Pan scrolling | `render/renderer.js` | Camera-only frames shift the last frame by whole device pixels through a back buffer and repaint only the exposed strips |
 | Text | `render/text-layout.js` | Measured word wrap with per-font caches; level of detail below 3.5 px |
 | Storage | `storage/*` | Atomic snapshots, saveSeq conflict check (ADR 0006) |
 
 ## When not to optimize
 
-Every optimization in the code answered a measured problem (docs/performance.md): the routing fast path and typed-array search, deferred route refinement, Path2D caching, and level of detail. Dirty rectangles, tiling, worker or WebGL rendering were not added because measurements did not call for them.
+Every optimization in the code answered a measured problem (docs/performance.md): the routing fast path and typed-array search, deferred route refinement, Path2D caching, level of detail, and pan scrolling with connector culling. Dirty rectangles for edits, tiling, worker or WebGL rendering were not added because measurements did not call for them.
