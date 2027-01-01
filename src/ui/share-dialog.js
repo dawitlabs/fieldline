@@ -168,7 +168,7 @@ export function openShareDialog(app) {
     hostedBody.replaceChildren(
       hostedBody.firstChild,
       h("p", { class: "small muted" }, "Send the board file instead. Anyone can open it in Fieldline with Import."),
-      h("div", { class: "share-actions" }, h("button", { class: "btn btn-primary", type: "button", onclick: () => app.downloadBoard() }, icon("export", "icon-s"), "Download the board file")),
+      h("div", { class: "share-actions" }, h("button", { class: "btn btn-primary", type: "button", onclick: () => app.downloadBoard() }, icon("import", "icon-s"), "Download the board file")),
     );
   }
 

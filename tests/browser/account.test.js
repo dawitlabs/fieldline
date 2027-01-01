@@ -34,7 +34,8 @@ describe("accounts (stubbed API)", () => {
       assert.equal(await page.locator('input[type="email"]').count(), 0, "no email anywhere");
       await page.getByLabel("Username").fill("Grace");
       assert.equal(await page.getByLabel("Username").inputValue(), "grace", "usernames are lowercase");
-      await page.getByLabel("Password", { exact: true }).fill("fourteen chars");
+      // Typed, not filled: browsers apply minlength only to values the user edited.
+      await page.getByLabel("Password", { exact: true }).pressSequentially("fourteen chars");
       await submit(page, "Create account");
       assert.equal(await page.getByLabel("Password", { exact: true }).evaluate((el) => el.validity.tooShort), true);
       await page.getByLabel("Username").fill("g!");
@@ -127,6 +128,8 @@ describe("accounts (stubbed API)", () => {
       await page.locator(".toast", { hasText: "Password changed. Signed in as ada. You have 9 recovery codes left" }).waitFor();
       assert.equal(user.password, "a brand new long password");
       assert.equal(await ed(page, () => window.fieldline.prefs.account), "ada");
+      await page.waitForFunction(() => ["library", "welcome", "editor"].includes(document.getElementById("app").dataset.view) && (document.querySelector(".fl-editor, .library-view, .welcome")));
+      await page.waitForTimeout(300);
 
       await route(page, "/recover");
       await page.getByLabel("Username").fill("ada");
@@ -154,7 +157,7 @@ describe("accounts (stubbed API)", () => {
       assert.equal(await page.locator("h1").count(), 1);
       await page.screenshot({ path: evidencePath("account-page.png"), fullPage: true });
 
-      await page.locator(".account-list li", { hasText: "Firefox on Android" }).getByRole("button", { name: "Sign out" }).click();
+      await page.locator(".account-list li", { hasText: "Firefox on Android" }).getByRole("button", { name: "End session on Firefox on Android" }).click();
       await page.locator(".toast", { hasText: "That session was signed out." }).waitFor();
       assert.equal(user.sessions.length, 1);
       user.sessions.push({ id: "other", createdAt: "2026-12-29T10:00:00.000Z", lastSeenAt: "2026-12-29T10:00:00.000Z", userAgent: "Safari on macOS" });

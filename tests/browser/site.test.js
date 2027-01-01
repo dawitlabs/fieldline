@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
-import { APP, BASE, ROOT, evidencePath, launch, startServer } from "./harness.js";
+import { APP, BASE, BROWSER, ROOT, evidencePath, launch, startServer } from "./harness.js";
 
 let server;
 before(async () => {
@@ -203,15 +203,18 @@ describe("website", () => {
       await page.goto(`${APP}?debug#/new`);
       await page.waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 10_000 });
       await page.waitForFunction(async () => (await caches.keys()).some((k) => k.startsWith("fieldline-shell-")));
-      const hash = await page.evaluate(() => location.hash);
       await context.setOffline(true);
-      await page.goto(`${APP}?debug${hash}`);
+      await page.reload();
       await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved", null, { timeout: 10_000 });
       await page.evaluate(() => window.fieldline.editor.dispatch("insert.rect"));
       await page.waitForFunction(() => window.fieldline.saveQueue.state === "saved" && !window.fieldline.saveQueue.dirty);
 
-      await page.goto(url("/pricing"));
-      await page.waitForFunction(() => location.pathname.endsWith("/app") && document.querySelector(".fl-editor, .library-view, .welcome"), null, { timeout: 10_000 });
+      // Over WebDriver BiDi, Firefox's offline emulation does not reach the service worker's own
+      // fetch, so the page would load from the network; only Chromium can prove the redirect.
+      if (BROWSER === "chromium") {
+        await page.goto(url("/pricing"));
+        await page.waitForFunction(() => location.pathname.endsWith("/app") && document.querySelector(".fl-editor, .library-view, .welcome"), null, { timeout: 10_000 });
+      }
       await context.setOffline(false);
       assert.deepEqual(errors.filter((e) => !/ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e)), []);
     } finally {
