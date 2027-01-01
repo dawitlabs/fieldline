@@ -7,6 +7,9 @@ import { createDialog } from "./overlays.js";
  * move, Enter runs, Escape closes and returns focus. Unavailable commands are listed with the
  * reason instead of hidden, so users learn what a command needs.
  */
+/** Shown first, after recent commands, when the palette opens empty. */
+const COMMON = ["app.templates", "insert.service", "insert.rect", "app.export", "graph.inspect", "layout.layered-tb", "app.present", "app.backup-all"];
+
 export function openPalette(app, { query = "" } = {}) {
   const editor = app.editor;
   if (!editor) return;
@@ -36,9 +39,13 @@ export function openPalette(app, { query = "" } = {}) {
     let cmds = editor.commands.search(q, editor).filter((r) => r.command.palette !== false);
     if (!q) {
       const byId = new Map(cmds.map((r) => [r.command.id, r]));
-      const rec = recent.map((id) => byId.get(id)).filter(Boolean);
-      cmds = [...rec.map((r) => ({ ...r, recent: true })), ...cmds.filter((r) => !recent.includes(r.command.id))];
+      const rec = recent.map((id) => byId.get(id)).filter((r) => r && r.available === true);
+      const rest = cmds.filter((r) => !rec.includes(r));
+      const common = COMMON.map((id) => rest.find((r) => r.command.id === id && r.available === true)).filter(Boolean);
+      cmds = [...rec.map((r) => ({ ...r, recent: true })), ...common, ...rest.filter((r) => !common.includes(r))];
     }
+    // Available commands first at every rank; the sort is stable, so search and recency order holds.
+    cmds = [...cmds.filter((r) => r.available === true), ...cmds.filter((r) => r.available !== true)];
     const out = cmds.slice(0, 60).map((r) => ({ kind: "command", ...r }));
     if (q.trim().length >= 2) {
       const needle = q.trim().toLowerCase();

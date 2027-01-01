@@ -1,7 +1,7 @@
 import { registerBuiltins } from "../engine/entities/builtins.js";
 import { Registry } from "../engine/entities/registry.js";
 import { createDocumentMeta } from "../engine/state/store.js";
-import { FILE_EXTENSION, parseBackupFile, safeFileName, serializeBackup, serializeBoard } from "../formats/native.js";
+import { FILE_EXTENSION, parseBackupFile, safeFileName, serializeBoard } from "../formats/native.js";
 import { BoardRepository } from "../storage/repository.js";
 import { download, formatBytes, formatRelativeTime, h, icon, iconButton, installTooltips, pickFiles } from "./dom.js";
 import { openTemplates } from "./dialogs.js";
@@ -76,7 +76,7 @@ export function renderLibrary(app, root) {
     showMenu(
       [
         { label: "Import board file…", icon: "import", run: () => app.importBoardFromPicker() },
-        { label: "Download backup of all boards", icon: "export", run: () => backupAll() },
+        { label: "Download backup of all boards", icon: "export", run: async () => (await import("../app/app-actions.js")).backupAllBoards(app) },
         { label: "Restore from backup…", icon: "history", run: () => restoreBackup() },
         "-",
         { label: "Theme: " + ({ system: "System", light: "Light", dark: "Dark" }[app.prefs.theme]), icon: app.effectiveTheme() === "dark" ? "moon" : "sun", run: () => {
@@ -207,20 +207,6 @@ export function renderLibrary(app, root) {
       ],
       { anchor, label: "Board actions" },
     );
-  }
-
-  async function backupAll() {
-    const boards = await repo.listBoards();
-    const docs = [];
-    for (const b of boards) {
-      const loaded = await repo.loadBoard(b.id);
-      if (loaded) docs.push({ meta: loaded.doc.meta, elements: loaded.doc.elements, assets: loaded.doc.assets });
-    }
-    const library = (await repo.listLibrary()).map(({ thumbnail, ...rest }) => rest);
-    const text = await serializeBackup(docs, (id) => repo.getAssetBlob(id), library);
-    const date = new Date().toISOString().slice(0, 10);
-    download(new Blob([text], { type: "application/json" }), `fieldline-backup-${date}.json`);
-    toast(`Backup of ${docs.length} board${docs.length === 1 ? "" : "s"} downloaded (${formatBytes(text.length)}).`);
   }
 
   async function restoreBackup() {

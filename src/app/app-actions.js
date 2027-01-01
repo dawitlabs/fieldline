@@ -1,11 +1,33 @@
 import { moveElements, movingSet, txView } from "../engine/state/operations.js";
 import { translateElement } from "../engine/scene/transform.js";
 import { createDialog, promptDialog, showMenu, toast } from "../ui/overlays.js";
-import { h, pickFiles } from "../ui/dom.js";
+import { download, formatBytes, h, pickFiles } from "../ui/dom.js";
 
 /** Bodies of rarely used app commands, loaded on first use to keep startup small. */
 
 const WORKER_THRESHOLD = 1200;
+
+/** Downloads every board on this device, with images and saved components, as one restorable file. */
+export async function backupAllBoards(app) {
+  const repo = app.repo;
+  if (!repo) {
+    toast("Browser storage is unavailable, so there is nothing to back up. Download this board instead.", { tone: "danger" });
+    return;
+  }
+  await app.saveQueue?.flush();
+  const { serializeBackup } = await import("../formats/native.js");
+  const boards = await repo.listBoards();
+  const docs = [];
+  for (const b of boards) {
+    const loaded = await repo.loadBoard(b.id);
+    if (loaded) docs.push({ meta: loaded.doc.meta, elements: loaded.doc.elements, assets: loaded.doc.assets });
+  }
+  const library = (await repo.listLibrary()).map(({ thumbnail, ...rest }) => rest);
+  const text = await serializeBackup(docs, (id) => repo.getAssetBlob(id), library);
+  const date = new Date().toISOString().slice(0, 10);
+  download(new Blob([text], { type: "application/json" }), `fieldline-backup-${date}.json`);
+  toast(`Backup of ${docs.length} board${docs.length === 1 ? "" : "s"} downloaded (${formatBytes(text.length)}).`);
+}
 const importers = () => import("../ui/importers.js");
 
 export function importMermaidDialog(app) {

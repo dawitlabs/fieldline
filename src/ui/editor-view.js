@@ -67,6 +67,7 @@ export function buildEditorView(app) {
     h("span", { class: "sep" }),
     iconButton("command", "Command palette", { keys: ["Mod+K"], onclick: () => view.editor?.dispatch("app.palette") }),
     iconButton("export", "Export", { cls: "hide-mobile", keys: ["Mod+Shift+E"], onclick: () => view.editor?.dispatch("app.export") }),
+    iconButton("graph", "Graph insights", { cls: "hide-mobile", onclick: () => view.editor?.dispatch("graph.inspect") }),
     iconButton("present", "Present", { cls: "hide-mobile", keys: ["Mod+Alt+P"], onclick: () => view.editor?.dispatch("app.present") }),
     inspectorBtn,
   );
@@ -259,6 +260,7 @@ export function buildEditorView(app) {
         "-",
         { label: "Import file…", icon: "import", run: () => e.dispatch("app.import") },
         { label: "Download board file", icon: "export", run: () => app.downloadBoard() },
+        { label: "Back up all boards", icon: "export", run: () => e.dispatch("app.backup-all") },
         { label: "Export image or graph…", icon: "export", run: () => e.dispatch("app.export") },
         "-",
         { label: "Bookmarks and frames…", icon: "bookmark", run: () => e.dispatch("view.bookmarks") },
