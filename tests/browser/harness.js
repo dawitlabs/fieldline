@@ -7,6 +7,7 @@ export const ROOT = resolve(new URL("../..", import.meta.url).pathname);
 export const PORT = Number(process.env.PORT ?? 4173);
 export const BASE_PATH = process.env.BASE_PATH ?? "/";
 export const BASE = `http://127.0.0.1:${PORT}${BASE_PATH}`;
+export const APP = `${BASE}app`;
 export const EVIDENCE = join(ROOT, "test-results");
 
 const CHROMIUM = process.env.CHROMIUM_PATH ?? ["/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome"].find((p) => existsSync(p));
@@ -83,7 +84,7 @@ export function evidencePath(name) {
 
 /** Opens a fresh board and waits for the editor. */
 export async function openNewBoard(page) {
-  await page.goto(`${BASE}#/new`);
+  await page.goto(`${APP}#/new`);
   await page.waitForSelector(".fl-editor canvas");
   await page.waitForFunction(() => document.querySelector(".save-state")?.dataset.state === "saved");
   await page.waitForTimeout(100);

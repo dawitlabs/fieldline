@@ -1,6 +1,6 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { BASE, ROOT, launch, startServer } from "../tests/browser/harness.js";
+import { APP, ROOT, launch, startServer } from "../tests/browser/harness.js";
 
 /**
  * Captures the landing page screenshots in site/img from the real app (development only).
@@ -18,7 +18,7 @@ async function shoot(name, template, prepare) {
 async function shootScheme(name, template, prepare, colorScheme) {
   const { browser, page, errors } = await launch({ viewport, colorScheme });
   try {
-    await page.goto(`${BASE}?debug#/new`);
+    await page.goto(`${APP}?debug#/new`);
     await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved");
     await page.evaluate(async (id) => {
       const { TEMPLATES } = await import("./src/app/templates.js");
@@ -53,7 +53,7 @@ try {
   });
   await shoot("library.png", "architecture", async (page) => {
     await page.waitForFunction(() => window.fieldline.saveQueue.state === "saved" && !window.fieldline.saveQueue.dirty);
-    await page.goto(`${BASE}?debug#/library`);
+    await page.goto(`${APP}?debug#/library`);
     await page.waitForSelector(".board-card img", { timeout: 8000 }).catch(() => {});
   });
   await shoot("present.png", "brainstorm", async (page) => {

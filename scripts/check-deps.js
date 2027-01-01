@@ -26,7 +26,7 @@ async function walk(dir) {
   return out;
 }
 
-const shipped = [...(await walk("src")), "sw.js", "index.html", ...(await walk("examples")), ...(await walk("site"))];
+const shipped = [...(await walk("src")), "sw.js", "app.html", ...(await walk("examples")), ...(await walk("site"))];
 const importRe = /(?:^|[\s;])(?:import|export)\s[^'"]*?from\s*["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)|^\s*import\s*["']([^"']+)["']/gm;
 for (const file of shipped) {
   const text = await readFile(join(root, file), "utf8");

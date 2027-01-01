@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
-import { BASE, drag, evidencePath, launch, startServer } from "./harness.js";
+import { APP, BASE, drag, evidencePath, launch, startServer } from "./harness.js";
 
 let server;
 before(async () => {
@@ -12,7 +12,7 @@ const ed = (page, fn, arg) => page.evaluate(fn, arg);
 
 async function fresh(opts = {}) {
   const s = await launch(opts);
-  await s.page.goto(`${BASE}?debug#/new`);
+  await s.page.goto(`${APP}?debug#/new`);
   await s.page.waitForSelector(".fl-editor canvas");
   await s.page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved");
   return s;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { after, before, describe, it } from "node:test";
-import { BASE, evidencePath, launch, startServer } from "./harness.js";
+import { APP, BASE, evidencePath, launch, startServer } from "./harness.js";
 
 let server;
 before(async () => {
@@ -9,7 +9,7 @@ before(async () => {
 after(() => server?.kill());
 
 async function openTemplate(page, id) {
-  await page.goto(`${BASE}?debug#/new`);
+  await page.goto(`${APP}?debug#/new`);
   await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved");
   await page.evaluate(async (id) => {
     const { TEMPLATES } = await import("./src/app/templates.js");
@@ -57,7 +57,7 @@ describe("accessibility", () => {
         await page.keyboard.press("Escape");
         await page.waitForFunction(() => !document.querySelector("dialog[open]"));
       }
-      await page.goto(`${BASE}?debug#/library`);
+      await page.goto(`${APP}?debug#/library`);
       await page.waitForSelector(".board-card");
       assert.deepEqual(await unnamedControls(page), [], "library");
       assert.deepEqual(errors, []);
@@ -70,7 +70,7 @@ describe("accessibility", () => {
     for (const colorScheme of ["light", "dark"]) {
       const { browser, page } = await launch({ colorScheme });
       try {
-        await page.goto(`${BASE}#/library`);
+        await page.goto(`${APP}#/library`);
         await page.waitForSelector(".library-view");
         const ratios = await page.evaluate(() => {
           const read = (css) => {
@@ -244,7 +244,7 @@ describe("viewport matrix", () => {
         });
         assert.ok(inspector, "properties panel fits the viewport");
         await page.screenshot({ path: evidencePath(`viewport-inspector-${width}x${height}.png`) });
-        await page.goto(`${BASE}?debug#/library`);
+        await page.goto(`${APP}?debug#/library`);
         await page.waitForSelector(".board-card");
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, "library has no horizontal overflow");
         await page.screenshot({ path: evidencePath(`viewport-library-${width}x${height}.png`) });

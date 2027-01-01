@@ -50,7 +50,7 @@ const kib = (n) => `${(n / 1024).toFixed(1)} KiB`;
 const js = await reachable("src/main.js");
 const lazyWorker = ["src/workers/layout-worker.js"];
 const css = (await readdir(join(root, "styles"))).map((f) => `styles/${f}`);
-const other = ["index.html", "sw.js", "sw-manifest.js", "manifest.webmanifest"];
+const other = ["app.html", "sw.js", "sw-manifest.js", "manifest.webmanifest"];
 for (const f of other) await stat(join(root, f));
 
 const rows = [

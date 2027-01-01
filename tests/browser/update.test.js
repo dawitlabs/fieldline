@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { after, before, beforeEach, describe, it } from "node:test";
-import { BASE, EVIDENCE, ROOT, evidencePath, launch, startServer } from "./harness.js";
+import { APP, BASE, EVIDENCE, ROOT, evidencePath, launch, startServer } from "./harness.js";
 
 const overrides = join(EVIDENCE, `sw-override-${process.pid}`);
 let server;
@@ -19,7 +19,7 @@ beforeEach(() => rm(join(overrides, "sw.js"), { force: true }));
 const ed = (page, fn, arg) => page.evaluate(fn, arg);
 
 async function open(page, hash = "#/new") {
-  await page.goto(`${BASE}?debug${hash}`);
+  await page.goto(`${APP}?debug${hash}`);
   await page.waitForFunction(() => window.fieldline?.editor && window.fieldline.saveQueue?.state === "saved", null, { timeout: 8000 });
 }
 

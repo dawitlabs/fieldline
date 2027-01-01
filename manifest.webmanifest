@@ -2,7 +2,7 @@
   "name": "Fieldline",
   "short_name": "Fieldline",
   "description": "A private, local-first canvas for diagrams and system design.",
-  "start_url": "./",
+  "start_url": "./app",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f7f5f0",
@@ -13,6 +13,6 @@
     { "src": "public/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ],
   "file_handlers": [
-    { "action": "./", "accept": { "application/json": [".fieldline.json"] } }
+    { "action": "./app", "accept": { "application/json": [".fieldline.json"] } }
   ]
 }
