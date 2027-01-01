@@ -29,6 +29,7 @@
 <link rel="stylesheet" href="/styles/engine.css">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/boot.js"></script>
+<script type="module" src="/site/count.js"></script>
 <script type="module" src="/site/main.js"></script>
 </head>
 <body>
@@ -105,7 +106,7 @@
       </div>
       <div class="fact">
         <p class="fact-value">Offline</p>
-        <p class="fact-label">after the first visit. Boards save to this browser as you work, and nothing is sent to a server unless you create a hosted share link.</p>
+        <p class="fact-label">after the first visit. Boards save to this browser as you work, and no board is sent to a server unless you create a hosted share link.</p>
       </div>
       <div class="fact">
         <p class="fact-value">147 KiB</p>
@@ -246,7 +247,7 @@ editor.subscribe(<span class="s">"change"</span>, ({ revision }) =&gt; save(revi
     <div class="wrap privacy">
       <h2 id="privacy-title" class="section-title">Your boards stay with you</h2>
       <div class="privacy-grid">
-        <p><strong>No tracking, no email.</strong> The editor makes no requests outside its own site: no analytics, fonts, CDNs or telemetry, and a test fails the build if it ever does. Accounts are optional and ask only for a username and a password.</p>
+        <p><strong>No tracking, no email.</strong> The editor makes no requests outside its own site: no third-party analytics, fonts or CDNs, and a test fails the build if it ever does. Visits are counted only as anonymous daily totals, with no cookies, no IP address and no data about you, and not at all under Do Not Track or Global Privacy Control. Accounts are optional and ask only for a username and a password.</p>
         <p><strong>Stored where you are.</strong> Boards live in this browser's storage until you export them. Clearing site data deletes them, so download a backup from the board menu when it matters.</p>
         <p><strong>Shared only when you say so.</strong> A share link carries a view-only copy of one board inside the link itself, so it is never uploaded. Larger boards can get a hosted link with a free account; that one board is uploaded when you create it, and you can revoke it at any time.</p>
       </div>

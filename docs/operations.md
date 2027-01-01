@@ -47,6 +47,7 @@ Every log line of a failed request carries the `requestId` returned to the clien
 - `Sec-GPC: 1` or `DNT: 1`: answered `204` and dropped before anything is stored, including the rate-limit key.
 - Rate limit: 120 per IP per minute. The key is an HMAC of the IP with `FIELDLINE_SECRET`.
 - Anything outside the allow-list gets `400 invalid_field`; bodies over 1 KB get `413`.
+- Sent from: every website page (`page_view`, `site/count.js`, added by the page template in `scripts/build-site.js`), `src/main.js` (`editor_open` once per editor load), the sign-up form (`signup` after the account is created) and the share dialog (`share_created` after a hosted link is created). `src/main.js` also starts the error reporter with the `sw-manifest.js` version as the release; `app.html` loads `sw-manifest.js` for that. All of it is checked end to end in `tests/api/ops-client.test.ts`.
 - The client sends with `navigator.sendBeacon` and a Blob typed `application/json`. That type makes it a same-origin CORS request, so the browser sends the real `Origin` and the server keeps one CSRF rule for every POST (see gotchas). It skips localhost, `file:` pages, Do Not Track and Global Privacy Control, never throws and never logs to the console. Verified in Chromium (`tests/api/ops-client.test.ts`) and by hand in Firefox.
 
 `pnpm counts` prints the last 14 days (`--days 30` for more) from `DATABASE_URL_UNPOOLED` or `DATABASE_URL`, read-only. Use the development environment file: `vercel env pull .env.local --environment=development --scope dawit7` in the main checkout.

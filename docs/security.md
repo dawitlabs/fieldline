@@ -29,7 +29,7 @@ Defined in `src/engine/state/schema.js` (`LIMITS`): 200,000 elements per board, 
 
 ## Network behaviour
 
-The editor makes no requests outside its own origin while you work: no analytics, fonts, CDNs or telemetry. Same-origin `api/` requests happen only after the user opens the account pages or asks for a hosted link; the service worker never caches them. The browser journey test records every request and fails on any cross-origin URL. The service worker only fetches the app's own static files.
+The editor makes no requests outside its own origin while you work: no third-party analytics, fonts or CDNs. The only automatic same-origin requests are anonymous daily counts (`POST /api/count`) and redacted error reports (`POST /api/errors`), both skipped under Do Not Track and Global Privacy Control ([operations.md](operations.md)). Other `api/` requests happen only after the user opens the account pages, a cloud board or asks for a hosted link; the service worker never caches them. The browser journey test records every request and fails on any cross-origin URL. The service worker only fetches the app's own static files.
 
 ## Content Security Policy
 

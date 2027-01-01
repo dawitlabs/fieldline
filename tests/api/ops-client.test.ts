@@ -23,6 +23,10 @@ import { startErrorReporting } from "/src/app/error-report.js";
 window.fieldlineProbe = { count, startErrorReporting };
 document.title = "ready";`;
 
+// The real editor and a real website page, served the way vercel.json rewrites them.
+const REAL_FILES: Record<string, string> = { "/app.html": "app.html", "/sw-manifest.js": "sw-manifest.js", "/sw.js": "sw.js", "/manifest.webmanifest": "manifest.webmanifest", "/privacy": "site/privacy.html" };
+const TYPES: Record<string, string> = { html: "text/html", js: "text/javascript", css: "text/css", svg: "image/svg+xml", png: "image/png", webmanifest: "application/manifest+json" };
+
 type Seen = { path: string; origin: string | undefined; type: string | undefined; body: Record<string, unknown>; status: number };
 
 // Only the rate-limit upsert and the count upsert run; both succeed with a row that allows the request.
@@ -56,6 +60,10 @@ describe("count and error clients in a real browser", { skip: CHROMIUM ? false :
       if (path === "/probe.js") return void res.writeHead(200, { "Content-Type": "text/javascript", ...PAGE_HEADERS }).end(PROBE);
       if (/^\/src\/app\/[a-z-]+\.js$/.test(path)) {
         return void res.writeHead(200, { "Content-Type": "text/javascript", ...PAGE_HEADERS }).end(await readFile(new URL(`.${path}`, ROOT)));
+      }
+      const real = REAL_FILES[path] ?? (/^\/(src|styles|public|site)\/[\w./-]+$/.test(path) && !path.includes("..") ? path.slice(1) : null);
+      if (real && existsSync(new URL(real, ROOT))) {
+        return void res.writeHead(200, { "Content-Type": TYPES[real.split(".").pop() ?? ""] ?? "application/octet-stream", ...PAGE_HEADERS }).end(await readFile(new URL(real, ROOT)));
       }
       res.writeHead(path === "/favicon.ico" ? 204 : 404).end();
     });
@@ -116,6 +124,30 @@ describe("count and error clients in a real browser", { skip: CHROMIUM ? false :
     }
     assert.ok(seen.some((r) => String(r.body.message).includes("thrown")));
     assert.ok(seen.some((r) => String(r.body.message).startsWith("TypeError: rejected")));
+    await context.close();
+  });
+
+  it("the real editor counts editor_open and reports errors with the service worker release; website pages count page_view", async () => {
+    seen.length = 0;
+    const release = (await readFile(new URL("sw-manifest.js", ROOT), "utf8")).match(/FIELDLINE_VERSION = "([^"]+)"/)?.[1];
+    assert.ok(release);
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await page.goto(`${ORIGIN}/app.html`);
+    await settle(() => seen.some((r) => r.path === "/api/count"));
+    assert.deepEqual(seen.filter((r) => r.path === "/api/count").map((r) => [r.body, r.status]), [[{ event: "editor_open", page: "/app" }, 204]]);
+    await page.waitForFunction(() => document.getElementById("app")?.dataset.view !== "loading");
+    await page.evaluate(() => setTimeout(() => { throw new Error("wired up"); }));
+    await settle(() => seen.some((r) => r.path === "/api/errors"));
+    const report = seen.find((r) => r.path === "/api/errors");
+    assert.equal(report?.body.release, release);
+    assert.equal(report?.body.page, "/app");
+    assert.equal(report?.status, 204);
+
+    seen.length = 0;
+    await page.goto(`${ORIGIN}/privacy`);
+    await settle(() => seen.length > 0);
+    assert.deepEqual(seen.map((r) => [r.path, r.body, r.status]), [["/api/count", { event: "page_view", page: "/privacy" }, 204]]);
     await context.close();
   });
 

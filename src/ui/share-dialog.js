@@ -1,4 +1,5 @@
 import { api, ApiError, errorText } from "../app/api.js";
+import { count } from "../app/count.js";
 import { encodeBoard, MAX_LINK_CHARS } from "../app/share-link.js";
 import { formatBytes, formatRelativeTime, h, icon } from "./dom.js";
 import { confirmDialog, createDialog, toast } from "./overlays.js";
@@ -183,6 +184,7 @@ export function openShareDialog(app) {
       create.textContent = "Uploading this board…";
       try {
         const res = await api("shares", { method: "POST", body: { title: title(), document: editor.getSnapshot() } });
+        count("share_created");
         const link = { id: res.id, url: appUrl(`/s/${res.token}`), createdAt: Date.now(), updatedAt: Date.now(), expiresAt: res.expiresAt ?? null };
         await remember(link);
         renderExisting(link);

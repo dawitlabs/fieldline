@@ -1,4 +1,5 @@
 import { api, ApiError, errorText } from "../app/api.js";
+import { count } from "../app/count.js";
 import { download, formatRelativeTime, h, icon } from "./dom.js";
 import { confirmDialog, toast } from "./overlays.js";
 
@@ -131,6 +132,7 @@ function renderSignUp(app, root, params) {
         onSubmit: async ({ showError }) => {
           try {
             const res = await api("auth/signup", { method: "POST", body: { username: user.input.value, password: pass.input.value } });
+            count("signup");
             const username = typeof res?.username === "string" ? res.username : user.input.value;
             app.setPref("account", username);
             showCodes(app, root, params, username, Array.isArray(res?.recoveryCodes) ? res.recoveryCodes.map(String) : []);

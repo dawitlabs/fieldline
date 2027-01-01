@@ -9,12 +9,12 @@
 <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1d21" media="(prefers-color-scheme: dark)">
 <title>Privacy · Fieldline</title>
-<meta name="description" content="What Fieldline stores and where. Boards stay on your device, no email or personal details are collected, and there is no analytics or tracking. Optional accounts store a username, a password hash and session records.">
+<meta name="description" content="What Fieldline stores and where. Boards stay on your device, no email or personal details are collected, and visits are counted only as anonymous daily totals. Optional accounts store a username, a password hash and session records.">
 <link rel="canonical" href="https://fieldline.dawit.lol/privacy">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Fieldline">
 <meta property="og:title" content="Privacy · Fieldline">
-<meta property="og:description" content="What Fieldline stores and where. Boards stay on your device, no email or personal details are collected, and there is no analytics or tracking. Optional accounts store a username, a password hash and session records.">
+<meta property="og:description" content="What Fieldline stores and where. Boards stay on your device, no email or personal details are collected, and visits are counted only as anonymous daily totals. Optional accounts store a username, a password hash and session records.">
 <meta property="og:url" content="https://fieldline.dawit.lol/privacy">
 <meta property="og:image" content="https://fieldline.dawit.lol/site/img/og/privacy.png">
 <meta property="og:image:width" content="1200">
@@ -22,12 +22,13 @@
 <meta property="og:image:alt" content="Fieldline (beta): Privacy, with a diagram drawn in the editor.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Privacy · Fieldline">
-<meta name="twitter:description" content="What Fieldline stores and where. Boards stay on your device, no email or personal details are collected, and there is no analytics or tracking. Optional accounts store a username, a password hash and session records.">
+<meta name="twitter:description" content="What Fieldline stores and where. Boards stay on your device, no email or personal details are collected, and visits are counted only as anonymous daily totals. Optional accounts store a username, a password hash and session records.">
 <meta name="twitter:image" content="https://fieldline.dawit.lol/site/img/og/privacy.png">
 <link rel="icon" href="/public/icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles/tokens.css">
 <link rel="stylesheet" href="/site/site.css">
 <script src="/site/boot.js"></script>
+<script type="module" src="/site/count.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -68,7 +69,7 @@
     <div class="wrap">
       <p class="eyebrow">Privacy</p>
       <h1>Privacy policy</h1>
-      <p class="lede">Fieldline collects no email address and no personal details, runs no analytics and does not track you. This page describes exactly what is stored, and where.</p>
+      <p class="lede">Fieldline collects no email address and no personal details and does not track you. Visits are counted only as anonymous daily totals. This page describes exactly what is stored, and where.</p>
       <p class="muted small">Last updated 1 January 2027.</p>
     </div>
   </section>
@@ -79,7 +80,9 @@
       <ul>
         <li>Your boards are stored in your browser, on your device. Nothing is uploaded unless you create a hosted share link.</li>
         <li>Accounts are optional. An account is a username and a password. There is no email address, name or phone number.</li>
-        <li>There is no analytics, advertising, tracking or fingerprinting, and no third-party code on any page.</li>
+        <li>The only measurement is anonymous daily totals: no cookies, no IP address and no data about any person. Nothing is sent when your browser asks for Do Not Track or Global Privacy Control.</li>
+        <li>If the editor hits an unexpected error, a report with personal details removed is sent and deleted after 30 days.</li>
+        <li>There is no advertising, tracking or fingerprinting, and no third-party code on any page.</li>
       </ul>
 
       <h2>On your device</h2>
@@ -106,6 +109,13 @@
 
       <h2>If you create a hosted link</h2>
       <p>The server stores the board you chose to share, without image data, its title, its size and number of elements, when it was created and updated, its expiry if you set one, whether you revoked it, and a hash of the link's token. Anyone with the link can view that board until you revoke it or it expires.</p>
+
+      <h2>Anonymous daily totals</h2>
+      <p>When a website page or the editor opens, and when someone creates an account or a hosted link, your browser tells the server the name of that event and the page it happened on. The server adds one to that day's total for that event and page, and stores nothing else: no cookie, no IP address, no browser description and no identifier, so a total cannot be traced to a person or linked to another total. The counts are not linked to your account, even when you are signed in.</p>
+      <p>If your browser sends Do Not Track or Global Privacy Control, nothing is sent, and the server also discards any count or error report that carries either signal. To stop abuse, the server keeps a one-way hash of the network address for a rate limit and deletes it in the first cleanup after ten minutes.</p>
+
+      <h2>Error reports</h2>
+      <p>If the editor hits an unexpected error, it sends the error message, where in Fieldline's own code it happened, the page and the app version. Before anything is stored, the server removes query strings and link fragments from addresses (including share links), tokens, recovery codes, email addresses and file paths on your computer. Reports are deleted after 30 days, and at most five are sent per page load.</p>
 
       <h2>Security records</h2>
       <p>To stop abuse, the server keeps short-lived counters of attempts per network address and per username, and a record of security events such as failed sign-ins. Security events store a one-way hash of the network address, not the address. Server logs record the route, status and timing of requests, and never contain passwords, tokens, board contents or request bodies.</p>

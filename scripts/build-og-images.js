@@ -26,7 +26,7 @@ const PAGES = [
   ["/security", "Secure by keeping less.", "Boards stay on your device. Accounts need no email.", "architecture"],
   ["/about", "A diagram editor that understands systems.", "Built from scratch in HTML, CSS and JavaScript.", "mindmap"],
   ["/changelog", "Changelog", "What changed, release by release.", "timeline"],
-  ["/privacy", "Privacy policy", "No email, no analytics, no tracking.", "brainstorm"],
+  ["/privacy", "Privacy policy", "No email, no tracking, only anonymous totals.", "brainstorm"],
   ["/terms", "Terms of use", "Short beta terms in plain language.", "wireframe"],
   ["/docs", "Documentation", "Boards, connectors, layouts, sharing and accounts.", "flowchart"],
   ["/docs/file-format", "File format", "Plain, documented JSON with versioned schemas.", "architecture"],

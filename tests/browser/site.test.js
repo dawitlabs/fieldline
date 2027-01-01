@@ -19,8 +19,14 @@ describe("website", () => {
   it("every page loads with one h1, a description, Open Graph tags and no outside requests", { timeout: 120_000 }, async () => {
     assert.ok(templateSlugs.length >= 8, "one page per template");
     const { browser, page, errors, requests } = await launch();
+    const apiCalls = [];
+    page.on("request", (r) => {
+      const { pathname } = new URL(r.url());
+      if (pathname === "/api" || pathname.startsWith("/api/")) apiCalls.push(`${r.method()} ${pathname}`);
+    });
     try {
       for (const path of PAGES) {
+        const loadedBefore = requests.length;
         const res = await page.goto(url(path));
         assert.equal(res.status(), 200, path);
         assert.match(res.headers()["content-type"], /text\/html/, path);
@@ -47,9 +53,10 @@ describe("website", () => {
         assert.equal(info.footBeta, "Fieldline is in beta. Features may change, and boards live in your browser, so keep a backup.");
         assert.equal(info.dashes, false, `${path}: no en or em dashes`);
         assert.equal(info.unlabeledImages, 0, `${path}: every image has alt`);
+        assert.ok(requests.slice(loadedBefore).includes(`${ORIGIN}/site/count.js`), `${path}: loads the anonymous count script`);
       }
       for (const r of requests) assert.ok(r.startsWith(ORIGIN) || r.startsWith("data:") || r.startsWith("blob:"), `unexpected request ${r}`);
-      assert.equal(requests.some((r) => r.includes("/api/")), false, "the website calls no API");
+      assert.deepEqual(apiCalls.filter((call) => call !== "POST /api/count"), [], "the website calls no API but POST /api/count");
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();

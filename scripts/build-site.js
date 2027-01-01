@@ -107,6 +107,7 @@ function layout({ path, title, description, body, scripts = [], styles = [], sec
 <link rel="stylesheet" href="/styles/tokens.css">
 ${styles.map((s) => `<link rel="stylesheet" href="${s}">\n`).join("")}<link rel="stylesheet" href="/site/site.css">
 <script src="/site/boot.js"></script>
+<script type="module" src="/site/count.js"></script>
 ${scripts.map((s) => `<script type="module" src="${s}"></script>\n`).join("")}</head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

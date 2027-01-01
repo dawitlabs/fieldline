@@ -27,5 +27,8 @@ if (!required) {
   const app = new App(document.getElementById("app"));
   window.addEventListener("unhandledrejection", (e) => console.error("Fieldline: unhandled rejection", e.reason));
   app.start().catch(fatal);
+  // Dynamic imports keep both modules out of the initial size budget.
+  import("./app/error-report.js").then(({ startErrorReporting }) => startErrorReporting({ release: self.FIELDLINE_VERSION ?? "unknown" })).catch(() => {});
+  import("./app/count.js").then(({ count }) => count("editor_open")).catch(() => {});
   if (new URLSearchParams(location.search).has("debug")) window.fieldline = app;
 }

@@ -200,7 +200,7 @@ export async function openSettings(app) {
       check("reducedMotion", "Reduce motion", "Camera moves jump instead of animating. The system setting is always respected."),
     ),
     h("section", { class: "field" }, h("span", { class: "label" }, "Storage on this device"), storage, h("p", { class: "small muted" }, "Boards are kept in this browser's storage for this site. Clearing site data, private windows or a different browser start empty. Download board files or a backup from the board library to keep copies.")),
-    h("section", { class: "field" }, h("span", { class: "label" }, "About"), h("p", { class: "small muted" }, "Fieldline 1.0 release candidate. No account, no analytics and no network requests while you work.")),
+    h("section", { class: "field" }, h("span", { class: "label" }, "About"), h("p", { class: "small muted" }, "Fieldline 1.0 release candidate. No account needed, and your boards stay on this device. Only anonymous daily totals and redacted error reports are sent, and nothing under Do Not Track or Global Privacy Control.")),
   );
   const est = await BoardRepository.estimate();
   storage.textContent = app.repo
