@@ -3,66 +3,11 @@ import { afterEach, describe, it } from "node:test";
 import { signTicket } from "../../realtime/src/hmac.js";
 import { CollabSession } from "../../src/app/collab.js";
 import { createMemoryOutbox } from "../../src/app/collab-outbox.js";
-import { History } from "../../src/engine/state/history.js";
-import { createElement, moveElements } from "../../src/engine/state/operations.js";
+import { moveElements } from "../../src/engine/state/operations.js";
+import { headlessEditor } from "../support/headless-editor.js";
 import { MemoryRoom } from "../support/memory-room.js";
-import { setup } from "./helpers.js";
 
 const SECRET = "test-secret-test-secret-test-secret-0123";
-
-/** The parts of Editor the adapter uses, over a real store, scene and history. */
-function headlessEditor() {
-  const { registry, store, scene, env } = setup();
-  const history = new History(store);
-  const listeners = new Map();
-  const editor = {
-    registry,
-    store,
-    scene,
-    history,
-    readOnly: false,
-    selection: [],
-    overlayLayers: new Set(),
-    renderer: { invalidate() {} },
-    subscribe(event, fn) {
-      if (!listeners.has(event)) listeners.set(event, new Set());
-      listeners.get(event).add(fn);
-      return () => listeners.get(event).delete(fn);
-    },
-    emit(event, payload) {
-      for (const fn of listeners.get(event) ?? []) fn(payload);
-    },
-    getSnapshot: () => store.snapshot(),
-    getSelection: () => [...editor.selection],
-    setSelection(ids) {
-      editor.selection = ids;
-      editor.emit("selection", ids);
-    },
-    setReadOnly(v) {
-      editor.readOnly = v;
-    },
-    shown: (id) => store.get(id),
-    worldToScreen: (p) => p,
-    transaction(label, fn) {
-      if (editor.readOnly) return { ok: false };
-      const r = store.transact((tx) => fn(tx, env), { label, source: "edit" });
-      if (r.ok && !r.noop) history.record(r.changes, { label });
-      return r;
-    },
-    add(type, props = {}) {
-      return editor.transaction("Add", (tx) => createElement(tx, env, type, props)).value;
-    },
-    undo() {
-      const e = history.undo();
-      return Boolean(e);
-    },
-  };
-  store.subscribe((e) => {
-    scene.apply(e);
-    editor.emit("change", { changes: e.changes, reset: Boolean(e.reset), source: e.source ?? "edit" });
-  });
-  return editor;
-}
 
 const until = async (fn, ms = 3000, what = "condition") => {
   const end = Date.now() + ms;
