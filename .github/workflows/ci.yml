@@ -25,12 +25,16 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - name: Install dev tools (no runtime dependencies)
+      - name: Install server packages and dev tools
         run: pnpm install --frozen-lockfile
-      - name: Zero runtime dependencies
+      - name: Zero runtime dependencies in the editor, secret scan
         run: node scripts/check-deps.js
       - name: Unit tests
         run: node --test --test-reporter=spec "tests/unit/*.test.js"
+      - name: Server types
+        run: pnpm check:types
+      - name: API tests (database suites skip here; run them locally, see docs/server.md)
+        run: pnpm test:api
       - name: Startup size budget
         run: node scripts/size-report.js
       - name: Service worker manifest is current

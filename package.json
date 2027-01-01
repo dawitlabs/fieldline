@@ -2,7 +2,7 @@
   "name": "fieldline",
   "version": "0.1.0",
   "private": true,
-  "description": "Local-first infinite canvas and technical diagram editor in vanilla JavaScript with zero runtime dependencies.",
+  "description": "Local-first infinite canvas and technical diagram editor in vanilla JavaScript with zero runtime dependencies in the editor.",
   "type": "module",
   "scripts": {
     "serve": "node scripts/serve.js",
@@ -12,13 +12,28 @@
     "check:deps": "node scripts/check-deps.js",
     "check:size": "node scripts/size-report.js",
     "bench": "node benchmarks/run.js",
-    "ci": "node scripts/check-deps.js && node --test 'tests/unit/*.test.js' && node scripts/size-report.js"
+    "ci": "node scripts/check-deps.js && node --test 'tests/unit/*.test.js' && node scripts/size-report.js",
+    "test:api": "node --experimental-strip-types --env-file-if-exists=.env.test.local --test --test-concurrency=1 --test-reporter=spec \"tests/api/*.test.ts\"",
+    "check:types": "tsc -p tsconfig.json",
+    "db:generate": "drizzle-kit generate",
+    "db:check": "drizzle-kit check",
+    "db:migrate": "node --experimental-strip-types --env-file-if-exists=.env.local server/db/migrate.ts"
   },
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "packageManager": "pnpm@12.31.0",
   "devDependencies": {
-    "playwright-core": "1.66.1"
+    "@types/node": "22.20.0",
+    "@types/pg": "8.23.1",
+    "drizzle-kit": "0.31.11",
+    "playwright-core": "1.66.1",
+    "typescript": "6.0.3"
+  },
+  "dependencies": {
+    "@vercel/functions": "4.0.10",
+    "drizzle-orm": "0.45.4",
+    "hono": "5.0.7",
+    "pg": "8.23.1"
   }
 }
