@@ -4,6 +4,8 @@ import { pickFiles } from "../ui/dom.js";
 
 const dialogs = () => import("../ui/dialogs.js");
 const actions = () => import("./app-actions.js");
+const graphViews = () => import("../ui/graph-views.js");
+const diffView = () => import("../ui/diff-view.js");
 
 /** App-level commands: dialogs, panels, navigation, graph tools and layouts. */
 export function registerAppCommands(app) {
@@ -35,6 +37,9 @@ export function registerAppCommands(app) {
   } });
   c({ id: "app.import-mermaid", label: "Paste Mermaid flowchart…", category: "File", mutates: true, run: async () => (await actions()).importMermaidDialog(app) });
   c({ id: "app.import-graph", label: "Import graph JSON…", category: "File", mutates: true, run: async () => (await actions()).importGraphFile(app) });
+  c({ id: "app.import-architecture", label: "Import architecture text…", category: "File", aliases: ["architecture as code", "text", "dsl"], run: async () => (await import("../ui/architecture-view.js")).openArchitectureImport(app) });
+  c({ id: "app.compare-file", label: "Compare with a board file…", category: "File", aliases: ["diff", "changes"], run: async () => (await diffView()).compareWithFile(app) });
+  c({ id: "view.clear-diff", label: "Clear change highlights", category: "View", aliases: ["diff"], when: () => (app.showingDiff ? true : "No changes are highlighted"), run: async () => (await diffView()).clearDiff(app) });
   c({ id: "app.present", label: "Present frames", category: "View", aliases: ["slides", "presentation"], keys: ["Mod+Alt+P"], run: () => view().startPresentation() });
   c({ id: "app.print", label: "Print…", category: "File", aliases: ["pdf", "paper"], keys: ["Mod+P"], run: async (e, args) => (await actions()).printBoard(app, args) });
   c({ id: "app.settings", label: "Settings", category: "App", aliases: ["preferences", "theme"], keys: ["Mod+,"], run: async () => (await dialogs()).openSettings(app) });
@@ -73,6 +78,8 @@ export function registerAppCommands(app) {
   const needsNode = (e) => (e.getSelectedElements().some((x) => e.registry.get(x.type)?.bindable) ? true : "Select a shape first");
   c({ id: "graph.highlight-downstream", label: "Select downstream", category: "Diagram", aliases: ["dependents"], when: needsNode, run: highlight("out") });
   c({ id: "graph.highlight-upstream", label: "Select upstream", category: "Diagram", aliases: ["dependencies"], when: needsNode, run: highlight("in") });
+  c({ id: "graph.impact", label: "Impact analysis", category: "Diagram", aliases: ["dependents", "dependencies", "blast radius"], when: needsNode, run: async () => (await graphViews()).openImpact(app) });
+  c({ id: "graph.lint", label: "Check architecture", category: "Diagram", aliases: ["lint", "rules", "problems", "validate"], run: async () => (await graphViews()).openLint(app) });
   c({ id: "graph.copy-mermaid", label: "Copy as Mermaid", category: "Diagram", run: async (e) => {
     const m = await e.export("mermaid");
     try {

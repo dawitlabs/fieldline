@@ -162,6 +162,8 @@ export function drawOverlay(ctx, editor) {
     if (el) strokeElementOutline(ctx, editor, el, t.bindTarget, 2);
   }
 
+  for (const layer of editor.overlayLayers) layer(ctx, editor);
+
   const layout = handleLayout(editor);
   const sel = editor.getSelectedElements();
   if (sel.length > 1 || layout.kind === "multi") {
@@ -337,7 +339,7 @@ function polyline(ctx, pts) {
   pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
 }
 
-function strokeElementOutline(ctx, editor, el, color, width, thin = false) {
+export function strokeElementOutline(ctx, editor, el, color, width, thin = false) {
   const S = (p) => worldToScreen(editor.camera, p);
   ctx.strokeStyle = color;
   ctx.lineWidth = width;

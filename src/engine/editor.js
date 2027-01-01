@@ -103,6 +103,8 @@ export class Editor {
     this.toolId = "select";
     this.preview = null;
     this.overlayState = {};
+    /** Extra overlay painters (ctx, editor) that survive gestures, such as diff highlights. */
+    this.overlayLayers = new Set();
     this.defaultStyle = { ...(options.defaultStyle ?? {}) };
     this.disposed = false;
     this.#listeners = new Map();
@@ -873,6 +875,7 @@ export class Editor {
     this.#unsubStore();
     this.#unsubHistory();
     this.#listeners.clear();
+    this.overlayLayers.clear();
     this.root.remove();
     this.disposed = true;
   }

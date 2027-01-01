@@ -310,9 +310,10 @@ export function parseArchitecture(text, { types }) {
 /**
  * Builds a board from a model, laid out with the layered layout: every container is laid out on
  * its own and then placed as one box in its parent's layout, so containers never overlap.
+ * @param {{background?: string, nodeStyle?: object, lineStyle?: object}} [options]  colors for the current theme
  * @returns {{doc: {meta, elements, assets}, warnings: string[]}}
  */
-export function architectureToDocument(model, registry = registerBuiltins(new Registry()), { background = "#ffffff" } = {}) {
+export function architectureToDocument(model, registry = registerBuiltins(new Registry()), { background = "#ffffff", nodeStyle = {}, lineStyle = {} } = {}) {
   const warnings = [];
   const byId = new Map(model.nodes.map((n) => [n.id, n]));
   const members = new Map();
@@ -378,7 +379,9 @@ export function architectureToDocument(model, registry = registerBuiltins(new Re
         const x = ox + p.x;
         const y = oy + p.y;
         const meta = { tech: n.tech, ...(n.kind ? { kind: n.kind } : {}) };
-        const props = { id: n.id, x, y, [labelField(n.type)]: n.label, meta, parentId };
+        // Boundaries and text keep their transparent fill; everything else takes the theme colors.
+        const style = n.type === "boundary" || n.type === "text" ? { stroke: nodeStyle.stroke, textColor: nodeStyle.textColor } : nodeStyle;
+        const props = { id: n.id, x, y, [labelField(n.type)]: n.label, meta, parentId, style: Object.fromEntries(Object.entries(style).filter(([, v]) => v !== undefined)) };
         if (n.type !== "group") Object.assign(props, size.get(n.id));
         const el = createElement(tx, env, n.type, props);
         created.set(n.id, el.id);
@@ -396,6 +399,7 @@ export function architectureToDocument(model, registry = registerBuiltins(new Re
       if (!s || !t) continue;
       createElement(tx, env, "connector", {
         text: e.label,
+        style: lineStyle,
         data: {
           route: "orthogonal",
           edgeKind: e.kind || "generic",

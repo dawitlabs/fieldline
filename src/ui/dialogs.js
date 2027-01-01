@@ -100,12 +100,17 @@ export function openExportDialog(app, { frameId = null } = {}) {
         native: "A complete Fieldline board file. Use it as a backup or to move the board to another browser. It is the only format that keeps everything.",
         graph: "Nodes and connections with their metadata as JSON. Geometry and styles are not included.",
         mermaid: "A Mermaid flowchart of the diagram's nodes and connections.",
+        architecture: "Architecture text: nodes, containers and connections as editable lines. Import it to get an auto-laid-out board back.",
         text: "A plain-text summary of every node and what it connects to.",
       };
       preview.replaceChildren(h("p", { class: "muted", style: { padding: "16px", maxWidth: "52ch", textAlign: "center" } }, descriptions[state.format]));
       if (state.format === "mermaid") {
         const m = await editor.export("mermaid");
         info.textContent = `Not included: ${m.lost.join(", ")}.${m.warnings.length ? ` ${m.warnings.join(" ")}` : ""}`;
+      }
+      if (state.format === "architecture") {
+        const a = await editor.export("architecture");
+        info.textContent = a.skipped.length ? `Not included: ${a.skipped.length} element${a.skipped.length === 1 ? "" : "s"} (drawings, images and connectors not attached at both ends), plus positions and styles.` : "Positions and styles are not included.";
       }
       if (state.format === "graph") {
         const g = await editor.export("graph");
@@ -130,6 +135,10 @@ export function openExportDialog(app, { frameId = null } = {}) {
     if (f === "mermaid") {
       const { text } = await editor.export("mermaid");
       return { blob: new Blob([text], { type: "text/plain" }), name: safeFileName(title, ".mmd"), text };
+    }
+    if (f === "architecture") {
+      const { text } = await editor.export("architecture");
+      return { blob: new Blob([text], { type: "text/plain" }), name: safeFileName(title, ".arch.txt"), text };
     }
     const text = await editor.export("graph-text");
     return { blob: new Blob([text], { type: "text/plain" }), name: safeFileName(title, ".txt"), text };
@@ -157,7 +166,7 @@ export function openExportDialog(app, { frameId = null } = {}) {
 
   const formatSeg = seg(
     "Format",
-    [["png", "PNG"], ["svg", "SVG"], ["native", "Board file"], ["graph", "Graph JSON"], ["mermaid", "Mermaid"], ["text", "Text"]],
+    [["png", "PNG"], ["svg", "SVG"], ["native", "Board file"], ["graph", "Graph JSON"], ["mermaid", "Mermaid"], ["architecture", "Architecture"], ["text", "Text"]],
     state.format,
     (v) => {
       state.format = v;
@@ -312,21 +321,8 @@ export async function openHistory(app) {
   }
   async function compare(r) {
     const rev = await app.repo.getRevision(r.key);
-    const cur = new Map(editor.getSnapshot().elements.map((e) => [e.id, e]));
-    const old = new Map(rev.doc.elements.map((e) => [e.id, e]));
-    const added = [...cur.keys()].filter((id) => !old.has(id));
-    const removed = [...old.keys()].filter((id) => !cur.has(id));
-    const changed = [...cur.keys()].filter((id) => old.has(id) && JSON.stringify(old.get(id)) !== JSON.stringify(cur.get(id)));
-    const name = (e) => (e.name || e.text || editor.registry.get(e.type)?.label || e.type).split("\n")[0].slice(0, 40);
-    const c = createDialog("Changes since this checkpoint");
-    c.body.append(
-      h("p", {}, h("span", { class: "diff-added" }, `${added.length} added`), " · ", h("span", { class: "diff-removed" }, `${removed.length} removed`), ` · ${changed.length} changed`),
-      h("ul", { class: "list-plain small" },
-        added.slice(0, 30).map((id) => h("li", {}, h("span", { class: "diff-added" }, "+ "), name(cur.get(id)))),
-        removed.slice(0, 30).map((id) => h("li", {}, h("span", { class: "diff-removed" }, "− "), name(old.get(id)))),
-        changed.slice(0, 30).map((id) => h("li", {}, "~ ", name(cur.get(id)))),
-      ),
-    );
+    d.close();
+    (await import("./diff-view.js")).openDiff(app, { before: rev.doc.elements, title: r.name ? `"${r.name}"` : "this checkpoint" });
   }
   async function restore(r) {
     if (!(await confirmDialog({ title: "Restore this checkpoint?", message: "The board will show the checkpoint's content. You can undo this, and the current version is saved as a checkpoint first.", confirm: "Restore" }))) return;
@@ -388,5 +384,8 @@ export function openGraphInsights(app) {
     h("section", { class: "field" }, h("span", { class: "label" }, `Connectors not attached at both ends (${graph.dangling.length})`), h("div", { class: "row" }, selectBtn(graph.dangling.map((c) => c.id), "Select them"))),
     h("p", { class: "small muted" }, "These are facts about the drawing. Fieldline does not infer runtime behaviour, load or security from a diagram."),
   );
+  const more = h("div", { class: "field", style: { gap: "var(--space-4)" } });
+  d.body.lastChild.before(more);
+  import("./graph-views.js").then((m) => more.append(...m.insightsSections(app, () => d.close())));
 }
 
