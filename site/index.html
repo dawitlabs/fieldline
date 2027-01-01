@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<title>Fieldline: technical diagrams that stay on your device</title>
+<meta name="description" content="Fieldline is a fast diagram editor for architecture, flows and sequences. Connectors route around shapes, layouts tidy a graph, and every board stays in your browser. No account, works offline.">
+<link rel="icon" href="../public/icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../styles/tokens.css">
+<link rel="stylesheet" href="../styles/engine.css">
+<link rel="stylesheet" href="site.css">
+<script src="theme.js"></script>
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-inner">
+    <a class="brand" href="./" aria-label="Fieldline home">
+      <img src="../public/icons/icon.svg" alt="" width="28" height="28">
+      <span>Fieldline</span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#features">Features</a>
+      <a href="#formats">Formats</a>
+      <a href="#speed">Speed</a>
+      <a href="#embed">Embed</a>
+    </nav>
+    <a class="btn btn-primary btn-small" href="../">Open the editor</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <p class="eyebrow">Diagram editor for software and systems</p>
+      <h1 id="hero-title">Draw the system. Keep the board.</h1>
+      <p class="lede">Fieldline is a fast editor for architecture, flow and sequence diagrams on an infinite canvas. Connectors route around shapes, layouts tidy a graph for you, and every board stays in your browser. No account, and it works offline.</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="../#/new">Start a board</a>
+        <a class="btn" href="#embed">Embed the engine</a>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <figure class="demo">
+        <div class="demo-bar">
+          <span class="demo-title">Web service architecture</span>
+          <span class="demo-tag">Live editor</span>
+          <div class="demo-controls">
+            <button type="button" class="btn btn-small" id="demo-undo" disabled>Undo</button>
+            <button type="button" class="btn btn-small" id="demo-fit">Fit</button>
+            <button type="button" class="btn btn-small" id="demo-reset">Reset</button>
+          </div>
+        </div>
+        <div class="demo-host" id="demo"></div>
+        <figcaption class="demo-hint">This is the real editor, not a recording. Drag a service and its connectors reroute. <span class="hint-fine">Hold Space and drag to pan, Ctrl and scroll to zoom, double-click a shape to edit its label.</span><span class="hint-touch">Pinch to zoom, drag with two fingers to pan, double-tap a shape to edit its label.</span></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="facts" aria-label="Key facts">
+    <div class="wrap facts-grid">
+      <div class="fact">
+        <p class="fact-value">0</p>
+        <p class="fact-label">runtime dependencies. HTML, CSS and JavaScript modules, with its own renderer, geometry and storage.</p>
+      </div>
+      <div class="fact">
+        <p class="fact-value">Offline</p>
+        <p class="fact-label">after the first visit. Boards save to this browser as you work, with nothing sent to a server.</p>
+      </div>
+      <div class="fact">
+        <p class="fact-value">145 KiB</p>
+        <p class="fact-label">of compressed JavaScript to start. Dialogs, exporters and importers load when you first use them.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="section" aria-labelledby="features-title">
+    <div class="wrap">
+      <h2 id="features-title" class="section-title">What it does</h2>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>Connectors that stay attached</h3>
+          <p>Lines bind to shapes and route around what sits in their way. Move a service and every connector to it follows, labels included.</p>
+          <ul class="ticks">
+            <li>Shapes for services, databases, queues, caches, gateways, clients and network boundaries</li>
+            <li>Straight, curved and right-angle routing, with bends you can drag</li>
+            <li>Snapping, alignment, grouping, frames, locking and a full outline of the board</li>
+          </ul>
+        </div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="img/connectors-dark.png"><img class="shot" src="img/connectors.png" width="1280" height="800" loading="lazy" alt="The Fieldline editor showing a web service architecture: clients, an API gateway, services, a cache, a database and a queue joined by routed connectors, with the Orders service selected and its properties open in a side panel."></picture>
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>Layouts with a preview</h3>
+          <p>Arrange a graph top to bottom, left to right, as a tree or as a mind map. You see the result before it lands, and applying it is one undo step.</p>
+          <ul class="ticks">
+            <li>Graph insights list cycles, unconnected shapes and the path between two nodes</li>
+            <li>Select everything upstream or downstream of a shape</li>
+            <li>Large graphs lay out in a background worker, so the page stays responsive</li>
+          </ul>
+        </div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="img/layout-dark.png"><img class="shot" src="img/layout.png" width="1280" height="800" loading="lazy" alt="A flowchart laid out from left to right, with a preview bar at the top offering Apply and Cancel."></picture>
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>A library with history</h3>
+          <p>Every board saves itself. Search boards by the text inside them, restore from the trash, and go back to any checkpoint.</p>
+          <ul class="ticks">
+            <li>Checkpoints every ten minutes of editing, or whenever you name one</li>
+            <li>Restoring is a single undoable step, so nothing is lost</li>
+            <li>The same board open in two tabs is handled safely, not overwritten</li>
+          </ul>
+        </div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="img/library-dark.png"><img class="shot" src="img/library.png" width="1280" height="800" loading="lazy" alt="The board library with a search field, a templates button, a new board card and board thumbnails, plus a note on how much browser storage is used."></picture>
+      </article>
+
+      <article class="feature">
+        <div class="feature-copy">
+          <h3>Present straight from the board</h3>
+          <p>Frames turn into slides in the order you set. Step through them with the arrow keys, then print the board or save it as a PDF from the browser.</p>
+          <ul class="ticks">
+            <li>Nine starting templates, from architecture to a project timeline</li>
+            <li>Light and dark themes, a command palette and keyboard shortcuts for every tool</li>
+            <li>Works with a mouse, a trackpad, touch and a stylus</li>
+          </ul>
+        </div>
+        <picture><source media="(prefers-color-scheme: dark)" srcset="img/present-dark.png"><img class="shot" src="img/present.png" width="1280" height="800" loading="lazy" alt="Presentation mode showing a frame of sticky notes titled Problems, with slide controls reading 1 of 3 at the bottom."></picture>
+      </article>
+    </div>
+  </section>
+
+  <section id="formats" class="section section-alt" aria-labelledby="formats-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="formats-title" class="section-title">Files in, files out</h2>
+        <p>The board file is plain, documented JSON. Imports are checked in full before anything changes, and an element type Fieldline does not know is kept as a placeholder instead of being dropped.</p>
+        <p class="muted">SVG import reads static shapes only. Scripts, external references and entity declarations are refused.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Supported import and export formats</caption>
+          <thead>
+            <tr><th scope="col">Format</th><th scope="col">Import</th><th scope="col">Export</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Fieldline board <code>.fieldline.json</code></th><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">PNG image</th><td>As an image</td><td>Yes, up to 16,384 px a side</td></tr>
+            <tr><th scope="row">SVG</th><td>Static shapes</td><td>Yes</td></tr>
+            <tr><th scope="row">Mermaid flowchart</th><td>Common subset</td><td>Yes</td></tr>
+            <tr><th scope="row">Graph JSON</th><td>Yes</td><td>Yes</td></tr>
+            <tr><th scope="row">Plain text outline</th><td>No</td><td>Yes</td></tr>
+            <tr><th scope="row">JPEG, WebP, GIF</th><td>As an image</td><td>No</td></tr>
+            <tr><th scope="row">Print or PDF</th><td>No</td><td>Through the browser</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="speed" class="section" aria-labelledby="speed-title">
+    <div class="wrap">
+      <h2 id="speed-title" class="section-title">Measured speed, limits included</h2>
+      <p class="section-lede">Median of three runs in headless Chromium 159 on a 2015 dual-core laptop (Intel Core i5-6300U). Drawing time is the slowest 5 percent of frames while panning. A 60 Hz frame is 16.7 ms.</p>
+      <div class="table-wrap">
+        <table class="numbers">
+          <caption class="sr-only">Benchmark results by board size</caption>
+          <thead>
+            <tr><th scope="col">Board</th><th scope="col">Load</th><th scope="col">Drawing time</th><th scope="col">Saving a move</th><th scope="col">Where it strains</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Typical diagram, 354 elements</th><td data-label="Load">76 ms</td><td data-label="Drawing time">2.6 ms</td><td data-label="Saving a move">4.1 ms</td><td data-label="Where it strains">Nowhere we measured</td></tr>
+            <tr><th scope="row">1,000 elements</th><td data-label="Load">156 ms</td><td data-label="Drawing time">3.4 ms</td><td data-label="Saving a move">5.4 ms</td><td data-label="Where it strains">Nowhere we measured</td></tr>
+            <tr><th scope="row">10,000 elements</th><td data-label="Load">383 ms</td><td data-label="Drawing time">8.3 ms</td><td data-label="Saving a move">8.3 ms</td><td data-label="Where it strains">Each autosave pauses the page for about 170 ms</td></tr>
+            <tr><th scope="row">100,000 rectangles</th><td data-label="Load">2.6 s</td><td data-label="Drawing time">49 ms zoomed out</td><td data-label="Saving a move">12.3 ms</td><td data-label="Where it strains">About 20 frames a second with everything in view</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">Not yet measured in Firefox, Safari or on phones. The full method and raw results ship with the source in <code>docs/performance.md</code>.</p>
+    </div>
+  </section>
+
+  <section id="embed" class="section section-alt" aria-labelledby="embed-title">
+    <div class="wrap split">
+      <div>
+        <h2 id="embed-title" class="section-title">Put the editor in your own page</h2>
+        <p>The engine runs without the app around it. Give it a positioned element and a document, then listen for changes. Several editors can share a page without sharing state.</p>
+        <p>Custom shapes, tools and commands are added as extensions, the same way the built-in ones are registered.</p>
+        <p class="muted small">Reference: <code>docs/api.md</code>. Working examples: <code>examples/embed</code> and <code>examples/extension</code>.</p>
+      </div>
+      <pre class="code" tabindex="0" aria-label="Embedding example"><code><span class="k">import</span> { createEditor, createDocumentMeta } <span class="k">from</span> <span class="s">"./src/engine/index.js"</span>;
+
+<span class="k">const</span> editor = createEditor(document.getElementById(<span class="s">"host"</span>), {
+  document: { meta: createDocumentMeta({ title: <span class="s">"Demo"</span> }), elements: [] },
+});
+
+editor.createElement(<span class="s">"service"</span>, { x: 0, y: 0, text: <span class="s">"API"</span> });
+editor.subscribe(<span class="s">"change"</span>, ({ revision }) =&gt; save(revision));</code></pre>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="privacy-title">
+    <div class="wrap privacy">
+      <h2 id="privacy-title" class="section-title">Your boards never leave this browser</h2>
+      <div class="privacy-grid">
+        <p><strong>No account and no tracking.</strong> The editor makes no requests outside its own site while you work: no analytics, fonts, CDNs or telemetry. A test fails the build if it ever does.</p>
+        <p><strong>Stored where you are.</strong> Boards live in this browser's storage until you export them. Clearing site data deletes them, so download a backup from the board menu when it matters.</p>
+        <p><strong>Plainly limited.</strong> Fieldline does not encrypt boards and has no cloud sync or live collaboration. To share a board, send the file.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="wrap closing-inner">
+      <h2 id="closing-title">Open a blank board and start drawing.</h2>
+      <div class="actions">
+        <a class="btn btn-primary" href="../#/new">Start a board</a>
+        <a class="btn" href="../#/library">See your boards</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <span>Fieldline is in development. Built with HTML, CSS and JavaScript, no framework.</span>
+    <a href="../docs/user-guide.md">User guide</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -24,6 +24,8 @@ No build step. Any static server works.
 node scripts/serve.js          # http://127.0.0.1:4173/
 ```
 
+The landing page is `site/index.html` (http://127.0.0.1:4173/site/). It embeds the live engine and links to the editor one level up. Its screenshots come from the real app: `node scripts/site-screenshots.js`.
+
 Requirements: a current Chromium, Firefox or Safari. Node.js 22+ only for the dev server and tests.
 
 ## Develop
