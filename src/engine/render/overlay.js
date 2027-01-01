@@ -152,6 +152,8 @@ export function drawOverlay(ctx, editor) {
   const S = (p) => worldToScreen(cam, p);
   const st = editor.overlayState;
 
+  for (const layer of editor.overlayLayers) layer(ctx, editor, { outline: (el, color, width) => strokeElementOutline(ctx, editor, el, color, width) });
+
   if (editor.hoverId && !editor.selection.includes(editor.hoverId) && !st.marquee) {
     const el = editor.shown(editor.hoverId);
     if (el) strokeElementOutline(ctx, editor, el, t.hover, 1);
