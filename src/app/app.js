@@ -558,45 +558,31 @@ export class App {
   registerServiceWorker() {
     if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
     const sw = navigator.serviceWorker;
-    let offered = null;
-    const offer = (worker, reg) => {
-      if (offered === worker) return;
-      offered = worker;
-      toast("A new version of Fieldline is ready.", {
-        timeout: 0,
-        action: {
-          label: "Reload",
-          run: async () => {
-            await this.saveQueue?.flush();
-            this.updateAccepted = true;
-            // Already active (another tab accepted it, or it replaced a worker from before 0.2.0).
-            if (reg?.waiting) reg.waiting.postMessage({ type: "skip-waiting" });
-            else location.reload();
-          },
-        },
-      });
-    };
     let hadController = Boolean(sw.controller);
-    let reloading = false;
-    // The first install also fires controllerchange (clients.claim); only an update the user
-    // accepted may reload the page, otherwise a fresh visit would lose its first edits.
+    let told = false;
+    // A new release takes over on its own and this page keeps running the release it loaded, so
+    // the toast is only a courtesy. The page never reloads itself: the first install also fires
+    // controllerchange, and a reload would lose a fresh visitor's first edits.
     sw.addEventListener("controllerchange", () => {
-      if (this.updateAccepted && !reloading) {
-        reloading = true;
-        location.reload();
-      } else if (hadController && sw.controller) offer(sw.controller, null);
-      hadController = Boolean(sw.controller);
-    });
-    sw.register("sw.js", { scope: "./" })
-      .then((reg) => {
-        if (reg.waiting && sw.controller) offer(reg.waiting, reg);
-        reg.addEventListener("updatefound", () => {
-          const worker = reg.installing;
-          worker?.addEventListener("statechange", () => {
-            if (worker.state === "installed" && sw.controller) offer(worker, reg);
-          });
+      if (hadController && !told) {
+        told = true;
+        toast("Fieldline was updated, reload to get the latest.", {
+          timeout: 0,
+          action: {
+            label: "Reload",
+            run: async () => {
+              await this.saveQueue?.flush();
+              location.reload();
+            },
+          },
         });
+      }
+      hadController = true;
+    });
+    sw.register("sw.js", { scope: "./", updateViaCache: "none" })
+      .then((reg) => {
         const check = () => reg.update().catch(() => {});
+        check();
         setInterval(check, UPDATE_CHECK_MS);
         document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && check());
       })

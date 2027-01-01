@@ -40,7 +40,7 @@ jobs:
       - name: Service worker manifest is current
         run: |
           node scripts/build-sw-manifest.js
-          git diff --exit-code sw-manifest.js
+          git diff --exit-code sw-manifest.js sw.js
       - name: Website is current
         run: |
           node scripts/build-site.js

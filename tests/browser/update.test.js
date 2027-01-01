@@ -74,16 +74,6 @@ async function controlled(page) {
 
 const shellCaches = (page) => page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith("fieldline-shell-")).sort());
 
-/** Runs an update check and resolves once the new worker is installed and waiting. */
-const installWaiting = (page) =>
-  ed(page, async () => {
-    const reg = await navigator.serviceWorker.getRegistration();
-    await reg.update();
-    const deadline = Date.now() + 10_000;
-    while (!reg.waiting && Date.now() < deadline) await new Promise((r) => setTimeout(r, 50));
-    return reg.waiting !== null;
-  });
-
 async function poll(fn, predicate, { timeout = 10_000, message = "condition" } = {}) {
   const deadline = Date.now() + timeout;
   let last;
@@ -95,42 +85,57 @@ async function poll(fn, predicate, { timeout = 10_000, message = "condition" } =
   assert.fail(`${message} not reached; last value ${JSON.stringify(last)}`);
 }
 
-const prompt = (page) => page.locator(".toast", { hasText: "A new version of Fieldline is ready." });
+const updated = (page) => page.locator(".toast", { hasText: "Fieldline was updated, reload to get the latest." });
+
+/** Marks the document and counts controller changes, to tell a switch apart from a reload. */
+const watchSwitch = (page) =>
+  ed(page, () => {
+    window.__sameDocument = true;
+    window.__controllerChanges = 0;
+    navigator.serviceWorker.addEventListener("controllerchange", () => window.__controllerChanges++);
+  });
+
+const buildId = async () => /FIELDLINE_VERSION = "([^"]+)"/.exec(await readFile(join(ROOT, "sw-manifest.js"), "utf8"))[1].slice(0, 7);
 
 describe("app updates", () => {
-  it("waits for the user, saves unsaved work, then reloads into the new version", { timeout: 60_000 }, async () => {
+  it("a new version takes over without any click; the open page keeps working from its own version and saves", { timeout: 60_000 }, async () => {
     const { browser, page, errors } = await launch();
     try {
       await open(page);
       await controlled(page);
       const hash = await page.evaluate(() => location.hash);
-      await ed(page, () => (window.__sameDocument = true));
+      await watchSwitch(page);
       const dialogs = [];
       page.on("dialog", (d) => {
         dialogs.push(d.type());
         d.accept();
       });
 
-      await publishNewWorker();
+      await publishRelease("r2");
       await ed(page, async () => (await navigator.serviceWorker.getRegistration()).update());
-      await prompt(page).waitFor({ timeout: 15_000 });
-      await page.waitForTimeout(1000);
-      assert.equal(await ed(page, () => window.__sameDocument), true, "an update never reloads on its own");
+      await poll(() => ed(page, () => window.__controllerChanges), (n) => n >= 1, { timeout: 15_000, message: "the new version activating without any click" });
+      assert.equal(await ed(page, async () => (await navigator.serviceWorker.getRegistration()).waiting), null, "nothing is left waiting");
+      assert.equal(await ed(page, () => window.__sameDocument), true, "the open page is never reloaded under the user");
+      assert.deepEqual(await releaseOf(page), { html: "base", module: "base" }, "the open page lazy-loads modules from the version it started with");
 
       await ed(page, () => {
         const e = window.fieldline.editor;
         e.dispatch("insert.service");
-        e.transaction("t", (tx) => tx.setMeta({ title: "Edited right before the update" }));
+        e.transaction("t", (tx) => tx.setMeta({ title: "Edited during the switch" }));
       });
-      assert.equal(await ed(page, () => window.fieldline.saveQueue.dirty), true, "the edit is still unsaved when Reload is pressed");
-      await page.screenshot({ path: evidencePath("update-prompt.png") });
+      await page.waitForFunction(() => window.fieldline.saveQueue.state === "saved" && !window.fieldline.saveQueue.dirty, null, { timeout: 10_000 });
+      await updated(page).waitFor({ timeout: 5000 });
+      await page.screenshot({ path: evidencePath("update-applied-toast.png") });
 
-      await Promise.all([page.waitForEvent("load", { timeout: 15_000 }), prompt(page).locator("button", { hasText: "Reload" }).click()]);
+      await ed(page, () => window.fieldline.editor.transaction("t", (tx) => tx.setMeta({ title: "Edited right before Reload" })));
+      assert.equal(await ed(page, () => window.fieldline.saveQueue.dirty), true, "the edit is still unsaved when Reload is pressed");
+      await Promise.all([page.waitForEvent("load", { timeout: 15_000 }), updated(page).locator("button", { hasText: "Reload" }).click()]);
       await open(page, hash);
-      assert.equal(await ed(page, () => window.__sameDocument), undefined, "the page reloaded");
       assert.deepEqual(dialogs, [], "the work is saved before reloading, so no leave-page prompt appears");
-      assert.equal(await ed(page, () => window.fieldline.editor.store.meta.title), "Edited right before the update");
-      assert.equal(await ed(page, () => [...window.fieldline.editor.store.elements.values()].filter((x) => x.type === "service").length), 1);
+      assert.deepEqual(await releaseOf(page), { html: "r2", module: "r2" }, "after the reload the page runs the new version, whole");
+      const doc = await ed(page, () => ({ title: window.fieldline.editor.store.meta.title, services: [...window.fieldline.editor.store.elements.values()].filter((x) => x.type === "service").length }));
+      assert.deepEqual(doc, { title: "Edited right before Reload", services: 1 });
+      await poll(() => shellCaches(page), (names) => names.length === 1 && names[0] === "fieldline-shell-r2", { message: "the previous version's cache being deleted once no page uses it" });
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();
@@ -180,27 +185,31 @@ describe("app updates", () => {
     }
   });
 
-  it("a version that finished installing before the app opened is offered at startup", { timeout: 60_000 }, async () => {
+  it("moves a user of the 0.2.0 worker to the new version with no click, keeping an open page working", { timeout: 90_000 }, async () => {
     const { browser, page, errors } = await launch();
     try {
+      await publishRelease("v020", { worker: await readFile(join(ROOT, "tests/support/sw-0.2.0.js"), "utf8") });
       await open(page);
       await controlled(page);
+      assert.deepEqual(await shellCaches(page), ["fieldline-shell-v020"], "the 0.2.0 worker is installed");
       const hash = await page.evaluate(() => location.hash);
-      await publishNewWorker();
-      assert.equal(await installWaiting(page), true, "the new version is installed and waiting");
+      await watchSwitch(page);
+
+      await rm(overrides, { recursive: true, force: true });
+      await mkdir(overrides, { recursive: true });
+      await ed(page, () => window.fieldline.editor.dispatch("insert.service"));
+      await ed(page, async () => (await navigator.serviceWorker.getRegistration()).update());
+      await poll(() => ed(page, () => window.__controllerChanges), (n) => n >= 1, { timeout: 15_000, message: "the new worker replacing 0.2.0 without any click" });
+      assert.equal(await ed(page, () => window.__sameDocument), true);
+      assert.deepEqual(await releaseOf(page), { html: "v020", module: "v020" }, "the open 0.2.0 page keeps loading its own modules");
+      await ed(page, () => window.fieldline.editor.dispatch("insert.database"));
+      await page.waitForFunction(() => window.fieldline.saveQueue.state === "saved" && !window.fieldline.saveQueue.dirty, null, { timeout: 10_000 });
 
       await page.reload();
       await open(page, hash);
-      assert.equal(await ed(page, async () => (await navigator.serviceWorker.getRegistration()).waiting !== null), true, "the new version is still waiting after the reload");
-      await prompt(page).waitFor({ timeout: 5000 });
-      await page.screenshot({ path: evidencePath("update-prompt-at-startup.png") });
-
-      const before = await ed(page, () => navigator.serviceWorker.controller.scriptURL + performance.timeOrigin);
-      await Promise.all([page.waitForEvent("load", { timeout: 15_000 }), prompt(page).locator("button", { hasText: "Reload" }).click()]);
-      await open(page, hash);
-      const after = await ed(page, async () => ({ waiting: (await navigator.serviceWorker.getRegistration()).waiting !== null, id: navigator.serviceWorker.controller.scriptURL + performance.timeOrigin }));
-      assert.equal(after.waiting, false, "Reload activated the waiting version");
-      assert.notEqual(after.id, before, "the page reloaded");
+      assert.deepEqual(await releaseOf(page), { html: "base", module: "base" }, "a plain reload gets the new version");
+      assert.deepEqual(await ed(page, () => [...window.fieldline.editor.store.elements.values()].map((x) => x.type).sort()), ["database", "service"]);
+      await poll(() => shellCaches(page), (names) => !names.includes("fieldline-shell-v020"), { message: "the 0.2.0 cache being deleted once no page uses it" });
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();
@@ -245,9 +254,10 @@ describe("app updates", () => {
       assert.deepEqual(doc, { title: "Edited during the switch", types: ["database", "service"] });
       await poll(() => shellCaches(page), (names) => !names.includes("fieldline-shell-legacy"), { message: "the 0.1.0 cache being deleted once no page uses it" });
 
+      await watchSwitch(page);
       await publishNewWorker();
-      assert.equal(await installWaiting(page), true, "after the migration, a further version waits for the user again");
-      await prompt(page).waitFor({ timeout: 5000 });
+      await ed(page, async () => (await navigator.serviceWorker.getRegistration()).update());
+      await poll(() => ed(page, () => window.__controllerChanges), (n) => n >= 1, { timeout: 15_000, message: "a further version also taking over by itself" });
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();
@@ -261,25 +271,25 @@ describe("app updates", () => {
       await controlled(page);
       const hash = await page.evaluate(() => location.hash);
       assert.deepEqual(await releaseOf(page), { html: "base", module: "base" });
+      await watchSwitch(page);
 
       await publishRelease("r2");
-      assert.equal(await installWaiting(page), true, "release r2 is installed and waiting");
+      await ed(page, async () => (await navigator.serviceWorker.getRegistration()).update());
+      await poll(() => ed(page, () => window.__controllerChanges), (n) => n >= 1, { timeout: 15_000, message: "r2 taking over" });
+      assert.deepEqual(await releaseOf(page), { html: "base", module: "base" }, "the tab that was open keeps its version, HTML and modules alike");
 
       const second = await context.newPage();
       second.on("pageerror", (e) => errors.push(String(e)));
       await open(second);
-      assert.deepEqual(await releaseOf(second), { html: "base", module: "base" }, "a tab opened while r2 waits gets the installed version, HTML and modules alike");
-
-      await Promise.all([page.waitForEvent("load", { timeout: 15_000 }), prompt(page).locator("button", { hasText: "Reload" }).click()]);
-      await open(page, hash);
-      assert.deepEqual(await releaseOf(page), { html: "r2", module: "r2" }, "after Reload the tab runs r2, whole");
-      assert.deepEqual(await releaseOf(second), { html: "base", module: "base" }, "a tab that did not reload keeps loading its own version's modules");
+      assert.deepEqual(await releaseOf(second), { html: "r2", module: "r2" }, "a tab opened after the switch runs r2, whole");
+      assert.deepEqual(await releaseOf(page), { html: "base", module: "base" }, "the old tab still loads its own version's modules");
       assert.equal((await shellCaches(page)).length, 2, "the previous version's cache is kept while a tab still uses it");
 
-      await second.close();
       await page.reload();
       await open(page, hash);
+      assert.deepEqual(await releaseOf(page), { html: "r2", module: "r2" });
       await poll(() => shellCaches(page), (names) => names.length === 1 && names[0] === "fieldline-shell-r2", { message: "only r2's cache remaining once no tab uses the old one" });
+      await second.close();
       assert.deepEqual(errors, []);
     } finally {
       await browser.close();
@@ -300,6 +310,7 @@ describe("app updates", () => {
       await page.clock.install();
       await open(page);
       await controlled(page);
+      assert.equal(await ed(page, async () => (await navigator.serviceWorker.getRegistration()).updateViaCache), "none", "update checks bypass the HTTP cache, imported scripts included");
       const checks = () => ed(page, () => window.__updateChecks);
       const start = await checks();
 
@@ -323,7 +334,7 @@ describe("app updates", () => {
     }
   });
 
-  it("shows What's new once after moving to a new version, and shows the version in Settings and Help", { timeout: 60_000 }, async () => {
+  it("shows What's new once per version, and the version with its build in Settings, Help and the account screens", { timeout: 60_000 }, async () => {
     const { APP_VERSION } = await import("../../src/app/version.js");
     const { browser, page, errors } = await launch();
     try {
@@ -358,12 +369,16 @@ describe("app updates", () => {
       await page.keyboard.press("Escape");
       assert.equal(await panel.count(), 0);
 
+      const label = `Version ${APP_VERSION} (build ${await buildId()})`;
       await ed(page, () => window.fieldline.editor.dispatch("app.settings"));
-      await page.locator("dialog", { hasText: "Settings" }).getByText(`Fieldline ${APP_VERSION}`).waitFor({ timeout: 5000 });
+      await page.locator("dialog", { hasText: "Settings" }).getByText(label).waitFor({ timeout: 5000 });
       await page.keyboard.press("Escape");
       await ed(page, () => window.fieldline.editor.dispatch("app.shortcuts"));
-      await page.locator("dialog", { hasText: "Keyboard shortcuts" }).getByText(`Fieldline ${APP_VERSION}`).waitFor({ timeout: 5000 });
-      assert.deepEqual(errors, []);
+      await page.locator("dialog", { hasText: "Keyboard shortcuts" }).getByText(label).waitFor({ timeout: 5000 });
+      await page.keyboard.press("Escape");
+      await page.goto(`${APP}?debug#/signin`);
+      await page.locator(".auth-view").getByText(label).waitFor({ timeout: 5000 });
+      assert.deepEqual(errors.filter((e) => !/Failed to load resource/.test(e)), []);
     } finally {
       await browser.close();
     }

@@ -21,7 +21,7 @@ node scripts/size-report.js                      # startup JavaScript budget (15
 node benchmarks/run.js S1                        # performance scenario (see docs/performance.md)
 ```
 
-Set `CHROMIUM_PATH` if Chromium is not at `/usr/bin/chromium`. After changing shipped files, run `node scripts/build-sw-manifest.js`.
+Set `CHROMIUM_PATH` if Chromium is not at `/usr/bin/chromium`. After changing shipped files, run `node scripts/build-sw-manifest.js` (it rewrites `sw-manifest.js` and the BUILD line in `sw.js`).
 
 ## Rules
 
