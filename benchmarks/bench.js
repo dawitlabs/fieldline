@@ -125,5 +125,92 @@ export async function runScenario(key) {
   return result;
 }
 
-window.fieldlineBench = { runScenario, SCENARIOS };
+let live = null;
+
+/** Loads a scenario into a live editor and waits until deferred routing is done (steady state). */
+export async function prepareInteractive(key) {
+  live?.editor.dispose();
+  const host = document.getElementById("host");
+  host.replaceChildren();
+  const editor = createEditor(host, { prefs: { grid: "dots" } });
+  const doc = buildFixture(SCENARIOS[key]);
+  editor.load({ meta: doc.meta, elements: doc.elements.map((e) => normalizeElement(e, editor.registry)), assets: [] }, { fit: false });
+  while (editor.scene.pendingRefine.size) await new Promise((r) => setTimeout(r, 20));
+  const nodes = [...editor.store.elements.values()].filter((e) => e.type !== "connector" && e.type !== "frame" && e.type !== "freehand" && !e.parentId);
+  const target = nodes.reduce((best, e) => (editor.store.bindingsOf(e.id).size > (best ? editor.store.bindingsOf(best.id).size : -1) ? e : best), null);
+  editor.setCamera({ x: 0, y: 0, zoom: 1 });
+  editor.centerOn({ x: target.x + target.w / 2, y: target.y + target.h / 2 }, { animate: false });
+  await raf();
+  await raf();
+  const p = editor.worldToScreen({ x: target.x + target.w / 2, y: target.y + target.h / 2 });
+  const r = editor.root.getBoundingClientRect();
+  live = { editor, target: target.id, start: { x: target.x, y: target.y }, latencies: [] };
+  return { x: r.left + p.x, y: r.top + p.y, connectors: editor.store.bindingsOf(target.id).size, elements: editor.store.elements.size };
+}
+
+/**
+ * Input-to-paint latency: from the pointer event's timestamp to the end of the animation frame
+ * that drew it. The listener runs after the editor's own handler (bubbling on window), so its
+ * requestAnimationFrame callback runs after the editor's render in the same frame. This measures
+ * main-thread work, not display scan-out.
+ */
+export function startLatency() {
+  live.latencies = [];
+  live.onMove = (e) => {
+    const t = e.timeStamp;
+    requestAnimationFrame(() => live.latencies.push(performance.now() - t));
+  };
+  window.addEventListener("pointermove", live.onMove);
+}
+
+export function stopLatency() {
+  window.removeEventListener("pointermove", live.onMove);
+  const el = live.editor.store.get(live.target);
+  return { latencyMs: stats(live.latencies), movedBy: Math.round(Math.hypot(el.x - live.start.x, el.y - live.start.y)) };
+}
+
+/** Pans a steady-state board (routing finished) to separate drawing cost from background work. */
+export async function panSteady() {
+  const editor = live.editor;
+  editor.fit("all", { animate: false, maxZoom: 1 });
+  await raf();
+  const cam = editor.getCamera();
+  editor.setCamera({ ...cam, zoom: Math.max(cam.zoom, 1) });
+  await raf();
+  const c0 = editor.getCamera();
+  if (longTasks) longTasks = [];
+  const sparse = await frames(editor, 120, (i) => editor.setCamera({ ...c0, x: c0.x + Math.sin(i / 10) * 300, y: c0.y + Math.cos(i / 13) * 200 }));
+  return { ...sparse, longTasks: longTasks ? longTasks.length : null };
+}
+
+/**
+ * Repeated editing on one board: create, move, restyle, delete, undo, redo. Reports heap after a
+ * forced collection at checkpoints; a leak shows as steady growth between checkpoints.
+ */
+export async function runMemory(key, rounds = 4, perRound = 150) {
+  await prepareInteractive(key);
+  const editor = live.editor;
+  const heap = () => {
+    window.gc?.();
+    return +(performance.memory.usedJSHeapSize / 1048576).toFixed(2);
+  };
+  const samples = [heap()];
+  for (let r = 0; r < rounds; r++) {
+    for (let i = 0; i < perRound; i++) {
+      const el = editor.createElement("service", { x: (i % 20) * 40, y: 4000 + r * 40, text: `Temp ${i}` }).value;
+      editor.setSelection([el.id]);
+      editor.transaction("Move", (tx) => moveElements(tx, [el.id], 30, 10));
+      editor.transaction("Style", (tx) => tx.update(el.id, { style: { stroke: i % 2 ? "#e03131" : "#1971c2" } }));
+      editor.dispatch("edit.delete");
+      editor.undo();
+      editor.redo();
+      if (i % 10 === 0) await raf();
+    }
+    await new Promise((res) => setTimeout(res, 50));
+    samples.push(heap());
+  }
+  return { heapMB: samples, history: editor.history.undoStack?.length ?? null, elements: editor.store.elements.size };
+}
+
+window.fieldlineBench = { runScenario, SCENARIOS, prepareInteractive, startLatency, stopLatency, panSteady, runMemory };
 document.title = "Fieldline benchmark ready";
