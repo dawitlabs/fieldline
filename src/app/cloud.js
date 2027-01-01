@@ -6,6 +6,7 @@ import { SaveQueue } from "../storage/save-queue.js";
 import { h, icon, iconButton } from "../ui/dom.js";
 import { toast } from "../ui/overlays.js";
 import { api, ApiError, errorText } from "./api.js";
+import { storedLimitProblem } from "./board-limits.js";
 import { connectCollab, REALTIME_ORIGIN } from "./collab.js";
 
 /**
@@ -36,6 +37,11 @@ const loadCommentsLater = (cloud) => import("../ui/comments-panel.js").then((m) 
 export async function saveToCloud(app, snapshot) {
   if (!app.prefs.account) {
     location.hash = "#/signin?next=library";
+    return null;
+  }
+  const problem = storedLimitProblem(snapshot, "a cloud board");
+  if (problem) {
+    toast(`${problem} Remove some elements or images, then try again.`, { tone: "danger" });
     return null;
   }
   try {
@@ -167,6 +173,8 @@ export class CloudBoard {
   async save() {
     if (this.wasLive || this.closed) return;
     const snapshot = this.editor.getSnapshot();
+    const problem = storedLimitProblem(snapshot, "a cloud board");
+    if (problem) throw new Error(`${problem} Undo the last changes or remove some elements to save again.`);
     try {
       const res = await api(`boards/${this.id}`, { method: "PUT", body: { document: snapshot, baseVersion: this.version } });
       this.version = res.version;
@@ -197,6 +205,11 @@ export class CloudBoard {
   async saveMineAsCopy() {
     const snapshot = this.editor.getSnapshot();
     const title = `${snapshot.meta.title} (my copy)`.slice(0, 200);
+    const problem = storedLimitProblem(snapshot, "a cloud board");
+    if (problem) {
+      toast(`${problem} Download the board to keep your version.`, { tone: "danger" });
+      return;
+    }
     try {
       const created = await api("boards", { method: "POST", body: { title, document: { ...snapshot, meta: { ...snapshot.meta, title } } } });
       this.app.saveQueue?.reset();

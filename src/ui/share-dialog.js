@@ -1,19 +1,11 @@
 import { api, ApiError, errorText } from "../app/api.js";
+import { storedLimitProblem } from "../app/board-limits.js";
 import { count } from "../app/count.js";
 import { encodeBoard, MAX_LINK_CHARS } from "../app/share-link.js";
 import { formatBytes, formatRelativeTime, h, icon } from "./dom.js";
 import { confirmDialog, createDialog, toast } from "./overlays.js";
 
-const MAX_HOSTED_BYTES = 4 * 1024 * 1024;
-const MAX_HOSTED_ELEMENTS = 20_000;
-
-/** The server's limit for one hosted board, checked here so nothing oversized is ever uploaded. */
-function hostedLimitProblem(snapshot) {
-  if (snapshot.elements.length > MAX_HOSTED_ELEMENTS) return `This board has ${snapshot.elements.length.toLocaleString("en")} elements, more than the 20,000 a hosted link can hold.`;
-  const bytes = new TextEncoder().encode(JSON.stringify(snapshot)).length;
-  if (bytes > MAX_HOSTED_BYTES) return `This board is ${formatBytes(bytes)}, more than the 4 MB a hosted link can hold.`;
-  return null;
-}
+const hostedLimitProblem = (snapshot) => storedLimitProblem(snapshot, "a hosted link");
 
 const appUrl = (hash) => new URL(`app#${hash}`, document.baseURI).href;
 
