@@ -2,7 +2,7 @@
 
 Section C of the product plan: live multi-user editing of cloud boards. This document is the contract for the wire protocol, for the two API endpoints the backend must build, and for deployment.
 
-Status (2027-01-01): built and tested locally, **not deployed, not wired into the UI**. The room works only once the backend serves the ticket and write-back endpoints below and the CSP allows the realtime origin.
+Status (2027-01-01): built and tested locally, **not deployed**. The backend serves the ticket, write-back and revoke contracts below (`server/boards.ts`, `server/writeback.ts`, `server/realtime.ts`), and cloud boards connect through `src/app/cloud.js`. Live editing works once the Worker is deployed with the same secrets and the CSP allows the realtime origin; until then the editor saves cloud boards through the API.
 
 ## Parts
 
@@ -171,7 +171,7 @@ await session.dispose();           // before loading another board into the edit
 - Reconnects use exponential backoff with jitter (0.5 s doubling to 30 s), immediately on the browser's `online` event, and after 75 seconds of silence.
 - `baseClock`: pass the `realtime_clock` stored with the board, so edits made before the first snapshot are stamped after the stored state. Without it they can lose to the room's registers.
 - Remote cursors and selections draw through `editor.overlayLayers`, the one engine hook added for this.
-- Not wired into any UI yet. To wire it: add `wss://realtime.fieldline.dawit.lol` to `connect-src` in `index.html`, `vercel.json` and `scripts/serve.js` (exactly that origin), then call `connectCollab` when a cloud board opens.
+- Wired into cloud boards by `src/app/cloud.js`: it connects when a member opens a cloud board, shows the status and the people present, and saves through `PUT /api/boards/:id` until the room has answered once (after that the room is the only writer). A `503 realtime_unavailable` ticket answer or a CSP refusal of the socket stops the session instead of retrying. Still needed: `wss://realtime.fieldline.dawit.lol` in `connect-src` in `vercel.json` and `scripts/serve.js` (exactly that origin).
 
 ## Tests
 
@@ -192,14 +192,12 @@ cd realtime
 pnpm install --frozen-lockfile
 pnpm exec wrangler login
 
-# Secrets: generate once, store the same values in Vercel.
-openssl rand -base64 48   # ROOM_TICKET_SECRET
-openssl rand -base64 48   # WRITEBACK_SECRET (a different value)
-pnpm exec wrangler secret put ROOM_TICKET_SECRET
-pnpm exec wrangler secret put WRITEBACK_SECRET
-vercel env add ROOM_TICKET_SECRET production
-vercel env add WRITEBACK_SECRET production
-# Preview deployments need their own values only if previews should reach a realtime Worker.
+# Secrets: already in Vercel (production, preview and development, 2027-01-01). The production
+# values are Sensitive, so Vercel cannot show them again; the same values were saved, readable only
+# by the owner, in ~/.config/fieldline-secrets/ on the machine that created them. Put them in the Worker:
+pnpm exec wrangler secret put ROOM_TICKET_SECRET < ~/.config/fieldline-secrets/ROOM_TICKET_SECRET.production
+pnpm exec wrangler secret put WRITEBACK_SECRET < ~/.config/fieldline-secrets/WRITEBACK_SECRET.production
+# Preview and development hold different random values, so they never reach the production Worker.
 
 pnpm run build          # dry run: prints the bindings, writes dist/
 pnpm run deploy         # creates the Worker, the BoardRoom SQLite class (migration v1) and the custom domain
@@ -217,7 +215,7 @@ curl https://realtime.fieldline.dawit.lol/health   # {"ok":true}
 
 - Nothing has run on Cloudflare itself: behaviour under real hibernation, alarm timing and production limits is verified only in workerd through Miniflare.
 - Whether `dawit.lol` is on Cloudflare (a custom domain requires it) was not checked.
-- The backend endpoints do not exist yet; the contracts above are what the room implements and tests against a fake.
+- The backend endpoints are tested with `tests/api/boards.test.ts` against the real `hmac.js`, but the Worker and the API have not yet talked to each other over the network.
 - Safari and Firefox were not run for the browser collaboration test (Chromium only).
 - Image bytes are not synced: an image added by one collaborator shows as missing for others until image storage exists.
 - Element types from extensions that the Worker does not register are refused by the room (`invalid_op`).

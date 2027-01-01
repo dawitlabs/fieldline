@@ -1,6 +1,6 @@
 # Server, API and database
 
-The editor needs no server. This server exists only for optional accounts and hosted share links. Contract: [product-plan.md](product-plan.md). Everything here is TypeScript with erasable syntax only, run by Node's built-in type stripping with no build step.
+The editor needs no server. This server exists only for optional accounts, hosted share links and cloud boards (members, invitations, comments, cloud history, and the realtime room's tickets and write-back). Contract: [product-plan.md](product-plan.md). Everything here is TypeScript with erasable syntax only, run by Node's built-in type stripping with no build step.
 
 ## Layout
 
@@ -10,11 +10,14 @@ The editor needs no server. This server exists only for optional accounts and ho
 | `server/app.ts` | `createApp(services)`: middleware order, routes, the global error handler. |
 | `server/auth.ts`, `server/sessions.ts` | Accounts, sessions, recovery codes. No auth library: Better Auth needs an email on every user and Fieldline collects none. |
 | `server/shares.ts`, `server/board.ts` | Hosted share links; board validation reuses `validateBoard` from `src/formats/native.js`. |
+| `server/access.ts` | Board roles (`viewer` < `commenter` < `editor` < owner) and the one access check every board route uses. |
+| `server/boards.ts`, `server/members.ts`, `server/comments.ts`, `server/notifications.ts` | Cloud boards, versions and room tickets; members and invitations; comments; in-app notifications. |
+| `server/writeback.ts`, `server/realtime.ts` | The realtime Worker's signed load and write-back endpoint; ticket signing and room revocation (`realtime/src/hmac.js`). |
 | `server/http.ts` | Error type and JSON shape, request id, security headers, CSRF check, structured request log. |
 | `server/rate-limit.ts` | Fixed-window counters in the `rate_limit` table, one atomic upsert per check. |
 | `server/crypto.ts`, `server/breach.ts` | scrypt, tokens, recovery codes, the Have I Been Pwned range check. |
 | `server/db/` | Drizzle schema, pg pool, migrations (`migrations/`, generated) and the migrate script. |
-| `tests/api/` | node:test suites: `units` and `http` need no database; `auth` and `shares` need Postgres. |
+| `tests/api/` | node:test suites: `units` and `http` need no database; `auth`, `shares`, `boards` and `collab` need Postgres. |
 
 Server packages (`hono`, `drizzle-orm`, `pg`, `@vercel/functions`) are imported only from `server/` and `api/`; `scripts/check-deps.js` fails if a browser file imports a package or server code.
 
@@ -26,12 +29,17 @@ Server packages (`hono`, `drizzle-orm`, `pg`, `@vercel/functions`) are imported 
 | `DATABASE_URL_UNPOOLED` | Neon direct URL, used by migrations and the tests (the pooled endpoint does not keep a per-connection `search_path`). |
 | `FIELDLINE_SECRET` | 32+ random characters. Keys the HMAC of IP addresses (in `security_event` and rate-limit keys) and usernames in rate-limit keys, so neither is stored in the clear. Rotating it only resets rate-limit windows. |
 | `APP_URL` | Origin the app is served from (`https://fieldline.dawit.lol`). Share links point here and the CSRF check accepts it. Preview deployments without it fall back to their `VERCEL_BRANCH_URL` / `VERCEL_URL`. |
+| `ROOM_TICKET_SECRET` | 32+ random characters, shared with the realtime Worker. Signs room tickets. Missing: `POST /api/boards/:id/ticket` answers `503 realtime_unavailable` and the editor saves through the API only. |
+| `WRITEBACK_SECRET` | 32+ random characters, different from the ticket secret, shared with the Worker. Verifies the Worker's write-back requests and signs revoke calls to it. Missing: write-back answers 401 and no revoke is sent. |
+| `REALTIME_URL` | Worker base URL for revoke calls. Default `https://realtime.fieldline.dawit.lol`. |
 
 The function refuses to start when `DATABASE_URL` or `FIELDLINE_SECRET` is missing, and the error names only the missing variables. Placeholders are in `.env.example`.
 
 ## Database
 
-Tables (`server/db/schema.ts`): `app_user`, `session`, `recovery_code`, `rate_limit`, `security_event`, `share`. Every user-owned row cascades on account deletion; `security_event.user_id` is set to null instead, so the audit trail keeps no link to a deleted account.
+Tables (`server/db/schema.ts`): `app_user`, `session`, `recovery_code`, `rate_limit`, `security_event`, `share` (migration `0000_init`), and `board`, `board_member`, `invitation`, `notification`, `comment`, `board_version` (migration `0001_cloud_boards`). Every user-owned row cascades on account deletion: owned boards with their members, invitations, comments and versions, the user's memberships, invitations, notifications and comments. `security_event.user_id` and `board_version.created_by` are set to null instead, so the audit trail and other people's history keep no link to a deleted account.
+
+`board.realtime_clock` is the realtime room's Lamport clock at its last write-back (docs/realtime.md). Deleting a cloud board keeps its row with `deleted_at` set and the document cleared, so the write-back endpoint can answer 410; its members, invitations, comments and versions are deleted at once.
 
 ```sh
 pnpm db:generate          # after editing schema.ts: writes server/db/migrations/NNNN_*.sql
@@ -39,11 +47,11 @@ pnpm db:check             # drizzle-kit consistency check; run before merging a 
 pnpm db:migrate           # applies pending migrations (reads DATABASE_URL_UNPOOLED, else DATABASE_URL, from the environment or .env.local)
 ```
 
-Rolling back `0000_init` (only before any real data exists): `drop table share, security_event, recovery_code, session, rate_limit, app_user cascade; drop table drizzle.__drizzle_migrations;`.
+Rolling back `0001_cloud_boards`: `drop table board_version, comment, notification, invitation, board_member, board cascade; delete from drizzle.__drizzle_migrations where created_at = 1798791053811;`. Rolling back `0000_init` (only before any real data exists): `drop table share, security_event, recovery_code, session, rate_limit, app_user cascade; drop table drizzle.__drizzle_migrations;`.
 
 ## API
 
-All responses are JSON and carry `X-Request-Id`. Errors are `{ "error": { "code", "message", "requestId" } }`; the message is safe to show. Every `POST`, `PUT`, `PATCH` and `DELETE` must send `Origin` equal to the app's origin and `Content-Type: application/json` (an empty body is fine), otherwise `403 forbidden_origin` or `415 unsupported_media_type`. Bodies over 2.5 MB (16 KB under `/api/auth`) get `413 body_too_large`.
+All responses are JSON and carry `X-Request-Id`. Errors are `{ "error": { "code", "message", "requestId" } }`; the message is safe to show. Every `POST`, `PUT`, `PATCH` and `DELETE` must send `Origin` equal to the app's origin and `Content-Type: application/json` (an empty body is fine), otherwise `403 forbidden_origin` or `415 unsupported_media_type`. Bodies over 4.5 MB (16 KB under `/api/auth`) get `413 body_too_large`. The realtime routes under `/api/internal/` need no `Origin`: they verify an HMAC signature instead.
 
 | Route | Success | Errors |
 |---|---|---|
@@ -64,8 +72,31 @@ All responses are JSON and carry `X-Request-Id`. Errors are `{ "error": { "code"
 | `DELETE /api/shares/:id` | `204` (idempotent for the owner) | 404 for others' shares |
 | `POST /api/shares/view {token}` | `200 {title, document, updatedAt}` | `not_found` (404, identical for unknown, revoked and expired); 429 |
 | `GET /api/health` | `200 {ok: true}` | |
+| `GET /api/boards` | `200 {boards: [{id, title, role, owner, version, elementCount, bytes, createdAt, updatedAt}]}`, owned and member boards | 401 |
+| `POST /api/boards {title?, document}` | `201` board summary, version 1 | as `POST /api/shares`; `board_limit_reached` / `storage_limit_reached` (409) |
+| `GET /api/boards/:id` | `200` summary plus `realtimeClock` and `document` | `not_found` (404) for boards the user cannot see |
+| `PUT /api/boards/:id {document, baseVersion}` | `200` summary with the new version (editor or owner) | `version_conflict` (409, with `currentVersion` in the error); `insufficient_role` (403); 404; as POST |
+| `DELETE /api/boards/:id` | `204` (owner); closes the room | 403, 404 |
+| `GET /api/boards/:id/versions` | `200 {versions: [{id, version, createdAt, createdBy}]}`, newest 50 | 404 |
+| `GET /api/boards/:id/versions/:versionId` | `200 {id, version, createdAt, document}` | 404 |
+| `GET /api/boards/:id/members` | `200 {role, owner: {userId, username}, members: [{userId, username, role, createdAt}]}` | 404 |
+| `POST /api/boards/:id/invitations {username, role}` | `202 {accepted: true}` for every well-formed request, known username or not (owner) | `invalid_role`, `invalid_field` (400), 403, 404, 429 |
+| `PATCH /api/boards/:id/members/:userId {role}` | `200 {userId, role, createdAt}` (owner); revokes the user's room connection | 400, 403, 404 |
+| `DELETE /api/boards/:id/members/:userId` | `204` (owner, or the member leaving); revokes the room connection | 403, 404 |
+| `GET /api/invitations` | `200 {invitations: [{id, boardId, boardTitle, role, invitedBy, createdAt, expiresAt}]}`, the caller's pending ones | 401 |
+| `POST /api/invitations/:id/accept` / `decline` | `200 {boardId, role}` / `204`; marks the notification read | 404 (not yours, answered, expired, or board deleted) |
+| `GET /api/notifications` | `200 {unread, notifications: [{id, kind, payload, createdAt, readAt}]}`, newest 100 | 401 |
+| `POST /api/notifications/read {ids}` | `200 {updated}`, only the caller's | `invalid_field` (400) |
+| `GET /api/boards/:id/comments` | `200 {comments: [{id, elementId, author, mine, body, createdAt, editedAt, resolvedAt}]}` | 404 |
+| `POST /api/boards/:id/comments {elementId?, body}` | `201` comment (commenter or above) | `invalid_field` (400), 403, 404, 429 |
+| `PATCH /api/comments/:id {body?, resolved?}` | `200` comment; body by the author, resolved by any commenter or above | `not_author`, `insufficient_role` (403), 404 |
+| `DELETE /api/comments/:id` | `204` (author or board owner) | `not_author` (403), 404 |
+| `POST /api/boards/:id/ticket` | `200 {ticket}`, 60-second room ticket; owners get role `editor` | 404, 429, `realtime_unavailable` (503) |
+| `GET`/`PUT /api/internal/realtime/boards/:boardId` | Worker only, signed with `WRITEBACK_SECRET` (docs/realtime.md) | 401 bad signature, 404 missing, 410 deleted |
 
 Other failures: `503 service_unavailable` when the database cannot be reached, `500 internal_error` for anything unexpected. Neither includes a stack, query, path, address or version; the details go only to the private log under the same request id.
+
+Cloud board rules: a non-member gets the same 404 as a missing board on every route. Every accepted write (a client `PUT`, a create, a realtime write-back) stores a `board_version` row and keeps the newest 50. Restoring a version is a normal `PUT` of its document, so it becomes a new version. A comment reply is a new comment in the same thread (the board, or one element): earlier participants who can still see the board get a `comment_reply` notification. Invitations expire after 14 days; pending ones are never listed back to the inviter, because such a list would show which usernames exist (the 202 alone would not). A write-back whose `clock` is not greater than `board.realtime_clock` changes nothing.
 
 Notes for the client: `title` on create defaults to the board's own title. `expiresAt` is an ISO date within a year, or `null` for no expiry. Revoking clears the stored document and keeps the row so the list can show it as revoked.
 
@@ -73,7 +104,8 @@ Notes for the client: `title` on create defaults to the board's own title. `expi
 
 | Limit | Value |
 |---|---|
-| Board JSON, measured after canonical validation | 2 MB. Validation writes every element's full style, about 540 bytes for a plain rectangle, so roughly 3,900 plain shapes fit; the 20,000-element limit is checked first but cannot be reached within 2 MB. |
+| Board JSON (shares and cloud boards), measured after canonical validation | 4 MiB, the realtime room's `MAX_DOCUMENT_BYTES`. Validation writes every element's full style, about 540 bytes for a plain rectangle, so roughly 7,700 plain shapes fit; the 20,000-element limit is checked first but cannot be reached with plain shapes within 4 MiB. |
+| Cloud boards per account | 100 boards and 100 MB of current documents (versions not counted) |
 | Active shares / stored bytes per account | 50 / 20 MB (revoked and expired shares do not count) |
 | Sign-in | 20 per IP per 10 minutes; 10 per username per 15 minutes, across all IPs |
 | Sign-up | 5 per IP per hour |
@@ -81,6 +113,9 @@ Notes for the client: `title` on create defaults to the board's own title. `expi
 | Password confirmation (change, new codes, delete) | 5 per account per 15 minutes |
 | Share writes | 30 per account per minute |
 | Share views | 60 per IP per minute |
+| Cloud board writes / comment writes | 120 / 30 per account per minute |
+| Invitations | 60 per account per hour |
+| Room tickets | 30 per account per minute |
 
 ## Security model
 
@@ -100,11 +135,11 @@ One JSON line per request on stdout: `requestId`, `method`, `route` (the route p
 
 ```sh
 pnpm check:types      # tsc over server/, api/, tests/api/
-pnpm test:api         # all four suites; the database suites skip with a reason when no URL is set
+pnpm test:api         # all six suites; the database suites skip with a reason when no URL is set
 ```
 
 `pnpm test:api` reads `.env.test.local` if it exists (git-ignored). Create it from the main checkout, which holds the `.vercel` link: `vercel env pull <path>/.env.test.local --environment=development`. The development environment points at the same Neon database as production, so each database suite creates its own schema `fieldline_test_<random>`, sets it as the connection's `search_path` at connection startup (the public schema is not on the path at all), applies the real migrations into it with foreign keys re-pointed from `"public"` to that schema, and drops it with `CASCADE` in `after()`, also when tests fail. A run killed with SIGKILL can leave a `fieldline_test_*` schema behind; drop it by name.
 
 `scripts/check-deps.js` scans every tracked file for credential-like strings. A test that needs an obviously fake credential (to prove it never leaks) ends that line with the comment `secret-scan: fake`; nothing else skips the scan.
 
-CI runs `pnpm check:types` and `pnpm test:api` without a database, so the `units` and `http` suites run there and `auth` and `shares` are reported as skipped. CI has no database secret on purpose; run the full suite locally, or against a Neon branch, before merging server changes.
+CI runs `pnpm check:types` and `pnpm test:api` without a database, so the `units` and `http` suites run there (including the write-back signature checks) and `auth`, `shares`, `boards` and `collab` are reported as skipped. CI has no database secret on purpose; run the full suite locally, or against a Neon branch, before merging server changes.
