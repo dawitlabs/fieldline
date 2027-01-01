@@ -115,7 +115,7 @@ export function renderAccount(app, root, section, params) {
 const keepNext = (params) => (params.get("next") ? `?next=${encodeURIComponent(params.get("next"))}` : "");
 
 function renderSignUp(app, root, params) {
-  const user = usernameField({ hint: "3 to 32 characters: lowercase letters, numbers, _ and -. Others see it only if you share with them." });
+  const user = usernameField({ hint: "3 to 32 characters: lowercase letters, numbers, _ and -." });
   const pass = passwordField("Password", "new-password", PASSWORD_HINT);
   page(app, root, {
     title: "Create a free account",

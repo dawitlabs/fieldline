@@ -65,7 +65,28 @@ describe("website", () => {
     const app = await fetch(url("/app"));
     assert.equal(app.status, 200);
     assert.match(await app.text(), /<script type="module" src="src\/main.js">/);
-    for (const [name, value] of [["strict-transport-security", /max-age=31536000; includeSubDomains/], ["content-security-policy", /frame-ancestors 'self'/], ["x-content-type-options", /nosniff/], ["referrer-policy", /no-referrer/]]) assert.match(app.headers.get(name) ?? "", value, name);
+    const home = await fetch(url("/"));
+    for (const res of [app, home]) {
+      for (const [name, value] of [
+        ["strict-transport-security", /^max-age=31536000; includeSubDomains$/],
+        ["content-security-policy", /frame-ancestors 'self'/],
+        ["x-content-type-options", /^nosniff$/],
+        ["referrer-policy", /^no-referrer$/],
+        ["x-frame-options", /^SAMEORIGIN$/],
+        ["permissions-policy", /^camera=\(\), microphone=\(\), geolocation=\(\), payment=\(\), usb=\(\), interest-cohort=\(\)$/],
+      ]) assert.match(res.headers.get(name) ?? "", value, `${res.url} ${name}`);
+    }
+  });
+
+  it("sitemap lists every public page, each answers 200, and robots.txt keeps crawlers out of /app and /api", async () => {
+    const sitemap = await (await fetch(url("/sitemap.xml"))).text();
+    const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+    assert.deepEqual([...locs].sort(), PAGES.map((p) => `https://fieldline.dawit.lol${p}`).sort());
+    for (const loc of locs) assert.equal((await fetch(url(new URL(loc).pathname))).status, 200, loc);
+    const robots = await (await fetch(url("/robots.txt"))).text();
+    assert.match(robots, /^Disallow: \/app$/m);
+    assert.match(robots, /^Disallow: \/api\/$/m);
+    assert.match(robots, /^Sitemap: https:\/\/fieldline\.dawit\.lol\/sitemap\.xml$/m);
   });
 
   it("pricing says free with no paid plans, and the terms are marked as a draft", { timeout: 60_000 }, async () => {

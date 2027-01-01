@@ -432,5 +432,5 @@ ${markdown(changelog.replace(/^#\s+.*\n/, ""), { links: docLinks })}
 pages.push("/changelog");
 
 await writeFile(join(root, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.sort().map((p) => `  <url><loc>${ORIGIN}${p}</loc></url>`).join("\n")}\n</urlset>\n`);
-await writeFile(join(root, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
+await writeFile(join(root, "robots.txt"), `User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /api/\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
 console.log(`Site built: ${written.length} pages, sitemap with ${pages.length} URLs`);
