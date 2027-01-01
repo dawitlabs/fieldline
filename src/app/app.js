@@ -14,6 +14,7 @@ const LIGHT_BOARD = "#ffffff";
 const DARK_BOARD = "#1b1c20";
 const THUMB_DELAY_MS = 4000;
 const AUTO_CHECKPOINT_MS = 10 * 60 * 1000;
+const ACCOUNT_ROUTES = new Set(["signin", "signup", "recover", "account"]);
 
 /**
  * Application shell: owns storage, routing between the board library and the editor, autosave,
@@ -97,14 +98,27 @@ export class App {
   // Routing -----------------------------------------------------------------------------------
 
   async route() {
-    const hash = location.hash.replace(/^#\/?/, "");
-    const [section, id, extra] = hash.split("/");
+    const [path, query = ""] = location.hash.replace(/^#\/?/, "").split("?");
+    const [section, id, extra] = path.split("/");
+    if (section === "s" || section === "v") {
+      ++this.boardSwitchToken;
+      await (await import("./shared-board.js")).openSharedBoard(this, section, id ?? "");
+      return;
+    }
+    if (ACCOUNT_ROUTES.has(section)) {
+      ++this.boardSwitchToken;
+      await this.closeBoard();
+      this.root.dataset.view = "account";
+      (await import("../ui/account-view.js")).renderAccount(this, this.root, section, new URLSearchParams(query));
+      return;
+    }
     if (section === "b" && id) {
       await this.openBoard(decodeURIComponent(id), { present: extra === "present" });
       return;
     }
     if (section === "new") {
-      await this.createBoard();
+      const template = id && (await import("./templates.js")).TEMPLATES.find((t) => t.id === id);
+      await this.createBoard(template ? { doc: template.build(this), title: template.title, replace: true } : {});
       return;
     }
     if (section === "library" || !this.repo) {
@@ -231,6 +245,10 @@ export class App {
     document.title = `${loaded.doc.meta.title} · Fieldline`;
     if (present) this.view.startPresentation();
     editor.focus();
+    if (this.pendingShare === id) {
+      this.pendingShare = null;
+      editor.dispatch("app.share");
+    }
     if (this.pendingTip?.boardId === id) {
       this.pendingTip = null;
       this.view.showBanner({
@@ -314,7 +332,7 @@ export class App {
       await this.saveQueue.flush();
       this.saveQueue.stop();
     }
-    this.#rememberCamera(id);
+    if (!this.board.shared) this.#rememberCamera(id);
     if (this.thumbTimer) clearTimeout(this.thumbTimer);
     if (this.saveQueue?.state === "saved" && !this.board.temporary && !this.readOnlyReason) await this.#writeThumbnail(id);
     this.tabs.release(id);

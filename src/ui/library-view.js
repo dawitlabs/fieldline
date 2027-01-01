@@ -61,6 +61,7 @@ export function renderLibrary(app, root) {
           h("button", { class: "btn btn-outline", type: "button", onclick: () => openTemplates(app) }, icon("layout", "icon-s"), "Templates"),
           h("button", { class: "btn btn-primary", type: "button", onclick: () => app.createBoard() }, icon("plus", "icon-s"), "New board"),
           iconButton("more", "More library actions", { onclick: (e) => moreMenu(e.currentTarget) }),
+          h("a", { class: "btn btn-outline", href: app.prefs.account ? "#/account" : "#/signin", "aria-label": app.prefs.account ? `Account: ${app.prefs.account}` : undefined }, icon("user", "icon-s"), app.prefs.account ?? "Sign in"),
         ),
       ),
       tabs,

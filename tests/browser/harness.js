@@ -50,12 +50,17 @@ export async function startServer({ env = {} } = {}) {
 }
 
 /**
- * Launches Chromium and returns {browser, context, page, errors}. Console errors and page errors
- * are collected so every test can assert none happened.
+ * Launches the browser and returns {browser, context, page, errors, requests}. Console errors and
+ * page errors are collected so every test can assert none happened.
  */
 export async function launch({ viewport = { width: 1366, height: 768 }, deviceScaleFactor = 1, hasTouch = false, colorScheme = "light", reducedMotion = "no-preference", forcedColors = "none" } = {}) {
   const browser = await launchBrowser({ reducedMotion, forcedColors });
-  const context = await browser.newContext({ viewport, deviceScaleFactor, hasTouch, colorScheme, reducedMotion, forcedColors });
+  return { browser, ...(await openContext(browser, { viewport, deviceScaleFactor, hasTouch, colorScheme, reducedMotion, forcedColors })) };
+}
+
+/** A fresh, fully separate browser context (its own storage) with the same error and request logging. */
+export async function openContext(browser, { viewport = { width: 1366, height: 768 }, deviceScaleFactor = 1, hasTouch = false, colorScheme = "light", reducedMotion = "no-preference", forcedColors = "none", acceptDownloads } = {}) {
+  const context = await browser.newContext({ viewport, deviceScaleFactor, hasTouch, colorScheme, reducedMotion, forcedColors, acceptDownloads });
   const page = await context.newPage();
   const errors = [];
   const requests = [];
@@ -74,7 +79,7 @@ export async function launch({ viewport = { width: 1366, height: 768 }, deviceSc
     if (!isDriverCspNoise(text)) errors.push(text);
   });
   page.on("request", (req) => requests.push(req.url()));
-  return { browser, context, page, errors, requests };
+  return { context, page, errors, requests };
 }
 
 export function evidencePath(name) {
