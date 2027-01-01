@@ -2,7 +2,9 @@ node_modules
 test-results
 tests
 benchmarks
-scripts
 .github
 .claude
+.env*
+dist
+realtime
 site/pages

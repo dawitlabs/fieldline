@@ -65,8 +65,8 @@ export async function stubApi(context, state, { signedInAs = null } = {}) {
       const [f] = state.failures.splice(i, 1);
       return fail(f.status, f.code, f.message || "Stubbed failure.");
     }
-    if (method !== "GET" && raw && !/application\/json/.test(req.headers()["content-type"] ?? "")) return fail(415, "unsupported_media_type", "Send the request as application/json.");
-    if (raw && raw.length > 2.5 * 1024 * 1024) return fail(413, "body_too_large", "The request is too large.");
+    if (method !== "GET" && !/^application\/json/.test(req.headers()["content-type"] ?? "")) return fail(415, "unsupported_media_type", "Send the request as application/json.");
+    if (raw && raw.length > 4.5 * 1024 * 1024) return fail(413, "body_too_large", "The request is too large.");
     const user = current();
     const needUser = () => (user ? null : fail(401, "unauthorized", "Sign in to continue."));
     const validPassword = (p) => typeof p === "string" && p.length >= 15 && p.length <= 128;
@@ -148,6 +148,7 @@ export async function stubApi(context, state, { signedInAs = null } = {}) {
     if (method === "POST" && path === "shares") {
       if (needUser()) return;
       if (!body?.document || !Array.isArray(body.document.elements)) return fail(400, "invalid_document", "The board is not valid.");
+      if (body.document.elements.length > 20_000 || JSON.stringify(body.document).length > 4 * 1024 * 1024) return fail(413, "document_too_large", "The board is larger than 4 MB or 20,000 elements.");
       const id = `00000000-0000-4000-8000-${String(state.nextId++).padStart(12, "0")}`;
       const token = `tok${String(state.nextId++).padStart(6, "0")}${"x".repeat(34)}`;
       const s = { id, token, owner: user.username, title: body.title, document: body.document, createdAt: iso(), updatedAt: iso(), expiresAt: null, revoked: false };

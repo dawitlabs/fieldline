@@ -272,7 +272,8 @@ describe("layout, presentation and graph tools", () => {
         const { TEMPLATES } = await import("./src/app/templates.js");
         await window.fieldline.createBoard({ doc: TEMPLATES.find((t) => t.id === "brainstorm").build(window.fieldline) });
       });
-      await page.waitForFunction(() => window.fieldline.editor?.store.elements.size > 5);
+      // The previous board also has more than five elements, so wait for this one by its frames.
+      await page.waitForFunction(() => [...(window.fieldline.editor?.store.elements.values() ?? [])].filter((e) => e.type === "frame").length === 3 && window.fieldline.saveQueue?.state === "saved");
       await page.focus(".fl-editor");
       await page.keyboard.press("Control+Alt+p");
       await page.waitForSelector(".present-bar");

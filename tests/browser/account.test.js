@@ -199,6 +199,30 @@ describe("accounts (stubbed API)", () => {
     }
   });
 
+  it("the long account page scrolls to its last control on phones", { timeout: 60_000 }, async () => {
+    const state = createApiState();
+    addUser(state, "ada", PASSWORD);
+    for (const width of [320, 375, 390]) {
+      const { browser, context, page, errors } = await launch({ viewport: { width, height: 640 } });
+      await stubApi(context, state, { signedInAs: "ada" });
+      try {
+        await route(page, "/account");
+        await page.locator(".account-list li", { hasText: "This browser" }).waitFor();
+        const layout = await page.evaluate(() => {
+          const view = document.querySelector(".auth-view");
+          const last = [...document.querySelectorAll(".auth-submit")].at(-1);
+          view.scrollTop = view.scrollHeight;
+          const r = last.getBoundingClientRect();
+          return { scrolls: view.scrollHeight > view.clientHeight, overflow: getComputedStyle(view).overflowY, lastVisible: r.bottom <= innerHeight && r.top >= 0, wide: document.documentElement.scrollWidth - innerWidth };
+        });
+        assert.deepEqual(layout, { scrolls: true, overflow: "auto", lastVisible: true, wide: 0 }, `width ${width}`);
+        assert.deepEqual(unexpectedErrors(errors), []);
+      } finally {
+        await browser.close();
+      }
+    }
+  });
+
   it("signed out, the account page sends you to sign in and back", { timeout: 60_000 }, async () => {
     const { browser, context, page, errors } = await launch();
     const state = createApiState();
