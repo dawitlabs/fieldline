@@ -4,7 +4,7 @@ Every requirement ID from the brief (section 13) with its state and evidence. St
 
 Test files: `tests/unit/*.test.js` (Node), `tests/browser/*.test.js` (Chromium 159 via playwright-core). Screenshots from browser runs go to `test-results/` (not committed); documentation screenshots are in `docs/evidence/`.
 
-**Counts: 57 requirements. VERIFIED 53, IN PROGRESS 1, BLOCKED 3, IMPLEMENTED-UNVERIFIED 0.** VERIFIED here means verified in Chromium and Firefox on Linux (headless, mouse and keyboard); Safari and real touch devices are tracked under QA-05.
+**Counts: 57 requirements. VERIFIED 54, IN PROGRESS 1, BLOCKED 2, IMPLEMENTED-UNVERIFIED 0.** VERIFIED here means verified in Chromium and Firefox on Linux (headless, mouse and keyboard); Safari and real touch devices are tracked under QA-05.
 
 | ID | Requirement | State | Evidence |
 |---|---|---|---|
@@ -62,9 +62,9 @@ Test files: `tests/unit/*.test.js` (Node), `tests/browser/*.test.js` (Chromium 1
 | PF-01 | Reproducible benchmarks | VERIFIED | `benchmarks/`, docs/performance.md, raw results in `benchmarks/results/` |
 | PF-02 | Responsive typical scene, bounded resources | VERIFIED | S1 render p95 2.6 ms, commit 4 ms, idle 0 frames/s on the reference laptop |
 | PF-03 | Runtime and size budgets | VERIFIED | size-report: 145.4 KiB gzip initial JS (budget 150); 0 runtime dependencies |
-| RL-01 | Repository, CI, reproducible install | BLOCKED | Clean-checkout run verified locally (see STATUS). The CI workflow is written and its YAML parses, but it has never run: there is no remote repository. |
+| RL-01 | Repository, CI, reproducible install | VERIFIED | Private repo dawitlabs/fieldline. GitHub Actions CI passes on PR #1 (run 53102545271): dependency gate, unit tests, size budget, service-worker manifest check, full browser suite, sub-path smoke test. Its first two runs found real faults (folder test paths fail on Node 22; stale shell manifest), both fixed. Clean-checkout run also verified locally. |
 | RL-02 | Documentation and example boards | VERIFIED | README, user guide, architecture, ADRs, API, format, security, performance, deploy, learning guide, CONTRIBUTING, CHANGELOG; 9 templates |
-| RL-03 | Release audit and owner readiness | BLOCKED | Not 1.0 ready: license not chosen, CI never run, Safari and real devices unverified (QA-05), no real screen-reader session (QA-01). Approved by Dawit to go to beta testers (2027-01-01). |
+| RL-03 | Release audit and owner readiness | BLOCKED | Not 1.0 ready: license not chosen, Safari and real devices unverified (QA-05), no real screen-reader session (QA-01). Approved by Dawit for beta testers (2027-01-01); live at https://fieldline.dawit.lol. |
 
 ## Conditional items
 

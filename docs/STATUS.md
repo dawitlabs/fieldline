@@ -4,11 +4,12 @@ Handoff between sessions. Updated 2027-01-01.
 
 ## Verdict
 
-**Ready for beta testers; not yet 1.0.** Verified in Chromium and Firefox. Open gates for 1.0: no license chosen, CI has never run (no remote repository), Safari and real touch devices unverified, no session with a real screen reader. Details in docs/acceptance.md (53 of 57 requirements VERIFIED, 1 IN PROGRESS, 3 BLOCKED).
+**Ready for beta testers; not yet 1.0.** Verified in Chromium and Firefox. Live for beta testers at https://fieldline.dawit.lol (landing page at /site/). Open gates for 1.0: no license chosen, Safari and real touch devices unverified, no session with a real screen reader. Details in docs/acceptance.md (54 of 57 requirements VERIFIED, 1 IN PROGRESS, 2 BLOCKED).
 
 ## Repository state
 
-- Branch `feat/v1`, local only. Nothing pushed; no remote exists; nothing deployed. `main` contains only the brief.
+- GitHub: private `dawitlabs/fieldline`; `feat/v1` holds the work, PR #1 into `main` is open with CI green.
+- Vercel: project `fieldline` in team `dawit` (dawit7), git-connected, production branch `main`, Standard protection (previews private, custom domain public). `fieldline.dawit.lol` is a DNS-only Cloudflare CNAME to Vercel. Live build was made from `feat/v1` at connect time; merging PR #1 rebuilds production from `main`.
 - Run: `node scripts/serve.js` → http://127.0.0.1:4173/ (port 4173 approved for this project).
 - Dev dependency: `playwright-core` 1.66.1 (pinned, drives the installed Chromium). Runtime dependencies: none.
 
@@ -24,7 +25,7 @@ Handoff between sessions. Updated 2027-01-01.
 | Startup size | `node scripts/size-report.js` | 145.7 KiB gzip initial JS (budget 150) |
 | Clean checkout | fresh clone, `pnpm install --frozen-lockfile --offline`, gates, journey A | pass (after a lockfile fix found by this check) |
 | Benchmarks | `node benchmarks/run.js --repeat=3` | docs/performance.md, raw in benchmarks/results/ |
-| CI workflow | `.github/workflows/ci.yml` | YAML parses; never run |
+| CI workflow | GitHub Actions on PR #1 | pass (run 53102545271) |
 
 ## Open items, in order
 

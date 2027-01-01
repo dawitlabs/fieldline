@@ -13,3 +13,4 @@ Traps found while building Fieldline. One line each, the rule first.
 - **Playwright routing never sees a service worker update check.** To publish a new worker version in a test, write it to the dev server's `FIELDLINE_OVERRIDE_DIR` folder instead.
 - **Never run two browser test files in parallel.** Each starts the dev server on port 4173; `--test-concurrency=1` is required, and without it the run hangs.
 - **Run `node scripts/build-sw-manifest.js` after changing any file under `src/`, `styles/`, `public/icons` or `index.html`, and commit it with the change.** The manifest hash is how returning visitors get new code; CI fails when it is stale. Found 2027-01-01: four commits of fixes shipped with the old hash.
+- **Pass test files to `node --test` as quoted globs (`"tests/unit/*.test.js"`), never a folder.** Node 26 accepts a folder; Node 22 (CI) treats it as a missing file and fails. Found on the first CI run, 2027-01-01.
