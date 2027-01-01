@@ -3,11 +3,11 @@ import { h } from "./dom.js";
 import { createDialog } from "./overlays.js";
 
 const CHANGES = [
-  "Share a view-only link straight from the Share button, or a hosted link you can update, set to expire or revoke.",
-  "Optional accounts: a username and a password, no email. Your local boards are never touched by signing in or out.",
   "Cloud boards: invite people by username as viewers, commenters or editors, comment on shapes and edit together live.",
+  "Graph intelligence: see what a shape affects, check the architecture, import and export it as text, and compare two versions.",
+  "Large boards pan smoothly, even with 10,000 elements.",
+  "Phones and tablets: layouts that fit, a tray that shows every tool, 44 px targets and fields that stay above the keyboard.",
   "Updates arrive on their own: Fieldline checks every hour and when you come back to the tab, and asks before it reloads.",
-  "Phones: the welcome screen, the examples and the templates open at a size you can read.",
 ];
 
 /** Shown once after the app reloads into a new version. */
