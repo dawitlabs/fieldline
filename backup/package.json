@@ -1,0 +1,23 @@
+{
+  "name": "fieldline-backup",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cloudflare Worker that exports the Fieldline database nightly, encrypts it and stores it in R2.",
+  "type": "module",
+  "scripts": {
+    "build": "WRANGLER_SEND_METRICS=false WRANGLER_HIDE_BANNER=true wrangler deploy --dry-run --outdir dist",
+    "test": "pnpm run build && node --env-file-if-exists=../.env.test.local --test --test-concurrency=1 --test-reporter=spec 'test/*.test.js'",
+    "deploy": "WRANGLER_SEND_METRICS=false wrangler deploy"
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "packageManager": "pnpm@12.31.0",
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261217.1",
+    "wrangler": "4.177.0"
+  }
+}
