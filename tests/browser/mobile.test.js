@@ -781,4 +781,56 @@ describe("mobile keyboard and safe areas", { skip }, () => {
       }
     }
   });
+
+  it("13: the fit area is the canvas the visible chrome leaves, at every layout", { timeout: 120_000 }, async () => {
+    for (const size of ALL) {
+      const { context, page, errors } = await openPhone(size);
+      try {
+        const m = await page.evaluate(() => {
+          const visible = [...document.querySelectorAll(".docbar, .actionbar, .rail, .tray, .navbar")]
+            .filter((el) => el.getClientRects().length && getComputedStyle(el).visibility !== "hidden")
+            .map((el) => ({ name: el.className, r: el.getBoundingClientRect().toJSON() }));
+          return { fit: window.fieldline.editor.visibleRect(), bars: visible, w: innerWidth, h: innerHeight };
+        });
+        const { fit, bars, w, h } = m;
+        for (const { name, r } of bars) {
+          const overlaps = r.left < fit.x + fit.w && r.right > fit.x && r.top < fit.y + fit.h && r.bottom > fit.y;
+          assert.equal(overlaps, false, `${size}: the fit area ${JSON.stringify(fit)} stays clear of ${name} ${JSON.stringify(r)}`);
+        }
+        const reach = (side) => Math.max(0, ...bars.map(({ r }) => ({ top: r.bottom, left: r.right, right: w - r.left, bottom: h - r.top })[side]).filter((d, i) => {
+          const r = bars[i].r;
+          const horizontal = r.width >= r.height;
+          return side === "top" ? horizontal && r.top < h / 2 : side === "bottom" ? horizontal && r.top >= h / 2 : side === "left" ? !horizontal && r.left < w / 2 : !horizontal && r.left >= w / 2;
+        }));
+        const gaps = { top: fit.y - reach("top"), left: fit.x - reach("left"), right: w - fit.x - fit.w - reach("right"), bottom: h - fit.y - fit.h - reach("bottom") };
+        for (const [side, gap] of Object.entries(gaps)) assert.ok(gap >= 0 && gap <= 12, `${size}: the fit area starts next to the ${side} chrome, not ${gap.toFixed(1)} px away ${JSON.stringify(m)}`);
+        assert.deepEqual(errors, []);
+      } finally {
+        await context.close();
+      }
+    }
+  });
+
+  it("13: phone landscape opens a template centred in the space between the bars", { timeout: 60_000 }, async () => {
+    const { context, page, errors } = await openPhone(LANDSCAPE[0], { hash: "#/new/sequence" });
+    try {
+      await page.waitForFunction(() => location.hash.startsWith("#/b/") && window.fieldline?.editor?.store.elements.size > 0);
+      await page.waitForTimeout(300);
+      const m = await page.evaluate(() => {
+        const ed = window.fieldline.editor;
+        const b = ed.contentBounds();
+        const c = ed.worldToScreen({ x: (b.minX + b.maxX) / 2, y: (b.minY + b.maxY) / 2 });
+        const top = document.querySelector(".docbar").getBoundingClientRect().bottom;
+        const bottom = document.querySelector(".tray").getBoundingClientRect().top;
+        const right = document.querySelector(".navbar").getBoundingClientRect().left;
+        return { c, free: { x: right / 2, y: (top + bottom) / 2 } };
+      });
+      await page.screenshot({ path: evidencePath("mobile-landscape-template-fit-844x390.png") });
+      assert.ok(Math.abs(m.c.x - m.free.x) <= 8, `the diagram middle sits mid-way between the left edge and the zoom bar ${JSON.stringify(m)}`);
+      assert.ok(Math.abs(m.c.y - m.free.y) <= 8, `the diagram middle sits mid-way between the top bar and the tray ${JSON.stringify(m)}`);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
 });

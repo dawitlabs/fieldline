@@ -89,13 +89,28 @@ export function buildEditorView(app) {
     editor: null,
     presenting: false,
     panels: {},
+    /**
+     * The canvas the chrome leaves free, measured from the bars actually shown, because the layout
+     * (rail or tray, zoom bar at the bottom or on the right edge) depends on width, height and pointer.
+     * Bottom sheets are left out: revealSelection keeps the selection clear of them.
+     */
     insets() {
       const r = el.getBoundingClientRect();
-      const mobile = r.width <= 760;
-      if (mobile) return { top: 60, left: 0, right: 0, bottom: 120 };
+      const out = { top: 0, left: 0, right: 0, bottom: 0 };
+      const bars = [docbar, actionbar, view.panels.toolbar?.el, ...(view.panels.toolbar?.extra ?? []), view.panels.navigator?.el];
+      for (const bar of bars) {
+        if (!bar?.getClientRects().length || getComputedStyle(bar).visibility === "hidden") continue;
+        const b = bar.getBoundingClientRect();
+        if (b.width >= b.height) {
+          if (b.top - r.top < r.height / 2) out.top = Math.max(out.top, b.bottom - r.top + 4);
+          else out.bottom = Math.max(out.bottom, r.bottom - b.top + 4);
+        } else if (b.left - r.left < r.width / 2) out.left = Math.max(out.left, b.right - r.left + 4);
+        else out.right = Math.max(out.right, r.right - b.left + 4);
+      }
       const inspector = view.panels.inspector?.el;
-      const right = inspector && !inspector.hidden ? inspector.getBoundingClientRect().width + 20 : 0;
-      return { top: 56, left: 64, right, bottom: 56 };
+      const side = inspector && !inspector.hidden ? inspector.getBoundingClientRect() : null;
+      if (side && side.width < r.width / 2) out.right = Math.max(out.right, r.right - side.left + 10);
+      return out;
     },
     attach(editor) {
       view.editor = editor;
