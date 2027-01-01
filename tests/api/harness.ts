@@ -6,6 +6,7 @@ import type { BreachResult } from "../../server/breach.ts";
 import type { ScryptCost } from "../../server/crypto.ts";
 import { createDatabase, type Db } from "../../server/db/client.ts";
 import type { LogEntry } from "../../server/http.ts";
+import { createRealtime } from "../../server/realtime.ts";
 import { createServices, type ServiceOptions } from "../../server/services.ts";
 
 const DATABASE_URL = process.env.DATABASE_URL_UNPOOLED ?? process.env.DATABASE_URL;
@@ -151,4 +152,29 @@ export function errorOf(reply: Reply): { code: string; message: string; requestI
   const body = reply.body as { error?: { code: string; message: string; requestId: string } } | null; // Checked by callers.
   if (!body?.error) throw new Error(`expected an error body, got ${reply.status}: ${reply.text.slice(0, 200)}`);
   return body.error;
+}
+
+export const TICKET_SECRET = "ticket-secret-for-tests-only-0123456789"; // secret-scan: fake
+export const WRITEBACK_SECRET = "writeback-secret-for-tests-only-0123456789"; // secret-scan: fake
+export const REALTIME_URL = "https://realtime.test";
+
+export type RevokeCall = { url: string; body: unknown; signature: string };
+
+/** A realtime service whose revoke calls are recorded instead of sent; flush() waits for the background work. */
+export function realtimeStub(log: (entry: LogEntry) => void = () => undefined) {
+  const calls: RevokeCall[] = [];
+  const pending: Promise<unknown>[] = [];
+  const fakeFetch = async (url: string | URL | Request, init?: RequestInit): Promise<Response> => {
+    const headers = new Headers(init?.headers);
+    calls.push({ url: String(url), body: JSON.parse(String(init?.body ?? "null")), signature: headers.get("X-Fieldline-Signature") ?? "" });
+    return new Response(JSON.stringify({ closed: 0 }), { status: 200 });
+  };
+  const realtime = createRealtime({ ticketSecret: TICKET_SECRET, writebackSecret: WRITEBACK_SECRET, baseUrl: REALTIME_URL, log, fetch: fakeFetch, defer: (work) => pending.push(work) });
+  return {
+    realtime,
+    calls,
+    flush: async () => {
+      await Promise.all(pending.splice(0));
+    },
+  };
 }
