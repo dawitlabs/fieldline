@@ -31,7 +31,7 @@ The function refuses to start when `DATABASE_URL` or `FIELDLINE_SECRET` is missi
 
 ## Database
 
-Tables (`server/db/schema.ts`): `app_user`, `session`, `recovery_code`, `rate_limit`, `security_event`, `share`. Every user-owned row cascades on account deletion; `security_event.user_id` is set to null instead, so the audit trail keeps no link to a deleted account.
+Tables (`server/db/schema.ts`): `app_user`, `session`, `recovery_code`, `rate_limit`, `security_event`, `share`, plus `daily_count` and `client_error` (`server/db/ops-schema.ts`, migration `0002_ops`; see [operations.md](operations.md)). Every user-owned row cascades on account deletion; `security_event.user_id` is set to null instead, so the audit trail keeps no link to a deleted account.
 
 ```sh
 pnpm db:generate          # after editing schema.ts: writes server/db/migrations/NNNN_*.sql
@@ -64,6 +64,8 @@ All responses are JSON and carry `X-Request-Id`. Errors are `{ "error": { "code"
 | `DELETE /api/shares/:id` | `204` (idempotent for the owner) | 404 for others' shares |
 | `POST /api/shares/view {token}` | `200 {title, document, updatedAt}` | `not_found` (404, identical for unknown, revoked and expired); 429 |
 | `GET /api/health` | `200 {ok: true}` | |
+| `POST /api/count {event, page}` | `204`; also `204` and nothing stored for `Sec-GPC: 1` / `DNT: 1` | `invalid_field` (400), 413 over 1 KB, 429 |
+| `POST /api/errors {message, source?, line?, column?, stack?, page?, release?}` | `204`, redacted and deduplicated ([operations.md](operations.md)) | `invalid_field` (400), 413 over 48 KB, 429 |
 
 Other failures: `503 service_unavailable` when the database cannot be reached, `500 internal_error` for anything unexpected. Neither includes a stack, query, path, address or version; the details go only to the private log under the same request id.
 
@@ -81,6 +83,7 @@ Notes for the client: `title` on create defaults to the board's own title. `expi
 | Password confirmation (change, new codes, delete) | 5 per account per 15 minutes |
 | Share writes | 30 per account per minute |
 | Share views | 60 per IP per minute |
+| Counts / error reports | 120 / 20 per IP per minute |
 
 ## Security model
 
