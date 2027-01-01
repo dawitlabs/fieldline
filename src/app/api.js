@@ -52,7 +52,7 @@ export function errorText(error, overrides = {}) {
   if (error.status === 0) return error.message;
   if (error.status === 401) return "You are signed out. Sign in again to continue.";
   if (error.status === 429) return "Too many attempts. Wait a minute, then try again.";
-  if (error.status === 413) return "This board is too large to host. The limit is 2 MB and 20,000 elements.";
+  if (error.status === 413) return "This board is too large to host. The limit is 4 MB of board data and 20,000 elements.";
   if (error.status === 503 || error.status === 502 || error.status === 504) return "Fieldline's server is not available right now. Try again in a few minutes.";
   if ((error.status === 400 || error.status === 409 || error.status === 422) && error.message) return error.message;
   return `Something went wrong. Try again.${error.requestId ? ` Reference: ${error.requestId}.` : ""}`;
