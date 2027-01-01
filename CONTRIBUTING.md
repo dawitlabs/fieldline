@@ -45,4 +45,4 @@ Do not attach private boards. Reproduce with a generated fixture (`benchmarks/fi
 
 ## License
 
-The license has not been chosen yet. Contributions will be accepted once it is.
+Fieldline is [MIT licensed](LICENSE). Contributions are accepted under the same license.

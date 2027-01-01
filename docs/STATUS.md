@@ -4,7 +4,7 @@ Handoff between sessions. Updated 2027-01-01.
 
 ## Verdict
 
-**Ready for beta testers; not yet 1.0.** Verified in Chromium and Firefox. Live for beta testers at https://fieldline.dawit.lol (landing page at /site/). Open gates for 1.0: no license chosen, Safari and real touch devices unverified, no session with a real screen reader. Details in docs/acceptance.md (54 of 57 requirements VERIFIED, 1 IN PROGRESS, 2 BLOCKED).
+**Ready for beta testers; not yet 1.0.** Verified in Chromium and Firefox. Live for beta testers at https://fieldline.dawit.lol (landing page at /site/). Open gates for 1.0: Safari and real touch devices unverified, no session with a real screen reader. Details in docs/acceptance.md (54 of 57 requirements VERIFIED, 1 IN PROGRESS, 2 BLOCKED).
 
 ## Repository state
 
@@ -29,7 +29,7 @@ Handoff between sessions. Updated 2027-01-01.
 
 ## Open items, in order
 
-1. Decide the license (MIT proposed) and whether and where to publish. Needs Dawit.
+1. Done 2027-01-01: MIT license chosen and publishing on GitHub approved by Dawit.
 2. Push to a GitHub repository so CI runs (RL-01). Needs Dawit.
 3. Beta testers: Safari on macOS and iOS, a real phone and tablet with touch and a stylus (QA-05), and at least one session with a screen reader (QA-01). These need hardware or software this machine does not have.
 4. Storage scaling: save individual element records incrementally so 10,000-element boards stop pausing about 170 ms per autosave (docs/performance.md, ADR 0006).
@@ -41,5 +41,5 @@ Service worker reloaded the page on first install and lost edits; double-click f
 
 ## Decisions waiting for Dawit
 
-- License, publishing target and repository name; product name clearance (the brief calls "Fieldline" a working name).
+- Product name clearance (the brief calls "Fieldline" a working name).
 - Whether 10,000-element boards are a supported editing size (then item 7 above becomes a release requirement).

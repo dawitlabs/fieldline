@@ -64,7 +64,7 @@ Test files: `tests/unit/*.test.js` (Node), `tests/browser/*.test.js` (Chromium 1
 | PF-03 | Runtime and size budgets | VERIFIED | size-report: 145.4 KiB gzip initial JS (budget 150); 0 runtime dependencies |
 | RL-01 | Repository, CI, reproducible install | VERIFIED | Private repo dawitlabs/fieldline. GitHub Actions CI passes on PR #1 (run 53102545271): dependency gate, unit tests, size budget, service-worker manifest check, full browser suite, sub-path smoke test. Its first two runs found real faults (folder test paths fail on Node 22; stale shell manifest), both fixed. Clean-checkout run also verified locally. |
 | RL-02 | Documentation and example boards | VERIFIED | README, user guide, architecture, ADRs, API, format, security, performance, deploy, learning guide, CONTRIBUTING, CHANGELOG; 9 templates |
-| RL-03 | Release audit and owner readiness | BLOCKED | Not 1.0 ready: license not chosen, Safari and real devices unverified (QA-05), no real screen-reader session (QA-01). Approved by Dawit for beta testers (2027-01-01); live at https://fieldline.dawit.lol. |
+| RL-03 | Release audit and owner readiness | BLOCKED | Not 1.0 ready: Safari and real devices unverified (QA-05), no real screen-reader session (QA-01). Approved by Dawit for beta testers (2027-01-01); live at https://fieldline.dawit.lol. |
 
 ## Conditional items
 

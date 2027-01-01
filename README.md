@@ -4,7 +4,7 @@ A private, local-first canvas for engineers who think in diagrams. Sketch a syst
 
 ![Fieldline editor showing a web service architecture](docs/evidence/editor-light-1366.png)
 
-> Status: 1.0 release candidate, not published. The license is not chosen yet. See [docs/STATUS.md](docs/STATUS.md) for exactly what is verified and what is open.
+> Status: public beta, live at [fieldline.dawit.lol](https://fieldline.dawit.lol). See [docs/STATUS.md](docs/STATUS.md) for exactly what is verified and what is open.
 
 ## What it does
 
@@ -71,4 +71,4 @@ Tested automatically in Chromium 159 on Linux (desktop and simulated phone and t
 
 ## License
 
-Not chosen yet. All rights reserved until a license is added.
+[MIT](LICENSE)

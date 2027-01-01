@@ -2,6 +2,7 @@
   "name": "fieldline",
   "version": "0.2.2",
   "private": true,
+  "license": "MIT",
   "description": "Local-first infinite canvas and technical diagram editor in vanilla JavaScript with zero runtime dependencies in the editor.",
   "type": "module",
   "scripts": {

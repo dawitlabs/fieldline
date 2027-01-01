@@ -11,7 +11,7 @@ Work packages from the brief (section 12.2), in dependency order. Requirement st
 | WP4 Technical differentiators | Components, library, templates, graph analysis, routing, layouts, developer formats, minimap, presentation | Done |
 | WP5 Engine and extensions | Public API, multiple instances, read-only, extension example, embed example | Done |
 | WP6 Polish and QA | Interaction matrix, browser and device matrix, accessibility review, visual checks, security tests, performance tuning | Partly done; real-device, Firefox, Safari and screen-reader checks are open (docs/STATUS.md) |
-| WP7 Release | Clean checkout run, static sub-path, docs, license, changelog, CI run, release decision | Blocked on owner decisions: license, publishing, CI run on GitHub |
+| WP7 Release | Clean checkout run, static sub-path, docs, license, changelog, CI run, release decision | MIT license and publishing approved 2027-01-01; 1.0 waits for the open items in STATUS.md |
 
 ## After 1.0 (not started)
 
