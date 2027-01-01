@@ -19,7 +19,8 @@ export async function api(path, { method = "GET", body } = {}) {
       method,
       credentials: "same-origin",
       cache: "no-store",
-      headers: body === undefined ? {} : { "Content-Type": "application/json" },
+      // The server accepts state changes only as JSON from this origin; the browser adds Origin.
+      headers: method === "GET" ? {} : { "Content-Type": "application/json" },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
