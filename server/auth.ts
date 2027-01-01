@@ -1,5 +1,6 @@
 import { and, desc, eq, isNull, sql } from "drizzle-orm";
 import { type Context, Hono } from "hono";
+import { roomsOf } from "./access.ts";
 import { hashPassword, newRecoveryCode, normalizeRecoveryCode, sha256, verifyPassword } from "./crypto.ts";
 import type { Queryable } from "./db/client.ts";
 import { appUser, recoveryCode, session } from "./db/schema.ts";
@@ -171,7 +172,10 @@ function accountRoutes(app: Hono<AppEnv>, services: Services): void {
     const user = requireUser(c);
     const body = await readJson(c);
     await confirmPassword(c, services, user, text(body, "password"));
+    const rooms = await roomsOf(db, user.id);
     await db.delete(appUser).where(eq(appUser.id, user.id));
+    for (const id of rooms.owned) services.realtime.revoke(id, { deleted: true }, c.get("requestId"));
+    for (const id of rooms.member) services.realtime.revoke(id, { userId: user.id }, c.get("requestId"));
     c.set("user", undefined);
     clearSessionCookie(c);
     await services.event(c, "account_deleted");

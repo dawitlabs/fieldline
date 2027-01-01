@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { after, describe, it } from "node:test";
-import { createApp } from "../../server/app.ts";
+import { createApp, MAX_BODY_BYTES } from "../../server/app.ts";
 import { createDatabase } from "../../server/db/client.ts";
 import type { LogEntry } from "../../server/http.ts";
+import { signRequest } from "../../realtime/src/hmac.js";
+import { createRealtime } from "../../server/realtime.ts";
 import { createServices } from "../../server/services.ts";
 import { Agent, errorOf, ORIGIN, type Reply, TEST_SCRYPT } from "./harness.ts";
 
@@ -98,10 +100,63 @@ describe("CSRF defence", () => {
   });
 });
 
+describe("realtime write-back signature (docs/realtime.md)", () => {
+  const WRITEBACK_SECRET = "w".repeat(40); // secret-scan: fake
+  const signedApp = createApp(
+    createServices({
+      db: unreachable.db,
+      log: (e) => logs.push(e),
+      scrypt: TEST_SCRYPT,
+      breachCheck: async () => "clean",
+      appOrigin: ORIGIN,
+      secret: "x".repeat(32),
+      realtime: createRealtime({ ticketSecret: "t".repeat(40), writebackSecret: WRITEBACK_SECRET, log: () => undefined }),
+    }),
+  );
+  const path = "/api/internal/realtime/boards/00000000-0000-4000-8000-000000000000";
+  const body = JSON.stringify({ boardId: "00000000-0000-4000-8000-000000000000", clock: 5, document: { meta: { title: "t" }, elements: [], assets: [] } });
+  const put = (signature: string | undefined, rawBody = body, target = signedApp) =>
+    new Agent(target).call("PUT", path, undefined, { rawBody, headers: { Origin: "", ...(signature ? { "X-Fieldline-Signature": signature } : {}) } });
+
+  it("refuses missing, forged, stale, re-targeted and altered signatures with 401 before reading the database", async () => {
+    const stale = await signRequest(WRITEBACK_SECRET, { method: "PUT", path, body, now: Date.now() - 10 * 60 * 1000 });
+    const otherPath = await signRequest(WRITEBACK_SECRET, { method: "PUT", path: `${path}x`, body });
+    const otherMethod = await signRequest(WRITEBACK_SECRET, { method: "GET", path, body });
+    const forged = await signRequest("f".repeat(40), { method: "PUT", path, body }); // secret-scan: fake
+    const good = await signRequest(WRITEBACK_SECRET, { method: "PUT", path, body });
+    for (const [label, reply] of [
+      ["missing", await put(undefined)],
+      ["malformed", await put("t=1,v1=zz")],
+      ["forged", await put(forged)],
+      ["stale", await put(stale)],
+      ["other path", await put(otherPath)],
+      ["other method", await put(otherMethod)],
+      ["altered body", await put(good, body.replace('"clock":5', '"clock":6'))],
+      ["no secret configured", await put(good, body, app)],
+    ] as const) {
+      assert.equal(reply.status, 401, label);
+      assert.equal(errorOf(reply).code, "unauthorized", label);
+    }
+    const accepted = await put(good);
+    assert.equal(accepted.status, 503, "a valid signature gets past verification to the (unreachable) database");
+  });
+
+  it("needs no Origin header, unlike browser routes", async () => {
+    const reply = await new Agent(signedApp).call("GET", path, undefined, { headers: { Origin: "" } });
+    assert.equal(reply.status, 401);
+    assertSafeError(await agent().call("POST", "/api/boards", {}, { headers: { Origin: "https://evil.example" } }), 403, "forbidden_origin");
+  });
+});
+
 describe("request size limits", () => {
-  it("rejects bodies over 2.5 MB with 413 before reading them", async () => {
-    const reply = await agent().call("POST", "/api/shares", undefined, { rawBody: JSON.stringify({ document: "x".repeat(2.6 * 1024 * 1024) }) });
-    assertSafeError(reply, 413, "body_too_large");
+  it("rejects bodies over 4.5 MB with 413 before reading them", async () => {
+    assert.equal(MAX_BODY_BYTES, 4.5 * 1024 * 1024);
+    for (const path of ["/api/shares", "/api/boards"]) {
+      const reply = await agent().call("POST", path, undefined, { rawBody: JSON.stringify({ document: "x".repeat(4.6 * 1024 * 1024) }) });
+      assertSafeError(reply, 413, "body_too_large");
+    }
+    const writeback = await agent().call("PUT", "/api/internal/realtime/boards/00000000-0000-4000-8000-000000000000", undefined, { rawBody: "x".repeat(4.6 * 1024 * 1024), headers: { Origin: "" } });
+    assertSafeError(writeback, 413, "body_too_large");
   });
 
   it("caps auth bodies at 16 KB", async () => {

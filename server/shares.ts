@@ -31,7 +31,7 @@ function summary(row: ShareRow) {
   };
 }
 
-function title(value: unknown, fallback: string): string {
+export function title(value: unknown, fallback: string): string {
   if (value === undefined) return fallback.trim().slice(0, 200) || "Untitled board";
   if (typeof value !== "string") throw new ApiError(400, "invalid_field", "title must be text.");
   const clean = value.replace(/[\u0000-\u001f\u007f]/g, " ").trim();

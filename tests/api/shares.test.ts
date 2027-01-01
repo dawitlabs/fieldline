@@ -164,10 +164,10 @@ describe("shares", { skip: skipWithoutDatabase }, () => {
       }
     });
 
-    it("rejects boards over 2 MB or 20,000 elements with 413", async () => {
+    it("rejects boards over 4 MiB or 20,000 elements with 413", async () => {
       const frank = t.agent();
       await signUp(frank);
-      const big = await frank.call("POST", "/api/shares", { title: "big", document: board(45, "x".repeat(49_000)) });
+      const big = await frank.call("POST", "/api/shares", { title: "big", document: board(90, "x".repeat(49_000)) });
       assert.equal(big.status, 413);
       assert.equal(errorOf(big).code, "document_too_large");
       const many = await frank.call("POST", "/api/shares", { title: "many", document: board(20_001) });

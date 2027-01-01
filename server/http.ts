@@ -19,12 +19,15 @@ export class ApiError extends Error {
   readonly status: ContentfulStatusCode;
   readonly code: string;
   readonly headers: Record<string, string>;
-  constructor(status: ContentfulStatusCode, code: string, message: string, headers: Record<string, string> = {}) {
+  /** Extra safe fields for the client, such as the current version on a conflict. */
+  readonly details: Record<string, string | number>;
+  constructor(status: ContentfulStatusCode, code: string, message: string, headers: Record<string, string> = {}, details: Record<string, string | number> = {}) {
     super(message);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
     this.headers = headers;
+    this.details = details;
   }
 }
 
@@ -32,7 +35,7 @@ export const notFound = (): ApiError => new ApiError(404, "not_found", "Not foun
 
 export function errorResponse(c: Context<AppEnv>, error: ApiError): Response {
   for (const [name, value] of Object.entries(error.headers)) c.header(name, value);
-  return c.json({ error: { code: error.code, message: error.message, requestId: c.get("requestId") } }, error.status);
+  return c.json({ error: { ...error.details, code: error.code, message: error.message, requestId: c.get("requestId") } }, error.status);
 }
 
 const API_HEADERS: Record<string, string> = {

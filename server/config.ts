@@ -3,6 +3,7 @@ import { hibpCheck } from "./breach.ts";
 import { PRODUCTION_SCRYPT } from "./crypto.ts";
 import { createDatabase } from "./db/client.ts";
 import type { Logger } from "./http.ts";
+import { createRealtime } from "./realtime.ts";
 import { createServices, type Services } from "./services.ts";
 
 export const jsonLogger: Logger = (entry) => {
@@ -12,7 +13,7 @@ export const jsonLogger: Logger = (entry) => {
 const https = (host: string | undefined): string[] => (host ? [`https://${host}`] : []);
 
 /** Builds the services from environment variables. Throws naming only the missing variables, never their values. */
-export function servicesFromEnv(env: NodeJS.ProcessEnv): { services: Services; pool: pg.Pool } {
+export function servicesFromEnv(env: NodeJS.ProcessEnv, defer?: (work: Promise<unknown>) => void): { services: Services; pool: pg.Pool } {
   const missing = ["DATABASE_URL", "FIELDLINE_SECRET"].filter((name) => !env[name]);
   if (missing.length) throw new Error(`Missing environment variables: ${missing.join(", ")}`);
   const secret = env.FIELDLINE_SECRET ?? "";
@@ -29,6 +30,7 @@ export function servicesFromEnv(env: NodeJS.ProcessEnv): { services: Services; p
     appOrigin,
     extraOrigins: deploymentOrigins.filter((o) => o !== appOrigin),
     secret,
+    realtime: createRealtime({ ticketSecret: env.ROOM_TICKET_SECRET, writebackSecret: env.WRITEBACK_SECRET, baseUrl: env.REALTIME_URL, log: jsonLogger, ...(defer ? { defer } : {}) }),
   });
   pool.on("error", (error) => jsonLogger({ event: "db_pool_error", name: error.name }));
   return { services, pool };

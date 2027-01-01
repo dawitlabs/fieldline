@@ -13,6 +13,10 @@ export const RATE_RULES = {
   passwordCheckPerUser: { max: 5, windowSeconds: 900 },
   shareViewPerIp: { max: 60, windowSeconds: 60 },
   shareWritePerUser: { max: 30, windowSeconds: 60 },
+  boardWritePerUser: { max: 120, windowSeconds: 60 },
+  commentWritePerUser: { max: 30, windowSeconds: 60 },
+  invitePerUser: { max: 60, windowSeconds: 3600 },
+  ticketPerUser: { max: 30, windowSeconds: 60 },
 } as const satisfies Record<string, RateRule>;
 
 /** Fixed-window counter; the check and the increment are one statement, so concurrent requests cannot both pass. */

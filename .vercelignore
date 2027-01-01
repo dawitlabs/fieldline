@@ -4,6 +4,9 @@ tests
 benchmarks
 scripts
 .github
-realtime
+realtime/*
+!realtime/src
+realtime/src/*
+!realtime/src/hmac.js
 .claude
 site/pages

@@ -128,14 +128,15 @@ describe("board validation for shares", () => {
     });
   });
 
-  it("enforces 20,000 elements and 2 MB with 413", () => {
+  it("enforces 20,000 elements and 4 MiB with 413", () => {
+    assert.equal(DOCUMENT_LIMITS.bytes, 4 * 1024 * 1024);
     assert.equal(apiError(() => validateDocument(board(DOCUMENT_LIMITS.elements + 1))).status, 413);
-    const big = board(45, "x".repeat(49_000));
+    const big = board(90, "x".repeat(49_000));
     assert.equal(apiError(() => validateDocument(big)).code, "document_too_large");
-    assert.equal(validateDocument(board(3_500)).elementCount, 3_500);
+    assert.equal(validateDocument(board(7_000)).elementCount, 7_000);
   });
 
-  it("measures 2 MB as the canonical JSON, so about 3,900 plain shapes fit (the byte limit binds before 20,000)", () => {
+  it("measures 4 MiB as the canonical JSON, so about 7,700 plain shapes fit (the byte limit binds before 20,000)", () => {
     assert.equal(apiError(() => validateDocument(board(DOCUMENT_LIMITS.elements))).code, "document_too_large");
   });
 });
