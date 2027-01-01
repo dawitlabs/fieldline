@@ -46,6 +46,18 @@ export function createPresentation(app, view) {
     e.stopPropagation();
   };
   const onResize = () => view.presenting && show(index);
+  // A one-finger horizontal swipe turns the slide; a second finger (pinch) or a vertical move does not.
+  let swipe = null;
+  const onSwipeStart = (e) => {
+    swipe = e.pointerType === "touch" && e.isPrimary && !e.target.closest(".present-bar") ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp } : null;
+  };
+  const onSwipeEnd = (e) => {
+    if (!swipe || e.pointerId !== swipe.id) return;
+    const dx = e.clientX - swipe.x;
+    const dy = e.clientY - swipe.y;
+    swipe = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) show(index + (dx < 0 ? 1 : -1));
+  };
 
   function start() {
     if (view.presenting) return;
@@ -73,6 +85,8 @@ export function createPresentation(app, view) {
     view.el.append(bar);
     document.addEventListener("keydown", onKey, true);
     window.addEventListener("resize", onResize);
+    view.el.addEventListener("pointerdown", onSwipeStart, true);
+    window.addEventListener("pointerup", onSwipeEnd, true);
     const selectedFrame = saved.selection.map((id) => frames.findIndex((f) => f.id === id)).find((i) => i >= 0);
     show(selectedFrame ?? 0);
     editor.focus();
@@ -83,6 +97,8 @@ export function createPresentation(app, view) {
     view.presenting = false;
     document.removeEventListener("keydown", onKey, true);
     window.removeEventListener("resize", onResize);
+    view.el.removeEventListener("pointerdown", onSwipeStart, true);
+    window.removeEventListener("pointerup", onSwipeEnd, true);
     bar?.remove();
     bar = null;
     view.el.dataset.mode = "edit";

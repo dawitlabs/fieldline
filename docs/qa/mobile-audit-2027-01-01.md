@@ -36,12 +36,31 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 | 29 Permissions-Policy warning | Fixed: `interest-cohort` removed | 56639c8 |
 | 31 Small links | Partly fixed: the welcome screen's "Open it" is a 44 px target on touch; account and library targets are unchanged | 1e27dfd |
 
+## Fix log (editor scope, 2027-01-01)
+
+Branch `worktree-agent-aff32c24772e4c4ac`, on top of release/beta-accounts at 51b080b. Regression tests: `tests/browser/mobile.test.js` (Chromium, `isMobile` and `hasTouch`, CDP touch, every size the audit lists for each finding).
+
+| Commit | What it fixes |
+|---|---|
+| 09f1729 | 1, 5 (release), 6, 8, 23 |
+| 52bbf7f | 5 (menu placement) |
+| a8623aa | 2, 3, 4, 7, 9, 10, 15, 16, 17, 18, 22 (touch part), 24, 28 (app), 31 |
+| 8bb0742 | 16 (canvas text editor); on-screen keyboard handling (visualViewport), see below |
+| aabb565 | 21, 22 (Close button); its signed-out account change was undone in 5e904f8 |
+| 5e904f8 | 20 (touch height), 30 (blob: URL, likely cause) |
+| b39e434, bd34fd3 | tests |
+
+Not fixed here: 11, 12, 13, 14, 25, 26, 27 (landing page, website, opening zoom and welcome scroll belong to other work), 29 (vercel.json header, shared with the website), and the signed-out 401 in 30 (needs a server change).
+
+Keyboard: `src/ui/keyboard.js` follows `visualViewport` resize and scroll. It sets `--vv-top` and `--kb`, the app box and modal dialogs shrink to the visible area, the focused field scrolls into view, the board pans so the canvas text editor stays between the top bar and the keyboard, and the tray and bottom bars hide while the canvas text editor has the keyboard. Tested with a stubbed `visualViewport`; a real keyboard needs a device.
+
 ## Defects
 
 ### Blockers
 
 #### 1. After any long press on the canvas, one-finger input stops working (drawing tools draw nothing, drags zoom instead)
 - Severity: blocker
+- Status: Fixed in 09f1729: the long press keeps the pointer captured until the finger lifts, and a pointer released over anything outside the canvas is dropped from the gesture map.
 - Sizes: all phones (320, 360, 375, 390, 430) measured end to end; 844x390, 768x1024 and 1024x768 show the same stale pointer (downstream effect not isolated there because the test drag started on the rail)
 - Steps: open a board, long press (hold 800 ms) on a shape or the empty canvas so the context menu appears, lift the finger (or pick a menu item), then choose Rectangle and drag on the canvas with one finger.
 - Expected: a rectangle is drawn.
@@ -51,6 +70,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 2. Undo and Redo are covered by the zoom bar on small phones
 - Severity: blocker at 320, 360, 375; minor at 390; fine at 430
+- Status: Fixed in a8623aa: on portrait phones the zoom bar shows the zoom level and Zoom to fit (Zoom in and out moved to the canvas long-press menu; pinch still zooms), the action bar loses its separator, and Share moves to the Board menu below 360 px.
 - Steps: open any board on a phone and look at the bar above the tool tray.
 - Expected: Undo and Redo are visible and tappable.
 - Actual: the zoom bar (`.navbar`, left, 193 px wide) and the action bar (`.actionbar`, right) sit at the same `bottom: 72px` and overlap. Overlap: 92x52 px at 320 (Undo and Redo both covered), 52x52 at 360 (Undo covered), 37x52 at 375 (Undo covered), 22x52 at 390 (left edge of Undo covered: `elementFromPoint` at Undo's left edge returns "Zoom to fit").
@@ -59,6 +79,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 3. The Shapes and Draw flyouts open below the screen on 360 to 430 px phones
 - Severity: blocker (Ellipse, Diamond, Triangle, Polygon, Terminal, Input/output, Document and Highlighter cannot be chosen from the tray)
+- Status: Fixed in a8623aa: flyouts from the tray open above it (below only when there is no room) and are clamped to the screen.
 - Sizes: 360x740, 375x667, 390x844, 430x932. Works at 320x568 (flips above), 844x390 and tablets (rail).
 - Steps: long press the Shapes button in the bottom tray.
 - Expected: the flyout opens fully on screen, above the tray.
@@ -68,6 +89,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 4. On a 768x1024 tablet the Board menu is unreachable; tapping it fires Redo
 - Severity: blocker for every Board menu item (Settings, templates, version history, checkpoint, import, download, back up, print, shortcuts, sign in); they remain reachable only through the command palette
+- Status: Fixed in a8623aa: on touch screens up to 900 px wide, Export, Graph insights and Present leave the action bar (they stay in the Board menu), so the bars no longer meet.
 - Sizes: 768x1024 (desktop layout starts at 761 px)
 - Steps: open a board on a 768 px wide tablet, tap the menu button at the right end of the top-left bar.
 - Expected: the Board menu opens.
@@ -79,6 +101,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 5. The long-press menu opens under the finger and, in emulation, lifting the finger activates the item under it
 - Severity: major (needs device confirmation, see "Not verifiable here")
+- Status: Fixed in 09f1729 (the release lands on the canvas, not the menu) and 52bbf7f (the menu opens above the finger, or on the roomier side with a scrolling height). Still worth a device check, see "Not verifiable here".
 - Sizes: all phones
 - Steps: long press a shape for 800 ms, lift the finger.
 - Expected: the menu stays open until an item is tapped.
@@ -88,6 +111,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 6. A new sticky note cannot be typed into on touch devices
 - Severity: major (double tap on the note afterwards does work)
+- Status: Fixed in 09f1729: touch pointerdown on the canvas calls preventDefault, so no compatibility mousedown steals focus from the new editor.
 - Sizes: all eight sizes
 - Steps: choose Sticky note, tap the canvas.
 - Expected: the note is created and its text editor opens, as it does with a mouse.
@@ -97,6 +121,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 7. The bottom tool tray hides 7 to 9 of its 15 tools with no sign that it scrolls
 - Severity: major
+- Status: Fixed in a8623aa: the tray scrolls inside an inner strip that fades its cut edge and shows a chevron on each side that hides tools.
 - Sizes: 320 (9 hidden: Draw, Eraser, Text, Sticky note, Frame, Insert image, Components, Outline, Properties), 360 to 390 (8 hidden), 430 (7 hidden)
 - Steps: open a board on a phone and look at the tray.
 - Expected: every tool is visible, or the tray shows that more tools exist.
@@ -106,6 +131,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 8. Tapping inside a shape you just drew does not select it
 - Severity: major on touch
+- Status: Fixed in 09f1729: on touch, a tap inside a closed unfilled shape selects it when nothing drawn or filled is under the finger (the long-press menu uses the same rule). The mouse rule is unchanged.
 - Sizes: all eight sizes
 - Steps: draw a rectangle, tap empty canvas, tap the middle of the rectangle.
 - Expected: the rectangle is selected.
@@ -115,6 +141,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 9. Properties, Outline and Components sheets cover the tray and the selected element
 - Severity: major
+- Status: Fixed in a8623aa: sheets sit above the tray (max 48 % of the height), only one is open at a time on phones, and opening one or changing the selection pans the board so the selection stays between the top bar and the sheet.
 - Sizes: all phones
 - Steps: select a shape, open Properties from the tray.
 - Expected: the sheet leaves the selection visible and the tray usable, or offers a compact height.
@@ -124,6 +151,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 10. Phone landscape (844x390) gets the desktop layout, which does not fit
 - Severity: major
+- Status: Fixed in a8623aa: screens under 500 px tall use the tray (all 15 tools fit at 844 px), with the zoom controls standing on the right edge and panels opening at the sides.
 - Sizes: 844x390
 - Steps: load the editor in landscape.
 - Expected: a layout made for a 390 px tall screen.
@@ -133,6 +161,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 11. The landing page's live demo traps vertical scrolling (fixed in e58c5f9)
 - Severity: major
+- Status: Fixed in e58c5f9 (website work, see "Fix status" above).
 - Sizes: all phones; at 844x390 the demo is 97 % of the viewport height
 - Steps: on the landing page, start a vertical swipe on the demo canvas.
 - Expected: the page scrolls (only two fingers, or a press on a shape, should drive the demo).
@@ -142,6 +171,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 12. The landing demo diagram is unreadable on phones (fixed in e58c5f9)
 - Severity: major
+- Status: Fixed in e58c5f9 (website work, see "Fix status" above).
 - Sizes: 320 (zoom 0.226), 390 (0.331), 844x390 (0.477)
 - Steps: open the landing page on a phone and scroll to the demo.
 - Expected: the narrow-screen view of the core services is legible (the code intends this).
@@ -151,6 +181,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 13. The example board and templates open zoomed far out on phones (fixed in 025f5d9)
 - Severity: major
+- Status: Fixed in 025f5d9: on screens under 600 px in either direction a board opened without a saved view shows the middle of the diagram at zoom 0.625 or more. Note from the editor work: `insets()` in src/ui/editor-view.js still treated phone landscape as desktop (left 64 for a hidden rail, bottom 56 against a 62 px tray).
 - Sizes: phones (measured at 390x844)
 - Steps: first visit, choose "Explore an example"; or open a template page and tap "Open in Fieldline".
 - Expected: readable content, or a start on the central part.
@@ -160,6 +191,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 14. The first-visit welcome screen opens scrolled down, hiding the headline and "Start drawing" (fixed in 1e27dfd)
 - Severity: major
+- Status: Fixed in 1e27dfd (website work, see "Fix status" above).
 - Sizes: all phones and 844x390 (fine on tablets)
 - Steps: open /app in a fresh browser.
 - Expected: the screen starts at the top.
@@ -169,6 +201,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 15. Export dialog at 320 px: overlapping format labels and an unreachable 4x scale
 - Severity: major
+- Status: Fixed in a8623aa: segmented controls wrap onto extra rows with drawn dividers and never wrap a label inside a button.
 - Sizes: 320x568 (labels wrap but fit at 360 and up)
 - Steps: Board menu, Export image or graph.
 - Expected: all formats and scales are readable and tappable.
@@ -178,6 +211,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 16. Text inputs below 16 px (iOS zooms the page when they get focus)
 - Severity: major (risk; the zoom itself needs iOS Safari)
+- Status: Fixed in a8623aa (every input, select and textarea is at least 16 px on touch screens) and 8bb0742 (the canvas text editor lays out at 16 px or more and is scaled down to the element size). The iOS zoom itself needs a real iPhone.
 - Sizes: all
 - Measured font sizes: board title 13 px, library search 13 px, sort select 13 px, export "What to export" select 13 px, checkpoint name 13 px, command palette 15 px, sign-up, sign-in and recover inputs 15 px. The in-canvas text editor is 20 px scaled by a CSS transform (at 50 % zoom it renders at 10 px).
 - Evidence: dialogs JSON `inputs`, misc JSON `inputs`, env `editorInputFonts`, `textEditorFontAtZoom50`.
@@ -185,6 +219,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 17. Toasts cover the tool tray; error toasts stay until dismissed
 - Severity: major
+- Status: Fixed in a8623aa: toasts sit above the tray and the bottom bars. Danger toasts still stay until dismissed, by design, but no longer block anything.
 - Sizes: phones (measured at 320 and 390)
 - Steps: tap the save indicator (or trigger any toast).
 - Expected: toasts appear above the tray.
@@ -194,6 +229,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 18. Touch targets below 24 px in panels and dialogs
 - Severity: major (below the WCAG 2.5.8 minimum of 24 px, far below 44 px)
+- Status: Fixed in a8623aa: on touch, swatches are 44 px targets around a 30 px colour, Outline rows, Hide and Lock are 44 px (and always visible, since touch has no hover), checkbox rows are 44 px tall with 20 px boxes, segmented buttons and menu rows are 44 px.
 - Sizes: all
 - Measured: Properties colour swatches 22x22, custom colour 20x20; Outline Hide and Lock 24x24 on 28 px rows; Settings checkboxes 13 to 16 px; Export checkbox 13x16; share link field 16 px tall (see 20); rail buttons 22 px tall in landscape (see 10).
 - Evidence: editor-core `inspectorWithSelection.smallExamples`, `outline.buttons`; dialogs `settings.small`.
@@ -203,6 +239,7 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 19. Shared viewer (#/v/) shows the editing chrome on the live site
 - Severity: minor (fixed in local source, not deployed)
+- Status: Already fixed in local source before this work (not re-tested at phone sizes by the mobile suite).
 - Sizes: all
 - Steps: create an instant link from the Share dialog, open it in a fresh browser.
 - Actual: the drawing tray (disabled tools), Undo, Redo and Share are visible; at 320 the zoom bar overlap from finding 2 also applies. The banner has no dismiss.
@@ -210,12 +247,14 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 20. Share dialog link field collapses to 16 px tall on phones
 - Severity: minor (fixed in local source, not deployed)
+- Status: Already fixed in local source before this work; 5e904f8 makes the field 44 px on touch phones.
 - Sizes: 320 to 430
 - Actual: after "Create link" the URL input is 16 px tall with 12 px text.
 - Evidence: dialogs JSON `shareLink.link.h: 16`; `dlg-share-created-320x568.png`. Local `styles/app.css:348` adds `height: 40px`; live lacks it.
 
 #### 21. Presentation mode has no swipe navigation
 - Severity: minor (Previous, Next and Exit buttons work)
+- Status: Fixed in aabb565: a one-finger horizontal swipe of more than 50 px turns the slide; a second finger or a vertical move does not.
 - Sizes: all
 - Steps: Board menu, Present frames, swipe right to left.
 - Actual: the slide stays at "1 / 2" and the camera does not move; the Next button goes to "2 / 2"; Exit returns to edit mode.
@@ -223,60 +262,70 @@ Fixed on the branch `worktree-agent-aa8898b498379dbca`, each with a failing brow
 
 #### 22. Command palette has no close button and shows keyboard hints on touch
 - Severity: minor
+- Status: Fixed in aabb565 (Close button in the palette) and a8623aa (key hints hidden and rows 44 px on touch).
 - Sizes: all
 - Actual: no header close button (only a backdrop tap or a hardware Escape closes it); rows show "Ctrl+Shift+E" style hints; rows are 36 px tall.
 - Evidence: dialogs JSON `palette.closeBtn: false`, `itemH: 36`; `dlg-palette-390x844.png`. File: `src/ui/palette.js`, `styles/app.css` lines 140 to 150.
 
 #### 23. Resize and rotate handles are small for fingers
 - Severity: minor (they work)
+- Status: Fixed in 09f1729: touch handles hit within 22 px (a 44 px target) outside the selection, 16 px inside it so small shapes can still be dragged by the middle.
 - Sizes: all
 - Actual: handles are drawn 8 px; the touch hit radius is 16 px (32 px target). A drag starting 10 px diagonally off the corner still resized (`resizeSE_offBy10px: dw 49`). Rotation by the top handle worked (0.82 rad).
 - Evidence: editor-core `resizeSE`, `resizeSE_offBy10px`, `rotate`. File: `src/engine/render/overlay.js` lines 7 and 106.
 
 #### 24. Tablets open with the Properties panel and minimap showing
 - Severity: minor
+- Status: Fixed in a8623aa: touch screens start with Properties and the minimap closed; the buttons still open them.
 - Sizes: 768x1024, 1024x768 (and 844x390, see 10)
 - Actual: the first board opens with an empty-selection Properties panel (268 px wide) and a 200x124 minimap.
 - Evidence: rail.mjs `inspectorOpen: true`; `editor-02-empty-768x1024.png`.
 
 #### 25. Website tap targets under 44 px (fixed in e58c5f9)
 - Severity: minor
+- Status: Fixed in e58c5f9 (website work, see "Fix status" above).
 - Sizes: all (nav links only at 1024x768)
 - Measured: header brand link 167x29, footer brand 100x26, template breadcrumb "Templates" 70x18 (below 24), demo Undo, Fit, Reset buttons 34 px tall, docs sidebar links 42 px tall, desktop nav links at 1024x768 24 px tall (a touch tablet), "Open Fieldline" 122x34 at 1024x768.
 - Evidence: site-audit JSON `targetsNonInline`.
 
 #### 26. Website menu does not close on an outside tap (fixed in e58c5f9)
 - Severity: minor
+- Status: Fixed in e58c5f9 (website work, see "Fix status" above).
 - Sizes: every size that shows the menu (320 to 768, and 844x390)
 - Actual: after opening the hamburger menu, a tap outside leaves it open (`menuClosesOnOutsideTap: false`). Opening, layout (280 px panel, 44 px links) and links are fine.
 - Evidence: site-audit JSON; `site-menu-390x844.png`. File: `details.top-menu` in the site pages.
 
 #### 27. Landing demo title truncated on phones (fixed in e58c5f9)
 - Severity: minor
+- Status: Fixed in e58c5f9 (website work, see "Fix status" above).
 - Sizes: 320 to 430
 - Actual: "Web service architecture" shows as "Web ser..." (70 px of 173 px).
 - Evidence: site-audit `clipped`; `landing-demo-320x568.png`. File: `site/site.css` `.demo-title`.
 
-#### 28. App type is fixed px and ignores the user's font size (partly fixed in e58c5f9)
+#### 28. App type is fixed px and ignores the user's font size (fixed in e58c5f9 and a8623aa)
 - Severity: minor
+- Status: Fixed. Website type is rem in e58c5f9; the app's type tokens are rem and the root keeps the browser font size in a8623aa.
 - Sizes: all
 - Actual: setting the root font size to 125 % changed nothing on /features or in the app (13 px stays 13 px). The whole type scale is px (`--text-xs: 11px` to `--text-xl: 20px`); the Beta tag is 11 px; docs code blocks are 11.44 px.
 - Evidence: env `fontScale`, `appTinyText`; site-audit `smallText`. File: `styles/tokens.css` lines 45 to 49.
 
 #### 29. Console warning on every website and app page (fixed in 56639c8)
 - Severity: minor
+- Status: Fixed in 56639c8: `interest-cohort` removed from the Permissions-Policy header in vercel.json.
 - Sizes: all
 - Actual: `Error with Permissions-Policy header: Unrecognized feature: 'interest-cohort'.` on all 168 page loads.
 - File: `vercel.json` Permissions-Policy header.
 
 #### 30. Console errors in the account and library flows
 - Severity: minor
+- Status: Partly fixed. The `blob:` error: 5e904f8 fixes the likely cause (the library revoked the previous thumbnail URLs before the awaits that replace their cards, so a lazy image still on the page could load a revoked URL); it was never reproduced on demand, so no failing test proves it. The signed-out `GET /api/auth/session 401` is not fixed: aabb565 skipped the request when the device had no account name, but a signed-in cookie can exist without that name (the stubbed account tests do exactly this), so 5e904f8 restored the request. Removing the console line needs the server to answer "no session" with a 2xx, which is outside the editor.
 - Sizes: all
 - Actual: opening `#/account` while signed out logs `GET /api/auth/session 401` as a console error before redirecting to sign-in. Once per library, trash and template flow a `blob:` URL fails with `net::ERR_FILE_NOT_FOUND` (a revoked object URL; the exact step was not isolated, a shorter repeat did not reproduce it).
 - Evidence: misc JSON `errors` for every size.
 
-#### 31. Small text links and controls on the welcome, account and library screens (partly fixed in 1e27dfd)
+#### 31. Small text links and controls on the welcome, account and library screens (fixed in 1e27dfd and a8623aa)
 - Severity: minor
+- Status: Fixed. 1e27dfd makes the welcome "Open it" a 44 px target; a8623aa makes account inputs, buttons and text links, library tabs, the board card menu, the save indicator and presentation buttons 44 px on touch.
 - Sizes: all
 - Measured: welcome "Open it" 41x17; account links "Sign in" 38x17, "Use a recovery code" 113x17, "Create a free account" 120x17; account inputs and submit buttons 40 px tall; library tabs 36 px tall; board card menu button 40x40; save indicator 25x40; presentation Exit 63x40.
 - Evidence: editor-core `welcome.openLink`, misc JSON `small`.

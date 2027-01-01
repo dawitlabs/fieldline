@@ -100,10 +100,25 @@ export function handleLayout(editor) {
   return out;
 }
 
+function insideQuad(q, p) {
+  let sign = 0;
+  for (let i = 0; i < 4; i++) {
+    const a = q[i];
+    const b = q[(i + 1) % 4];
+    const cross = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+    if (cross === 0) continue;
+    if (sign === 0) sign = Math.sign(cross);
+    else if (Math.sign(cross) !== sign) return false;
+  }
+  return true;
+}
+
 /** Handle under a screen point, preferring small precise handles over large ones. */
 export function handleAt(editor, screen, coarse = false) {
   const layout = handleLayout(editor);
-  const r = coarse ? 16 : 9;
+  // A finger gets a 44 px target outside the selection; inside it the radius stays smaller so a
+  // small shape can still be dragged by its middle.
+  const r = coarse ? (layout.frame && insideQuad(layout.frame, screen) ? 16 : 22) : 9;
   let best = null;
   let bestD = Infinity;
   const priority = { endpoint: 0, vertex: 0, waypoint: 1, rotate: 2, resize: 3, midpoint: 4, segment: 4 };

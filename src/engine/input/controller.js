@@ -49,6 +49,14 @@ export class InputController {
     this.#on(r, "pointerup", (e) => this.#pointerUp(e));
     this.#on(r, "pointercancel", (e) => this.#pointerCancel(e));
     this.#on(r, "lostpointercapture", (e) => this.#lostCapture(e));
+    // A pointer released over something that is not the canvas (a menu that opened under the finger,
+    // a panel) never reaches the listeners above; without this it would stay in the map and the
+    // next touch would start a pinch.
+    const releasedElsewhere = (e) => {
+      if (this.pointers.has(e.pointerId) && !this.root.contains(e.target)) this.#pointerCancel(e);
+    };
+    this.#on(window, "pointerup", releasedElsewhere, true);
+    this.#on(window, "pointercancel", releasedElsewhere, true);
     this.#on(r, "pointerleave", () => {
       if (this.mode === "idle" && this.editor.hoverId) {
         this.editor.hoverId = null;
@@ -156,6 +164,9 @@ export class InputController {
       this.editor.textEditor.commit();
       this.editor.focus();
     }
+    // Without this, touch sends compatibility mouse events after pointerup, and that mousedown
+    // focuses the canvas and closes a text editor the tool just opened.
+    if (e.pointerType === "touch") e.preventDefault();
     this.rect = this.root.getBoundingClientRect();
     const ne = this.normalize(e);
     this.pointers.set(e.pointerId, { start: ne.screen, cur: ne.screen, type: ne.pointerType });
@@ -189,8 +200,13 @@ export class InputController {
       this.longPress = setTimeout(() => {
         const p = this.pointers.get(e.pointerId);
         if (this.mode === "tool" && p && Math.hypot(p.cur.x - p.start.x, p.cur.y - p.start.y) < TOUCH_DRAG_THRESHOLD_PX) {
-          this.cancel("long-press");
-          this.#contextMenu({ clientX: e.clientX, clientY: e.clientY });
+          // Keep the pointer captured until the finger lifts, so the release (and its click) lands on
+          // the canvas and cannot activate the menu item that opens under it.
+          this.tool?.onCancel?.("long-press");
+          this.editor.clearPreview();
+          this.editor.overlayState = {};
+          this.mode = "longpress";
+          this.#contextMenu({ clientX: e.clientX, clientY: e.clientY, touch: true });
         }
       }, LONG_PRESS_MS);
     }
@@ -241,6 +257,11 @@ export class InputController {
   #pointerUp(e) {
     clearTimeout(this.longPress);
     this.pointers.delete(e.pointerId);
+    if (this.mode === "longpress") {
+      if (e.pointerId === this.primaryId) this.#release(e.pointerId);
+      if (this.pointers.size === 0) this.#endGesture();
+      return;
+    }
     if (this.mode === "pinch") {
       if (this.pointers.size === 0) this.#endGesture();
       return;
@@ -271,6 +292,7 @@ export class InputController {
     if (this.mode === "tool" && e.pointerId === this.primaryId) this.cancel("pointercancel");
     else if (this.mode === "pinch" && this.pointers.size === 0) this.#endGesture();
     else if (this.mode === "pan" && this.pan?.pointerId === e.pointerId) this.#endGesture();
+    else if (this.mode === "longpress" && this.pointers.size === 0) this.#endGesture();
   }
 
   #lostCapture(e) {
@@ -346,12 +368,12 @@ export class InputController {
     const rect = this.root.getBoundingClientRect();
     const screen = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     const world = screenToWorld(this.editor.camera, screen);
-    const hit = this.editor.hitTest(world, { includeLocked: true });
+    const hit = this.editor.hitTest(world, { includeLocked: true }) ?? (e.touch ? this.editor.hitTest(world, { includeLocked: true, fillHitsEmpty: true }) : null);
     if (hit) {
       const target = this.editor.selectableFor(hit.el);
       if (!this.editor.selection.includes(target.id)) this.editor.setSelection([target.id]);
     }
-    this.editor.emit("contextmenu", { screen, client: { x: e.clientX, y: e.clientY }, world, targetId: hit ? this.editor.selectableFor(hit.el).id : null });
+    this.editor.emit("contextmenu", { screen, client: { x: e.clientX, y: e.clientY }, world, targetId: hit ? this.editor.selectableFor(hit.el).id : null, touch: Boolean(e.touch) });
   }
 
   #clipboardEvent(e, cut) {

@@ -236,7 +236,10 @@ describe("viewport matrix", () => {
         for (const k of ["docbar", "actions", "tools", "zoom"]) assert.equal(layout[k], "ok", `${k} visible`);
         await page.screenshot({ path: evidencePath(`viewport-editor-${width}x${height}.png`) });
         await page.evaluate(() => window.fieldline.editor.setSelection([[...window.fieldline.editor.store.elements.values()].find((e) => e.type === "service").id]));
-        if (width <= 760) await page.evaluate(() => window.fieldline.editor.dispatch("view.toggle-inspector"));
+        // Touch screens start with Properties closed (mobile audit finding 24), so open it to measure it.
+        await page.evaluate(() => {
+          if (document.querySelector(".inspector").hidden) window.fieldline.editor.dispatch("view.toggle-inspector");
+        });
         await page.waitForTimeout(200);
         const inspector = await page.evaluate(() => {
           const r = document.querySelector(".inspector").getBoundingClientRect();

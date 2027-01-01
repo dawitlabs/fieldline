@@ -16,6 +16,8 @@ export function contextMenuItems(app, { targetId, world }) {
       cmd("edit.select-all", null, "select"),
       "-",
       cmd("view.fit-all", null, "fit"),
+      cmd("view.zoom-in", null, "plus"),
+      cmd("view.zoom-out", null, "minus"),
       cmd("view.toggle-grid"),
       "-",
       { heading: "Insert" },

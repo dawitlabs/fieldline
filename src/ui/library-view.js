@@ -96,14 +96,18 @@ export function renderLibrary(app, root) {
   }
 
   async function render() {
-    for (const u of urls) URL.revokeObjectURL(u);
+    // Revoke the previous thumbnails only once their cards have left the page: a lazy <img> still
+    // on screen during the awaits below would otherwise load a revoked URL (net::ERR_FILE_NOT_FOUND).
+    const stale = [...urls];
     urls.clear();
-    if (tab === "cloud") return (await import("./cloud-library.js")).renderCloudTab(app, { grid, status, query });
+    const revoke = () => stale.forEach((u) => URL.revokeObjectURL(u));
+    if (tab === "cloud") return (await import("./cloud-library.js")).renderCloudTab(app, { grid, status, query }).finally(revoke);
     let boards;
     try {
       boards = await repo.listBoards({ includeDeleted: true });
     } catch (error) {
       grid.replaceChildren(h("div", { class: "empty" }, h("strong", {}, "Could not read your boards"), h("span", {}, error.message)));
+      revoke();
       return;
     }
     const inTrash = (b) => Boolean(b.deletedAt);
@@ -111,6 +115,7 @@ export function renderLibrary(app, root) {
     if (query) list = list.filter((b) => b.title.toLowerCase().includes(query) || (b.searchText ?? "").includes(query));
     list.sort((a, b) => (sort === "title" ? a.title.localeCompare(b.title) : sort === "created" ? b.createdAt - a.createdAt : b.updatedAt - a.updatedAt));
     grid.replaceChildren();
+    revoke();
     const trashCount = boards.filter(inTrash).length;
     tabs.children[1].textContent = trashCount ? `Trash (${trashCount})` : "Trash";
     if (tab === "boards" && !query) {

@@ -105,17 +105,20 @@ export class TextEditor {
     if (style.verticalAlign === "middle" && el.type !== "text") top = box.y + (box.h - height) / 2;
     else if (style.verticalAlign === "bottom" && el.type !== "text") top = box.y + box.h - height;
     const width = auto ? Math.max(layout.width + style.fontSize, 40) : box.w;
+    // iOS Safari zooms the page into a focused field whose font is under 16px, so on touch the
+    // field is laid out at 16px and scaled down to the element's size instead.
+    const k = style.fontSize < 16 && matchMedia("(pointer: coarse)").matches ? style.fontSize / 16 : 1;
     Object.assign(ta.style, {
       left: "0px",
       top: "0px",
-      width: `${width}px`,
-      height: `${height + 2}px`,
-      font: `${style.fontStyle === "italic" ? "italic " : ""}${style.fontWeight} ${style.fontSize}px/${style.lineHeight} ${FONT_STACKS[style.fontFamily]}`,
+      width: `${width / k}px`,
+      height: `${(height + 2) / k}px`,
+      font: `${style.fontStyle === "italic" ? "italic " : ""}${style.fontWeight} ${style.fontSize / k}px/${style.lineHeight} ${FONT_STACKS[style.fontFamily]}`,
       color: style.textColor,
       textAlign: el.type === "connector" ? "center" : style.textAlign,
       whiteSpace: auto ? "pre" : "pre-wrap",
       transformOrigin: "0 0",
-      transform: `matrix(${m[0]}, ${m[1]}, ${m[2]}, ${m[3]}, ${m[4]}, ${m[5]}) translate(${box.x}px, ${top}px)`,
+      transform: `matrix(${m[0]}, ${m[1]}, ${m[2]}, ${m[3]}, ${m[4]}, ${m[5]}) translate(${box.x}px, ${top}px)${k === 1 ? "" : ` scale(${k})`}`,
     });
   }
 

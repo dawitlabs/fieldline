@@ -43,7 +43,7 @@ export function closeMenu() {
  * Opens a menu at a point or under an anchor.
  * items: {label, icon?, keys?, run, disabled?: string|boolean, danger?} | "-" | {heading}
  */
-export function showMenu(items, { x, y, anchor = null, label = "Menu", restoreFocus = document.activeElement } = {}) {
+export function showMenu(items, { x, y, anchor = null, touch = false, label = "Menu", restoreFocus = document.activeElement } = {}) {
   closeMenu();
   const el = h("div", { class: "menu", role: "menu", "aria-label": label });
   const buttons = [];
@@ -90,6 +90,17 @@ export function showMenu(items, { x, y, anchor = null, label = "Menu", restoreFo
     py = r.bottom + 4;
     if (py + rect.height > innerHeight - 8) py = r.top - rect.height - 4;
     if (px + rect.width > innerWidth - 8) px = r.right - rect.width;
+  } else if (touch) {
+    // Keep the menu clear of the finger that opened it: above the touch point when it fits,
+    // otherwise on the roomier side, scrolling if it is taller than that side.
+    const finger = 28;
+    const above = y - finger - 8;
+    const below = innerHeight - 8 - y - finger;
+    const height = Math.min(rect.height, Math.max(above, below));
+    if (height < rect.height) el.style.maxHeight = `${height}px`;
+    px = x - rect.width / 2;
+    py = rect.height <= above || above >= below ? y - finger - height : y + finger;
+    rect.height = height;
   }
   px = Math.max(8, Math.min(innerWidth - rect.width - 8, px));
   py = Math.max(8, Math.min(innerHeight - rect.height - 8, py));
