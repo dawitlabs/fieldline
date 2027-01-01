@@ -4,7 +4,7 @@ Every requirement ID from the brief (section 13) with its state and evidence. St
 
 Test files: `tests/unit/*.test.js` (Node), `tests/browser/*.test.js` (Chromium 159 via playwright-core). Screenshots from browser runs go to `test-results/` (not committed); documentation screenshots are in `docs/evidence/`.
 
-**Counts: 57 requirements. VERIFIED 51, IN PROGRESS 3, BLOCKED 3, IMPLEMENTED-UNVERIFIED 0.** VERIFIED here means verified in Chromium on Linux; other browsers and real devices are tracked separately under QA-05.
+**Counts: 57 requirements. VERIFIED 53, IN PROGRESS 1, BLOCKED 3, IMPLEMENTED-UNVERIFIED 0.** VERIFIED here means verified in Chromium and Firefox on Linux (headless, mouse and keyboard); Safari and real touch devices are tracked under QA-05.
 
 | ID | Requirement | State | Evidence |
 |---|---|---|---|
@@ -42,11 +42,11 @@ Test files: `tests/unit/*.test.js` (Node), `tests/browser/*.test.js` (Chromium 1
 | LB-02 | Reusable component library | VERIFIED | features.test.js (save selection, insert fresh bound copy on another board). Rename, delete and library file import/export are built and checked by hand only. |
 | ST-01 | Durable IndexedDB save | VERIFIED | journey A (reload shows the exact saved document); saves resolve on transaction complete |
 | ST-02 | Board library and recovery | VERIFIED | product.test.js (create, rename, duplicate, trash, restore, search); thumbnails in docs/evidence/library-1366.png |
-| ST-03 | Save queue, crash consistency, failure recovery | IN PROGRESS | Stale-save refusal tested (product.test.js). Quota, aborted transactions and missing assets have handling code and UI (retry, download) but no failure-injection test yet. |
+| ST-03 | Save queue, crash consistency, failure recovery | VERIFIED | failure.test.js injects real IndexedDB failures: storage full (transaction aborts with QuotaExceededError) keeps the work, alerts once, stops autosave, downloads, recovers on Retry; an aborted save leaves board and document records unchanged and the retry lands on the last good saveSeq; a missing image file opens as a marked placeholder while export and saving keep working. Stale-save refusal in product.test.js. The quota test found and fixed a bug: each edit retried a doomed save and re-alerted. |
 | ST-04 | Checkpoints and revision history | VERIFIED | features.test.js (named checkpoint restored, undo returns the newer content); compare view built, checked by hand |
 | ST-05 | Migrations and canonical format | VERIFIED | formats.test.js (newer version refused unchanged, canonical round trip). Stepwise migration code path exists; there is no older format to migrate from yet. |
 | ST-06 | Multi-tab conflict safety | VERIFIED | product.test.js (second tab read-only, follows saves, takes over without data loss; stale save refused) |
-| ST-07 | Offline shell and safe updates | IN PROGRESS | Offline reload after first visit tested (product.test.js). Update prompt with unsaved work and failed cache install are implemented but not tested. |
+| ST-07 | Offline shell and safe updates | VERIFIED | update.test.js publishes a new service worker: no reload until the user accepts, unsaved work survives the reload with no leave-page prompt; a new version whose install fails is discarded, the old worker and cache stay, offline reload still works. Offline reload after first visit in product.test.js. Limit: the explicit save before reload and the unload save both protect the work, and the test cannot tell them apart. |
 | EX-01 | Native backup and restore | VERIFIED | journey A (export, import as new board with all 19 elements); features.test.js (multi-board backup with image bytes restored into a fresh profile) |
 | EX-02 | PNG export | VERIFIED | journey A (dimensions); product.test.js (selection scope); features.test.js (oversize rejected with the limit) |
 | EX-03 | SVG export and restricted import | VERIFIED | formats.test.js (no scripts, handlers or external references; escaping; whitelist import; DOCTYPE rejected) |
@@ -54,17 +54,17 @@ Test files: `tests/unit/*.test.js` (Node), `tests/browser/*.test.js` (Chromium 1
 | AP-01 | Public engine API and events | VERIFIED | engine.test.js on examples/embed (subscribe, load, snapshot, dispose); docs/api.md |
 | AP-02 | Trusted extension and shape registry | VERIFIED | engine.test.js on examples/extension (custom shape, tool, command, validation, undo, round trip, uninstall refused while used, duplicate and API version refused) |
 | AP-03 | Multi-instance and read-only isolation | VERIFIED | engine.test.js (separate registries, documents and shortcuts; read-only blocks every edit path tried) |
-| QA-01 | Accessibility alternatives | IN PROGRESS | Automated: keyboard-only flow, every control named, AA contrast measured from rendered pixels in both themes, reduced motion. Not done: screen reader session (none available here), forced-colors mode. |
+| QA-01 | Accessibility alternatives | IN PROGRESS | Automated in Chromium and Firefox: keyboard-only flow, every control named, AA contrast from rendered pixels in both themes, reduced motion, forced colors (selected tool and options distinguishable, swatches keep their colors; fixed both), screen-reader semantics (named toolbars and canvas, outline tree reachable by arrow keys, selection and undo announced; connector announcements now name both ends). Not done: a session with a real screen reader (NVDA, VoiceOver or Orca), none installed here. |
 | QA-02 | Security and privacy | VERIFIED | docs/security.md; hostile import, SVG, clipboard and URL tests; same-origin request audit |
-| QA-03 | Unit, integration, browser tests | VERIFIED | 75 unit tests and 29 browser tests pass (last full run in docs/STATUS.md) |
+| QA-03 | Unit, integration, browser tests | VERIFIED | 75 unit tests and 36 browser tests pass in Chromium and in Firefox (last full run in docs/STATUS.md) |
 | QA-04 | Visual and interaction audit | VERIFIED | Screenshots at five viewports and both themes reviewed by eye; defects found and fixed (minimap overlap, tablet bar overlap, stroke-width label, queue label). No pixel-baseline comparison suite. |
-| QA-05 | Browser and viewport matrix | BLOCKED | Chromium verified. Firefox: only a headless load check is possible here (see STATUS). Safari and iOS: not available on this Linux machine. Real touch and stylus devices: not available. |
+| QA-05 | Browser and viewport matrix | BLOCKED | Chromium 159 and Firefox 162: full browser suite passes (36/36 each, Firefox over WebDriver BiDi). Firefox runs cover mouse and keyboard only, because touch emulation does not work over BiDi. Safari and iOS: not available on this Linux machine. Real touch and stylus devices: not available. |
 | PF-01 | Reproducible benchmarks | VERIFIED | `benchmarks/`, docs/performance.md, raw results in `benchmarks/results/` |
 | PF-02 | Responsive typical scene, bounded resources | VERIFIED | S1 render p95 2.6 ms, commit 4 ms, idle 0 frames/s on the reference laptop |
 | PF-03 | Runtime and size budgets | VERIFIED | size-report: 145.4 KiB gzip initial JS (budget 150); 0 runtime dependencies |
 | RL-01 | Repository, CI, reproducible install | BLOCKED | Clean-checkout run verified locally (see STATUS). The CI workflow is written and its YAML parses, but it has never run: there is no remote repository. |
 | RL-02 | Documentation and example boards | VERIFIED | README, user guide, architecture, ADRs, API, format, security, performance, deploy, learning guide, CONTRIBUTING, CHANGELOG; 9 templates |
-| RL-03 | Release audit and owner readiness | BLOCKED | Not release ready: license not chosen, CI never run, browsers other than Chromium unverified (QA-05). |
+| RL-03 | Release audit and owner readiness | BLOCKED | Not 1.0 ready: license not chosen, CI never run, Safari and real devices unverified (QA-05), no real screen-reader session (QA-01). Approved by Dawit to go to beta testers (2027-01-01). |
 
 ## Conditional items
 

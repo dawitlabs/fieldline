@@ -9,3 +9,6 @@ Traps found while building Fieldline. One line each, the rule first.
 - **Give generated evidence files a full timestamp in the name.** Naming benchmark results by date and commit let a later single-scenario run overwrite the three-run results the docs cited.
 - **Densify a pen stroke before cutting it with the eraser.** Simplification leaves long straight strokes with two samples, so a sample-based eraser misses their middle.
 - **Run the clean-checkout check before calling the build reproducible.** It found a lockfile that no longer matched package.json.
+- **Firefox tests run over WebDriver BiDi, where some Playwright options do nothing.** `reducedMotion` and `forcedColors` need Firefox prefs (the harness sets them), `hasTouch` gives no touch at all, and Playwright's sandboxed helper trips our CSP with an inline-script report from "sandbox eval code". The harness drops only that report and fails on any other CSP violation.
+- **Playwright routing never sees a service worker update check.** To publish a new worker version in a test, write it to the dev server's `FIELDLINE_OVERRIDE_DIR` folder instead.
+- **Never run two browser test files in parallel.** Each starts the dev server on port 4173; `--test-concurrency=1` is required, and without it the run hangs.
