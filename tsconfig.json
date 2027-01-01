@@ -17,5 +17,5 @@
     "skipLibCheck": true,
     "resolveJsonModule": true
   },
-  "include": ["server/**/*.ts", "api/**/*.ts", "tests/api/**/*.ts", "drizzle.config.ts"]
+  "include": ["server/**/*.ts", "api/**/*.ts", "tests/api/**/*.ts", "ops/**/*.ts", "drizzle.config.ts"]
 }
