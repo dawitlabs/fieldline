@@ -1,6 +1,6 @@
 # Fieldline
 
-A private, local-first canvas for engineers who think in diagrams. Sketch a system, turn it into a tidy architecture diagram, and keep it as a file you own. Built from scratch in plain HTML, CSS and JavaScript: no framework, no canvas library, no runtime dependencies, no account, no analytics.
+A private, local-first canvas for engineers who think in diagrams. Sketch a system, turn it into a tidy architecture diagram, and keep it as a file you own. Built from scratch in plain HTML, CSS and JavaScript: no framework, no canvas library, zero runtime dependencies in the editor, no analytics. Accounts are optional and only needed for hosted share links.
 
 ![Fieldline editor showing a web service architecture](docs/evidence/editor-light-1366.png)
 
@@ -31,11 +31,13 @@ Requirements: a current Chromium, Firefox or Safari. Node.js 22+ only for the de
 ## Develop
 
 ```sh
-pnpm install                                     # dev-only test driver (playwright-core)
+pnpm install                                     # server packages and dev tools; the editor imports none
 node --test "tests/unit/*.test.js"                          # 75 engine, format and graph tests
 node --test --test-concurrency=1 "tests/browser/*.test.js"  # 36 real-browser tests (Chromium)
 BROWSER=firefox node --test --test-concurrency=1 "tests/browser/*.test.js"  # same suite in Firefox
-node scripts/check-deps.js                       # zero runtime dependencies
+node scripts/check-deps.js                       # zero runtime dependencies in the editor, plus a secret scan
+pnpm check:types                                 # type-check the server (server/, api/)
+pnpm test:api                                    # API and security-gate tests against Postgres (docs/server.md)
 node scripts/size-report.js                      # startup JS budget
 node benchmarks/run.js                           # performance scenarios S0 to S4
 ```
@@ -46,7 +48,7 @@ Measured on the reference laptop (Intel Core i5-6300U, integrated graphics) in h
 
 ## Data and privacy
 
-Boards live in this browser's storage for this site. Nothing is uploaded and no request leaves the site while you work. Clearing site data or switching browsers starts empty, so download board files or a backup to keep copies. Details: [docs/security.md](docs/security.md).
+Boards live in this browser's storage for this site. Nothing is uploaded unless you create a hosted share link while signed in, and no request leaves the site while you work. Clearing site data or switching browsers starts empty, so download board files or a backup to keep copies. Details: [docs/security.md](docs/security.md).
 
 ## Documentation
 
@@ -58,6 +60,7 @@ Boards live in this browser's storage for this site. Nothing is uploaded and no 
 - [Interaction matrix](docs/interaction-matrix.md)
 - [Performance](docs/performance.md)
 - [Deploying](docs/deploy.md)
+- [Server, API and database](docs/server.md)
 - [Learning guide](docs/learning-guide.md): how the engine works, with exercises to rebuild each part
 - [Requirements and evidence](docs/acceptance.md)
 - [Contributing](CONTRIBUTING.md), [Changelog](CHANGELOG.md)

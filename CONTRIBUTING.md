@@ -16,7 +16,7 @@ There is no build step. Edit files and reload.
 ```sh
 node --test "tests/unit/*.test.js"                          # pure engine, formats, graph (fast)
 node --test --test-concurrency=1 "tests/browser/*.test.js"  # real Chromium: journeys, storage, offline, engine API
-node scripts/check-deps.js                       # zero runtime dependencies, relative imports only
+node scripts/check-deps.js                       # zero runtime dependencies in the editor, relative imports only, secret scan
 node scripts/size-report.js                      # startup JavaScript budget (150 KiB gzip)
 node benchmarks/run.js S1                        # performance scenario (see docs/performance.md)
 ```
