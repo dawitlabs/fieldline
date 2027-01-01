@@ -38,7 +38,7 @@ Serve `.js` as `text/javascript` and `.webmanifest` as `application/manifest+jso
 
 ## Updates
 
-When a new version is deployed, open tabs show "A new version of Fieldline is ready" with a Reload button. Reloading first saves pending changes. Old caches are deleted only after the new version activates.
+When a new version is deployed, open tabs show "A new version of Fieldline is ready" with a Reload button, and so does the next start when the new version finished installing while Fieldline was closed. The app checks for a new version every hour and when the tab becomes visible again. Reloading first saves pending changes. `/app` is served cache-first from the installed version, so its HTML and modules always come from the same release; a page that stays open after another tab reloads keeps loading from its own version's cache, which is deleted once no open page uses it. A worker from 0.1.0 is replaced without asking, once, because its page code cannot offer an update (see docs/gotchas.md). The app version lives in `src/app/version.js`.
 
 ## Rollback
 

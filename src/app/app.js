@@ -9,11 +9,13 @@ import { download, pickFiles } from "../ui/dom.js";
 import { toast } from "../ui/overlays.js";
 import { registerAppCommands } from "./app-commands.js";
 import { loadPreferences, savePreferences } from "./preferences.js";
+import { APP_VERSION } from "./version.js";
 
 const LIGHT_BOARD = "#ffffff";
 const DARK_BOARD = "#1b1c20";
 const THUMB_DELAY_MS = 4000;
 const AUTO_CHECKPOINT_MS = 10 * 60 * 1000;
+const UPDATE_CHECK_MS = 60 * 60 * 1000;
 const ACCOUNT_ROUTES = new Set(["signin", "signup", "recover", "account"]);
 
 /**
@@ -53,7 +55,16 @@ export class App {
     });
     this.registerServiceWorker();
     await this.route();
+    this.#showWhatsNew();
     this.prefetchLazyModules();
+  }
+
+  /** Once per version, after a returning user reloads into it; a first visit only records it. */
+  #showWhatsNew() {
+    const seen = this.prefs.lastSeenVersion;
+    if (seen === APP_VERSION) return;
+    this.setPref("lastSeenVersion", APP_VERSION);
+    if (seen || this.prefs.lastBoardId) import("../ui/whats-new.js").then((m) => m.openWhatsNew()).catch(() => {});
   }
 
   /**
@@ -532,37 +543,50 @@ export class App {
 
   registerServiceWorker() {
     if (!("serviceWorker" in navigator) || !window.isSecureContext) return;
-    navigator.serviceWorker
-      .register("sw.js", { scope: "./" })
+    const sw = navigator.serviceWorker;
+    let offered = null;
+    const offer = (worker, reg) => {
+      if (offered === worker) return;
+      offered = worker;
+      toast("A new version of Fieldline is ready.", {
+        timeout: 0,
+        action: {
+          label: "Reload",
+          run: async () => {
+            await this.saveQueue?.flush();
+            this.updateAccepted = true;
+            // Already active (another tab accepted it, or it replaced a worker from before 0.2.0).
+            if (reg?.waiting) reg.waiting.postMessage({ type: "skip-waiting" });
+            else location.reload();
+          },
+        },
+      });
+    };
+    let hadController = Boolean(sw.controller);
+    let reloading = false;
+    // The first install also fires controllerchange (clients.claim); only an update the user
+    // accepted may reload the page, otherwise a fresh visit would lose its first edits.
+    sw.addEventListener("controllerchange", () => {
+      if (this.updateAccepted && !reloading) {
+        reloading = true;
+        location.reload();
+      } else if (hadController && sw.controller) offer(sw.controller, null);
+      hadController = Boolean(sw.controller);
+    });
+    sw.register("sw.js", { scope: "./" })
       .then((reg) => {
+        if (reg.waiting && sw.controller) offer(reg.waiting, reg);
         reg.addEventListener("updatefound", () => {
           const worker = reg.installing;
           worker?.addEventListener("statechange", () => {
-            if (worker.state === "installed" && navigator.serviceWorker.controller) {
-              toast("A new version of Fieldline is ready.", {
-                timeout: 0,
-                action: {
-                  label: "Reload",
-                  run: async () => {
-                    await this.saveQueue?.flush();
-                    this.updateAccepted = true;
-                    worker.postMessage({ type: "skip-waiting" });
-                  },
-                },
-              });
-            }
+            if (worker.state === "installed" && sw.controller) offer(worker, reg);
           });
         });
+        const check = () => reg.update().catch(() => {});
+        setInterval(check, UPDATE_CHECK_MS);
+        document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && check());
       })
       .catch(() => {});
-    // The first install also fires controllerchange (clients.claim); only an update the user
-    // accepted may reload the page, otherwise a fresh visit would lose its first edits.
-    let reloading = false;
-    navigator.serviceWorker.addEventListener("controllerchange", () => {
-      if (reloading || !this.updateAccepted) return;
-      reloading = true;
-      location.reload();
-    });
   }
 }
 
