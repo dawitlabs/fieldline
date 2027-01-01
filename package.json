@@ -6,13 +6,13 @@
   "type": "module",
   "scripts": {
     "serve": "node scripts/serve.js",
-    "test": "node --test --test-reporter=spec tests/unit/",
-    "test:browser": "node --test --test-concurrency=1 --test-reporter=spec tests/browser/",
-    "test:browser:firefox": "BROWSER=firefox node --test --test-concurrency=1 --test-reporter=spec tests/browser/",
+    "test": "node --test --test-reporter=spec 'tests/unit/*.test.js'",
+    "test:browser": "node --test --test-concurrency=1 --test-reporter=spec 'tests/browser/*.test.js'",
+    "test:browser:firefox": "BROWSER=firefox node --test --test-concurrency=1 --test-reporter=spec 'tests/browser/*.test.js'",
     "check:deps": "node scripts/check-deps.js",
     "check:size": "node scripts/size-report.js",
     "bench": "node benchmarks/run.js",
-    "ci": "node scripts/check-deps.js && node --test tests/unit/ && node scripts/size-report.js"
+    "ci": "node scripts/check-deps.js && node --test 'tests/unit/*.test.js' && node scripts/size-report.js"
   },
   "engines": {
     "node": ">=22"

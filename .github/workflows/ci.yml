@@ -30,7 +30,7 @@ jobs:
       - name: Zero runtime dependencies
         run: node scripts/check-deps.js
       - name: Unit tests
-        run: node --test --test-reporter=spec tests/unit/
+        run: node --test --test-reporter=spec "tests/unit/*.test.js"
       - name: Startup size budget
         run: node scripts/size-report.js
       - name: Service worker manifest is current
@@ -38,7 +38,7 @@ jobs:
           node scripts/build-sw-manifest.js
           git diff --exit-code sw-manifest.js
       - name: Browser tests (root path)
-        run: node --test --test-concurrency=1 --test-reporter=spec tests/browser/
+        run: node --test --test-concurrency=1 --test-reporter=spec "tests/browser/*.test.js"
       - name: Browser smoke test (sub-path)
         env:
           BASE_PATH: /fieldline/

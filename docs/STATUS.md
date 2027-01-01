@@ -17,9 +17,9 @@ Handoff between sessions. Updated 2027-01-01.
 | Check | Command | Result |
 |---|---|---|
 | Runtime dependencies | `node scripts/check-deps.js` | pass, 0 dependencies |
-| Unit tests | `node --test tests/unit/` | 75 / 75 pass |
-| Browser tests, Chromium | `node --test --test-concurrency=1 tests/browser/` | 36 / 36 pass, no console errors or CSP violations asserted in every test |
-| Browser tests, Firefox | `BROWSER=firefox node --test --test-concurrency=1 tests/browser/` | 36 / 36 pass (WebDriver BiDi; mouse and keyboard only) |
+| Unit tests | `node --test "tests/unit/*.test.js"` | 75 / 75 pass |
+| Browser tests, Chromium | `node --test --test-concurrency=1 "tests/browser/*.test.js"` | 36 / 36 pass, no console errors or CSP violations asserted in every test |
+| Browser tests, Firefox | `BROWSER=firefox node --test --test-concurrency=1 "tests/browser/*.test.js"` | 36 / 36 pass (WebDriver BiDi; mouse and keyboard only) |
 | Sub-path hosting | `BASE_PATH=/fieldline/` journey A and offline tests | pass |
 | Startup size | `node scripts/size-report.js` | 145.7 KiB gzip initial JS (budget 150) |
 | Clean checkout | fresh clone, `pnpm install --frozen-lockfile --offline`, gates, journey A | pass (after a lockfile fix found by this check) |
