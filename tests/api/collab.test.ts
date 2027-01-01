@@ -86,7 +86,7 @@ describe("members, invitations, notifications and comments", { skip: skipWithout
       assert.deepEqual(await invitations(invitee), [], "members are not invited again");
     });
 
-    it("declines, refuses someone else's invitation, expires, and lets the owner revoke", async () => {
+    it("declines, refuses someone else's invitation, and expires", async () => {
       const owner = await user();
       const invitee = await user();
       const other = await user();
@@ -106,13 +106,6 @@ describe("members, invitations, notifications and comments", { skip: skipWithout
       await t.query("update invitation set expires_at = now() - interval '1 minute' where id = $1", [second.id]);
       assert.deepEqual(await invitations(invitee), []);
       assert.equal((await invitee.agent.call("POST", `/api/invitations/${second.id}/accept`)).status, 404);
-
-      await invite(owner, boardId, invitee.username, "viewer");
-      const [third] = await invitations(invitee);
-      assert.ok(third);
-      assert.equal((await owner.agent.call("DELETE", `/api/boards/${boardId}/invitations/${third.id}`)).status, 204);
-      assert.deepEqual(await invitations(invitee), []);
-      assert.equal((await invitee.agent.call("POST", `/api/invitations/${third.id}/accept`)).status, 404);
     });
 
     it("lets a member leave, and only the owner remove others", async () => {

@@ -32,12 +32,16 @@ async function closeNotification(db: Queryable, userId: string, invitationId: st
     .where(and(eq(notification.userId, userId), eq(notification.kind, "invitation"), sql`${notification.payload}->>'invitationId' = ${invitationId}`));
 }
 
-async function invite(services: Services, owner: CurrentUser, boardInfo: { id: string; title: string; ownerId: string }, username: string, role: MemberRole): Promise<boolean> {
+/**
+ * Invites a user if the name exists and is not already on the board. Pending invitations are never
+ * listed back to the inviter: a list would show which names exist.
+ */
+async function invite(services: Services, owner: CurrentUser, boardInfo: { id: string; title: string; ownerId: string }, username: string, role: MemberRole): Promise<void> {
   const { db } = services;
   const [invitee] = await db.select({ id: appUser.id }).from(appUser).where(eq(appUser.username, username)).limit(1);
-  if (!invitee || invitee.id === boardInfo.ownerId) return false;
+  if (!invitee || invitee.id === boardInfo.ownerId) return;
   const [member] = await db.select({ role: boardMember.role }).from(boardMember).where(and(eq(boardMember.boardId, boardInfo.id), eq(boardMember.userId, invitee.id)));
-  if (member) return false;
+  if (member) return;
   await db.transaction(async (tx) => {
     await tx
       .update(invitation)
@@ -54,7 +58,6 @@ async function invite(services: Services, owner: CurrentUser, boardInfo: { id: s
       payload: { invitationId: created.id, boardId: boardInfo.id, boardTitle: boardInfo.title, role, from: owner.username },
     });
   });
-  return true;
 }
 
 export function memberRoutes(app: Hono<AppEnv>, services: Services): void {
@@ -70,20 +73,10 @@ export function memberRoutes(app: Hono<AppEnv>, services: Services): void {
       .innerJoin(appUser, eq(appUser.id, boardMember.userId))
       .where(eq(boardMember.boardId, info.id))
       .orderBy(asc(boardMember.createdAt));
-    const pending =
-      role === "owner"
-        ? await db
-            .select({ id: invitation.id, username: appUser.username, role: invitation.role, createdAt: invitation.createdAt, expiresAt: invitation.expiresAt })
-            .from(invitation)
-            .innerJoin(appUser, eq(appUser.id, invitation.inviteeId))
-            .where(and(eq(invitation.boardId, info.id), isPending()))
-            .orderBy(desc(invitation.createdAt))
-        : [];
     return c.json({
       role,
       owner: owner ?? null,
       members: members.map((m) => ({ ...m, createdAt: m.createdAt.toISOString() })),
-      invitations: pending.map((i) => ({ ...i, createdAt: i.createdAt.toISOString(), expiresAt: i.expiresAt.toISOString() })),
     });
   });
 
@@ -95,24 +88,10 @@ export function memberRoutes(app: Hono<AppEnv>, services: Services): void {
     const username = typeof body.username === "string" ? body.username.trim().toLowerCase() : "";
     if (!username || username.length > 64) throw new ApiError(400, "invalid_field", "username must be 1 to 64 characters.");
     const { board: info } = await requireAccess(c, db, user, "owner");
-    const sent = await invite(services, user, info, username, role);
-    if (sent) await services.event(c, "invitation_sent", user.id);
+    await invite(services, user, info, username, role);
+    // Recorded whether or not the name exists, so the request costs the same either way.
+    await services.event(c, "invitation_requested", user.id);
     return c.json({ accepted: true }, 202);
-  });
-
-  app.delete("/:id/invitations/:invitationId", async (c) => {
-    const user = requireUser(c);
-    const { board: info } = await requireAccess(c, db, user, "owner");
-    const invitationId = c.req.param("invitationId");
-    if (!UUID.test(invitationId)) throw notFound();
-    const rows = await db
-      .update(invitation)
-      .set({ revokedAt: sql`now()` })
-      .where(and(eq(invitation.id, invitationId), eq(invitation.boardId, info.id), isNull(invitation.acceptedAt), isNull(invitation.declinedAt), isNull(invitation.revokedAt)))
-      .returning({ inviteeId: invitation.inviteeId });
-    if (!rows[0]) throw notFound();
-    await closeNotification(db, rows[0].inviteeId, invitationId);
-    return c.body(null, 204);
   });
 
   app.delete("/:id/members/:userId", async (c) => {

@@ -160,13 +160,12 @@ describe("cloud boards", { skip: skipWithoutDatabase }, () => {
       ]) assert.equal(reply.status, 403, reply.text);
     });
 
-    it("only the owner sees pending invitations in the member list", async () => {
+    it("never lists pending invitations, so the member list cannot reveal which usernames exist", async () => {
       assert.equal((await owner.agent.call("POST", `/api/boards/${boardId}/invitations`, { username: stranger.username, role: "viewer" })).status, 202);
-      const asOwner = (await owner.agent.call("GET", `/api/boards/${boardId}/members`)).body as { invitations: { username: string }[]; members: { username: string; role: string }[] };
-      assert.ok(asOwner.invitations.some((i) => i.username === stranger.username));
+      const asOwner = (await owner.agent.call("GET", `/api/boards/${boardId}/members`)).body as Record<string, unknown> & { members: { username: string; role: string }[] };
+      assert.deepEqual(Object.keys(asOwner).sort(), ["members", "owner", "role"]);
       assert.deepEqual(asOwner.members.map((m) => m.role).sort(), ["commenter", "editor", "viewer"]);
-      const asEditor = (await editor.agent.call("GET", `/api/boards/${boardId}/members`)).body as { invitations: unknown[] };
-      assert.deepEqual(asEditor.invitations, []);
+      assert.equal(JSON.stringify(asOwner).includes(stranger.username), false);
     });
   });
 

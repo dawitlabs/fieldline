@@ -1,5 +1,5 @@
 @layer components {
-  .cloud-bar { right: calc(10px + var(--safe-right)); bottom: calc(10px + var(--safe-bottom)); gap: var(--space-1); padding-left: var(--space-2); }
+  .cloud-bar { left: calc(446px + var(--safe-left)); bottom: calc(10px + var(--safe-bottom)); gap: var(--space-1); padding-left: var(--space-2); }
   .cloud-role { flex: none; }
   .cloud-live { display: inline-flex; align-items: center; gap: 6px; padding: 0 var(--space-2); font-size: var(--text-s); color: var(--ink-muted); white-space: nowrap; }
   .cloud-live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ink-faint); flex: none; }
@@ -11,7 +11,7 @@
     background: var(--peer, var(--ink-muted)); color: #ffffff; font-size: 11px; font-weight: 600; }
   .cloud-peer:first-child { margin-left: 0; }
 
-  .cloud-comments { z-index: 11; top: calc(58px + var(--safe-top)); right: calc(10px + var(--safe-right)); width: 340px; max-height: calc(100% - 126px - var(--safe-top) - var(--safe-bottom)); }
+  .cloud-comments { z-index: 11; top: calc(58px + var(--safe-top)); right: calc(10px + var(--safe-right)); bottom: calc(10px + var(--safe-bottom)); width: 340px; }
   .cloud-comment-tabs { padding: 0 var(--space-2); }
   .cloud-comment-status:empty { display: none; }
   .cloud-comment-status { padding: var(--space-2) var(--space-3); }
@@ -49,8 +49,9 @@
   .cloud-notes-head h3 { margin: 0; }
   .cloud-notes > li[data-unread="true"] strong { color: var(--ink); }
 
+  @media (pointer: coarse) { .cloud-bar { left: calc(528px + var(--safe-left)); } }
   @media (max-width: 760px) {
-    .cloud-bar { bottom: calc(124px + var(--safe-bottom)); }
+    .cloud-bar { left: auto; right: calc(10px + var(--safe-right)); bottom: calc(124px + var(--safe-bottom)); }
     .cloud-comments { top: auto; left: calc(6px + var(--safe-left)); right: calc(6px + var(--safe-right)); bottom: calc(6px + var(--safe-bottom)); width: auto; max-height: 70dvh; z-index: 40; box-shadow: var(--shadow-pop); }
     .cloud-history-grid { grid-template-columns: 1fr; }
     .cloud-version-list { max-height: 180px; }

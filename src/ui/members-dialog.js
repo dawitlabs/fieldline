@@ -1,6 +1,6 @@
 import { api, ApiError, errorText } from "../app/api.js";
 import { ensureCloudStyles, ROLE_LABELS } from "../app/cloud.js";
-import { formatRelativeTime, h } from "./dom.js";
+import { h } from "./dom.js";
 import { confirmDialog, createDialog, toast } from "./overlays.js";
 
 const ROLES = ["viewer", "commenter", "editor"];
@@ -21,9 +21,7 @@ export function openMembersDialog(app, board) {
   ensureCloudStyles();
   const d = createDialog(`People on "${board.title}"`, { cls: "members-dialog", wide: true });
   const status = h("p", { class: "small muted", role: "status" }, "Loading members…");
-  const list = h("ul", { class: "list-plain cloud-member-list", "aria-label": "Members" });
-  const pendingList = h("ul", { class: "list-plain cloud-member-list", "aria-label": "Pending invitations" });
-  const pendingSection = h("section", { class: "cloud-section", hidden: true }, h("h3", {}, "Pending invitations"), pendingList);
+  const list = h("ul", { class: "list-plain account-list cloud-member-list", "aria-label": "Members" });
   const inviteNote = h("p", { class: "small", role: "status", "aria-live": "polite" });
   const username = h("input", { class: "input", name: "username", autocomplete: "off", autocapitalize: "none", spellcheck: "false", required: true, maxlength: 32, pattern: "[a-z0-9_\\-]{3,32}", "aria-label": "Username to invite", placeholder: "username" });
   const inviteRole = roleSelect("editor", "Role for the invited person");
@@ -42,11 +40,11 @@ export function openMembersDialog(app, board) {
     "section",
     { class: "cloud-section", hidden: board.role !== "owner" },
     h("h3", {}, "Invite by username"),
-    h("p", { class: "small muted" }, "They see the invitation in Fieldline next time they open it. No email is sent."),
+    h("p", { class: "small muted" }, "They see the invitation in Fieldline next time they open it and appear here once they accept. No email is sent."),
     inviteForm,
     inviteNote,
   );
-  d.body.append(inviteSection, h("section", { class: "cloud-section" }, h("h3", {}, "Members"), status, list), pendingSection);
+  d.body.append(inviteSection, h("section", { class: "cloud-section" }, h("h3", {}, "Members"), status, list));
   d.foot.append(h("button", { class: "btn btn-outline", type: "button", onclick: () => d.close() }, "Done"));
   load();
 
@@ -79,17 +77,6 @@ export function openMembersDialog(app, board) {
     list.replaceChildren(
       h("li", {}, h("span", { class: "grow" }, h("strong", {}, res.owner?.username ?? "Owner")), h("span", { class: "tag" }, "Owner")),
       ...res.members.map((m) => memberRow(m, owner)),
-    );
-    pendingSection.hidden = !owner || !res.invitations.length;
-    pendingList.replaceChildren(
-      ...res.invitations.map((i) =>
-        h(
-          "li",
-          {},
-          h("span", { class: "grow" }, h("strong", {}, i.username), h("span", { class: "small muted account-meta" }, `${ROLE_LABELS[i.role]}, invited ${formatRelativeTime(Date.parse(i.createdAt))}`)),
-          h("button", { class: "btn btn-s btn-outline", type: "button", onclick: () => change(() => api(`boards/${board.id}/invitations/${i.id}`, { method: "DELETE" }), "Invitation cancelled.") }, "Cancel invitation"),
-        ),
-      ),
     );
   }
 
@@ -146,7 +133,6 @@ export function openMembersDialog(app, board) {
       await api(`boards/${board.id}/invitations`, { method: "POST", body: { username: name, role: inviteRole.value } });
       inviteNote.textContent = `If "${name}" is a Fieldline username, they now have an invitation as ${ROLE_LABELS[inviteRole.value].toLowerCase()}.`;
       username.value = "";
-      load();
     } catch (error) {
       if (!failed(error)) inviteNote.textContent = errorText(error);
     } finally {
