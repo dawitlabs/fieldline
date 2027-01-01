@@ -553,7 +553,7 @@ export class Editor {
     if (camerasEqual(next, this.camera)) return;
     this.camera = next;
     this.#lastViewChange = performance.now();
-    this.renderer.invalidate("all");
+    this.renderer.invalidate("view");
     this.textEditor.reposition();
     this.emit("camera", this.getCamera());
   }
@@ -571,7 +571,7 @@ export class Editor {
     const step = (now) => {
       const t = Math.min(1, (now - start) / duration);
       this.camera = interpolateCamera(from, target, t, this.renderer.width, this.renderer.height);
-      this.renderer.invalidate("all");
+      this.renderer.invalidate("view");
       this.textEditor.reposition();
       this.emit("camera", this.getCamera());
       this.#cameraAnim = t < 1 ? requestAnimationFrame(step) : 0;

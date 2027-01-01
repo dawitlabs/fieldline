@@ -453,6 +453,20 @@ export function connectorRoute(el, env) {
   return env.routes?.get(el.id) ?? env.scene.route(el.id);
 }
 
+const boxNear = (minX, minY, maxX, maxY, rects) => {
+  for (const r of rects) if (minX <= r.maxX && maxX >= r.minX && minY <= r.maxY && maxY >= r.minY) return true;
+  return false;
+};
+
+function polylineNear(pts, pad, rects) {
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    if (boxNear(Math.min(a.x, b.x) - pad, Math.min(a.y, b.y) - pad, Math.max(a.x, b.x) + pad, Math.max(a.y, b.y) + pad, rects)) return true;
+  }
+  return false;
+}
+
 export function paintConnector(ctx, el, env) {
   const route = connectorRoute(el, env);
   if (!route) return;
@@ -468,25 +482,52 @@ export function paintConnector(ctx, el, env) {
     ctx.restore();
     return;
   }
+  // env.cull lists the world rectangles being painted. Long connectors that only cross them skip
+  // their off-screen segments, heads and labels: stroke rasterization dominates large boards.
+  const cull = env.exporting ? null : (env.cull ?? null);
+  const pad = style.strokeWidth + 2 / env.zoom;
+  // Dash phase and sketch jitter depend on the whole path, so those always draw in full.
+  const segmentCull = cull && !route.curve && !style.sketch && style.strokeStyle !== "dashed" && style.strokeStyle !== "dotted";
+  const size = arrowSize(style);
+  const reach = size + pad;
+  const headNear = (p) => boxNear(p.x - reach, p.y - reach, p.x + reach, p.y + reach, cull);
+  if (segmentCull && !el.text && !headNear(route.start) && !headNear(route.end) && !polylineNear(route.points, pad, cull)) return;
+  const angles = routeEndAngles(route);
   ctx.save();
   ctx.globalAlpha *= style.opacity;
   applyStroke(ctx, style);
-  const size = arrowSize(style);
-  const angles = routeEndAngles(route);
   ctx.beginPath();
   if (route.curve) {
     ctx.moveTo(route.start.x, route.start.y);
     for (const seg of route.curve) ctx.bezierCurveTo(seg.c1.x, seg.c1.y, seg.c2.x, seg.c2.y, seg.to.x, seg.to.y);
   } else {
     const pts = trimPolyline(route.points, arrowInset(el.data.arrowStart, size), arrowInset(el.data.arrowEnd, size));
-    ctx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length - 1; i++) {
-      // Corner radius never exceeds half of either adjacent segment, so short jogs stay crisp.
-      const a = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
-      const b = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
-      ctx.arcTo(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, Math.min(12, size, a / 2, b / 2));
+    const n = pts.length;
+    const near = (i) =>
+      !segmentCull ||
+      boxNear(Math.min(pts[i - 1].x, pts[i].x) - pad, Math.min(pts[i - 1].y, pts[i].y) - pad, Math.max(pts[i - 1].x, pts[i].x) + pad, Math.max(pts[i - 1].y, pts[i].y) + pad, cull);
+    // A skipped segment's end points lie outside the painted area, so breaking the path there
+    // (a square corner instead of an arc) is never visible.
+    let open = false;
+    let nextNear = n > 1 && near(1);
+    for (let i = 1; i < n; i++) {
+      const thisNear = nextNear;
+      nextNear = i + 1 < n && near(i + 1);
+      if (!thisNear) {
+        open = false;
+        continue;
+      }
+      if (!open) {
+        ctx.moveTo(pts[i - 1].x, pts[i - 1].y);
+        open = true;
+      }
+      if (i < n - 1 && nextNear) {
+        // Corner radius never exceeds half of either adjacent segment, so short jogs stay crisp.
+        const a = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+        const b = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+        ctx.arcTo(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, Math.min(12, size, a / 2, b / 2));
+      } else ctx.lineTo(pts[i].x, pts[i].y);
     }
-    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
   }
   if (style.sketch && !route.curve) {
     ctx.save();
@@ -501,6 +542,7 @@ export function paintConnector(ctx, el, env) {
     [el.data.arrowEnd, route.end, angles.end],
     [el.data.arrowStart, route.start, angles.start],
   ]) {
+    if (cull && !headNear(p)) continue;
     const head = arrowheadCommands(kind, p, angle, size);
     if (!head) continue;
     ctx.beginPath();
@@ -510,7 +552,7 @@ export function paintConnector(ctx, el, env) {
       ctx.fill();
     } else ctx.stroke();
   }
-  if (el.text && env.editingId !== el.id) paintConnectorLabel(ctx, el, route, env);
+  if (el.text && env.editingId !== el.id) paintConnectorLabel(ctx, el, route, env, cull);
   ctx.restore();
 }
 
@@ -522,9 +564,10 @@ export function connectorLabelBox(el, route, measurer) {
   return { x: p.x - w / 2, y: p.y - h / 2, w, h, layout, center: p };
 }
 
-function paintConnectorLabel(ctx, el, route, env) {
-  const box = connectorLabelBox(el, route, env.measurer);
+function paintConnectorLabel(ctx, el, route, env, cull) {
   if (el.style.fontSize * env.zoom < 3.5) return;
+  const box = connectorLabelBox(el, route, env.measurer);
+  if (cull && !boxNear(box.x, box.y, box.x + box.w, box.y + box.h, cull)) return;
   ctx.fillStyle = env.background ?? "#ffffff";
   ctx.beginPath();
   ctx.roundRect(box.x, box.y, box.w, box.h, 4);
