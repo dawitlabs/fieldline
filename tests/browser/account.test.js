@@ -154,7 +154,7 @@ describe("accounts (stubbed API)", () => {
       assert.equal(await page.locator("h1").count(), 1);
       await page.screenshot({ path: evidencePath("account-page.png"), fullPage: true });
 
-      await page.locator(".account-list li", { hasText: "Firefox on Android" }).getByRole("button", { name: "Sign out" }).click();
+      await page.locator(".account-list li", { hasText: "Firefox on Android" }).getByRole("button", { name: "End session on Firefox on Android" }).click();
       await page.locator(".toast", { hasText: "That session was signed out." }).waitFor();
       assert.equal(user.sessions.length, 1);
       user.sessions.push({ id: "other", createdAt: "2026-12-29T10:00:00.000Z", lastSeenAt: "2026-12-29T10:00:00.000Z", userAgent: "Safari on macOS" });

@@ -54,12 +54,14 @@ describe("share link with the board inside", () => {
         const seen = await ed(viewer.page, () => ({ count: window.fieldline.editor.store.elements.size, title: window.fieldline.editor.store.meta.title, readOnly: window.fieldline.editor.readOnly }));
         assert.deepEqual(seen, { ...original, readOnly: true });
         assert.equal(await libraryCount(viewer.page), 0, "viewing never writes the shared board into the library");
+        assert.equal(await viewer.page.locator(".rail").isVisible(), false, "no drawing tools in the viewer");
         await ed(viewer.page, () => window.fieldline.editor.dispatch("insert.rect"));
         assert.equal(await ed(viewer.page, () => window.fieldline.editor.store.elements.size), original.count, "view only: edits are refused");
         await viewer.page.screenshot({ path: evidencePath("share-viewer.png") });
 
         await viewer.page.locator(".banner button", { hasText: "Save a copy" }).click();
         await viewer.page.waitForFunction(() => location.hash.startsWith("#/b/") && window.fieldline.saveQueue?.state === "saved" && !window.fieldline.editor.readOnly, null, { timeout: 10_000 });
+        assert.equal(await viewer.page.locator(".rail").isVisible(), true, "the saved copy is a normal board");
         const saved = await ed(viewer.page, async () => (await window.fieldline.repo.listBoards()).map((b) => ({ title: b.title, elementCount: b.elementCount })));
         assert.deepEqual(saved, [{ title: original.title, elementCount: original.count }]);
         assert.deepEqual(viewer.errors, []);

@@ -47,6 +47,7 @@ export async function openSharedBoard(app, kind, value) {
     return;
   }
   app.setReadOnlyReason("shared");
+  app.view.el.dataset.shared = "true";
   app.view.onBoardOpened(app.board);
   app.view.showBanner({
     kind: "readonly",

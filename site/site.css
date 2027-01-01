@@ -842,6 +842,7 @@ tbody th {
 
 .template-card a {
   display: grid;
+  align-content: start;
   gap: 6px;
   height: 100%;
   padding: 12px 12px 18px;
