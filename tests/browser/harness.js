@@ -30,8 +30,8 @@ async function launchBrowser({ reducedMotion }) {
 }
 
 /** Starts the static server and waits until it answers. */
-export async function startServer() {
-  const proc = spawn(process.execPath, [join(ROOT, "scripts/serve.js"), ROOT], { env: { ...process.env, PORT: String(PORT), BASE_PATH }, stdio: ["ignore", "pipe", "pipe"] });
+export async function startServer({ env = {} } = {}) {
+  const proc = spawn(process.execPath, [join(ROOT, "scripts/serve.js"), ROOT], { env: { ...process.env, PORT: String(PORT), BASE_PATH, ...env }, stdio: ["ignore", "pipe", "pipe"] });
   for (let i = 0; i < 50; i++) {
     try {
       const r = await fetch(BASE);

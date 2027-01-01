@@ -5,6 +5,9 @@ import { extname, join, normalize, resolve } from "node:path";
 const root = resolve(process.argv[2] ?? ".");
 const port = Number(process.env.PORT ?? 4173);
 const basePath = (process.env.BASE_PATH ?? "/").replace(/\/?$/, "/");
+// Test seam: a file at the same relative path in this folder is served instead of the real one,
+// so browser tests can publish a new service worker version while the server keeps running.
+const overrideRoot = process.env.FIELDLINE_OVERRIDE_DIR ? resolve(process.env.FIELDLINE_OVERRIDE_DIR) : null;
 
 const types = {
   ".html": "text/html; charset=utf-8",
@@ -42,12 +45,15 @@ const server = createServer(async (req, res) => {
       res.writeHead(403).end("Forbidden");
       return;
     }
-    const info = await stat(file).catch(() => null);
+    const override = overrideRoot ? normalize(join(overrideRoot, rel)) : null;
+    const overridden = override?.startsWith(overrideRoot) && (await stat(override).catch(() => null))?.isFile();
+    const source = overridden ? override : file;
+    const info = await stat(source).catch(() => null);
     if (!info?.isFile()) {
       res.writeHead(404).end("Not found");
       return;
     }
-    const body = await readFile(file);
+    const body = await readFile(source);
     res.writeHead(200, {
       "Content-Type": types[extname(file)] ?? "application/octet-stream",
       "Cache-Control": "no-cache",
