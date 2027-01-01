@@ -16,6 +16,8 @@ const DARK_BOARD = "#1b1c20";
 const THUMB_DELAY_MS = 4000;
 const AUTO_CHECKPOINT_MS = 10 * 60 * 1000;
 const UPDATE_CHECK_MS = 60 * 60 * 1000;
+// Renders the default 16 px label at 10 px: the smallest size that stays legible on a phone.
+const READABLE_ZOOM = 0.625;
 const ACCOUNT_ROUTES = new Set(["signin", "signup", "recover", "account"]);
 
 /**
@@ -234,7 +236,9 @@ export class App {
     const editor = this.ensureEditor();
     this.root.dataset.view = "editor";
     try {
-      editor.load({ meta: loaded.doc.meta, elements: loaded.doc.elements, assets: loaded.doc.assets }, { camera: this.prefs.cameras?.[id] ?? null });
+      const camera = this.prefs.cameras?.[id] ?? null;
+      editor.load({ meta: loaded.doc.meta, elements: loaded.doc.elements, assets: loaded.doc.assets }, { camera });
+      if (!camera) this.readableFit();
     } catch (error) {
       this.#showCorruptBoard(loaded, error);
       return;
@@ -293,6 +297,15 @@ export class App {
       text: "This board could not be validated, so editing is disabled to protect it.",
       actions: [{ label: "Download raw data", run: () => download(new Blob([JSON.stringify(loaded.doc)], { type: "application/json" }), safeFileName(loaded.board.title, ".raw.json")) }],
     });
+  }
+
+  /**
+   * First view of a board on a small screen: fitting everything would draw labels a few pixels
+   * tall, so show the middle of the diagram at a legible zoom. Zoom to fit shows the rest.
+   */
+  readableFit() {
+    if (Math.min(innerWidth, innerHeight) >= 600) return;
+    this.editor.fit("all", { animate: false, maxZoom: 1, minZoom: READABLE_ZOOM, padding: 24 });
   }
 
   setReadOnlyReason(reason) {

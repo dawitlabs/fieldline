@@ -70,7 +70,9 @@ export async function openCloudBoard(app, id) {
   const editor = app.ensureEditor();
   app.root.dataset.view = "editor";
   try {
-    editor.load({ meta: { ...doc.meta, title: board.title }, elements: doc.elements, assets: doc.assets }, { camera: app.prefs.cameras?.[`cloud:${id}`] ?? null });
+    const camera = app.prefs.cameras?.[`cloud:${id}`] ?? null;
+    editor.load({ meta: { ...doc.meta, title: board.title }, elements: doc.elements, assets: doc.assets }, { camera });
+    if (!camera) app.readableFit();
   } catch (error) {
     await app.closeBoard();
     showProblem(app, id, error);
