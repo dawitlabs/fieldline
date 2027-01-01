@@ -277,6 +277,11 @@
     .welcome-choice:hover { transform: none; }
   }
 
+  .beta-tag { flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 10px;
+    background: var(--accent-soft); color: var(--accent-ink); font: 500 var(--text-xs) / 1 var(--font-mono); letter-spacing: 0; }
+  .docbar .beta-tag { margin: 0 2px 0 -2px; }
+  .library-top h1 .beta-tag, .welcome-brand .beta-tag, .auth-brand .beta-tag { font-weight: 500; }
+
   /* Account pages and shared-link problems */
   .auth-view { position: absolute; inset: 0; overflow-y: auto; background-color: var(--surface-0);
     background-image: radial-gradient(circle, var(--line-strong) 1px, transparent 1.2px); background-size: 24px 24px;

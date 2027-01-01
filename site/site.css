@@ -188,6 +188,20 @@ code {
   text-decoration: none;
 }
 
+.beta-tag {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-ink);
+  font: 500 12px/1.5 var(--font-mono);
+  letter-spacing: 0;
+}
+
+.foot-beta {
+  color: var(--ink);
+}
+
 .top-nav {
   display: flex;
   gap: 24px;
@@ -1264,6 +1278,10 @@ tbody th {
 
   .demo-tag {
     display: none;
+  }
+
+  .top-inner {
+    gap: 16px;
   }
 
   .demo-host {

@@ -109,9 +109,10 @@ ${scripts.map((s) => `<script type="module" src="${s}"></script>\n`).join("")}</
 
 <header class="top">
   <div class="wrap top-inner">
-    <a class="brand" href="/" aria-label="Fieldline home">
+    <a class="brand" href="/" aria-label="Fieldline beta, home">
       <img src="/public/icons/icon.svg" alt="" width="28" height="28">
       <span>Fieldline</span>
+      <span class="beta-tag">Beta</span>
     </a>
     <nav class="top-nav" aria-label="Main">
         ${navLinks}
@@ -138,6 +139,7 @@ ${body.trim()}
     <div class="foot-brand">
       <a class="brand" href="/"><img src="/public/icons/icon.svg" alt="" width="24" height="24"><span>Fieldline</span></a>
       <p>A diagram editor for software systems. Free during the beta. Built with HTML, CSS and JavaScript, no framework.</p>
+      <p class="foot-beta">Fieldline is in beta. Features may change, and boards live in your browser, so keep a backup.</p>
     </div>
 ${FOOTER.map(([heading, links]) => `    <nav aria-label="${heading}">
       <h2>${heading}</h2>
@@ -409,7 +411,7 @@ await emit(
   layout({
     path: "/changelog",
     title: "Changelog",
-    description: "What changed in each Fieldline release.",
+    description: "What changed in each Fieldline release: new features, fixes and file format versions, newest first.",
     body: `<main id="main">
   <section class="page-head">
     <div class="wrap">

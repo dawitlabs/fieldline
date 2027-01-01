@@ -72,7 +72,7 @@ function page(app, root, { title, lede, body, wide = false }) {
     h(
       "div",
       { class: `auth-card${wide ? " auth-card-wide" : ""}` },
-      h("a", { class: "auth-brand", href: "#/" }, icon("mark", "icon-l"), "Fieldline"),
+      h("a", { class: "auth-brand", href: "#/" }, icon("mark", "icon-l"), "Fieldline", h("span", { class: "beta-tag" }, "Beta")),
       h("h1", {}, title),
       lede ? h("p", { class: "muted auth-lede" }, lede) : null,
       body,

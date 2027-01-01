@@ -48,6 +48,7 @@ export function buildEditorView(app) {
     "header",
     { class: "float docbar", "aria-label": "Board" },
     h("a", { class: "mark", href: "#/library", "aria-label": "All boards", "data-tip": "All boards" }, icon("mark")),
+    h("span", { class: "beta-tag", title: "Fieldline is in beta. Features may change; keep a backup of boards that matter." }, "Beta"),
     title,
     saveState,
     h("span", { class: "sep hide-mobile" }),

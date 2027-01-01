@@ -87,7 +87,7 @@ function showProblem(app, kind, error) {
       h(
         "div",
         { class: "auth-card", role: "alert" },
-        h("a", { class: "auth-brand", href: "#/" }, icon("mark", "icon-l"), "Fieldline"),
+        h("a", { class: "auth-brand", href: "#/" }, icon("mark", "icon-l"), "Fieldline", h("span", { class: "beta-tag" }, "Beta")),
         h("h1", {}, heading),
         h("p", { class: "muted" }, text),
         h("div", { class: "auth-actions" }, h("a", { class: "btn btn-primary", href: "#/" }, "Open Fieldline")),

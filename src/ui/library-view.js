@@ -52,7 +52,7 @@ export function renderLibrary(app, root) {
       h(
         "div",
         { class: "library-top" },
-        h("h1", {}, icon("mark", "icon-l"), "Fieldline"),
+        h("h1", {}, icon("mark", "icon-l"), "Fieldline", h("span", { class: "beta-tag" }, "Beta")),
         h(
           "div",
           { class: "library-tools" },
