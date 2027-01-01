@@ -52,6 +52,14 @@ For larger boards, a hosted link stores one board on Fieldline's server. It need
 
 Accounts are optional; drawing, saving and exporting never need one. Sign up with a username and a password of 15 to 128 characters. There is no email address, so you get ten recovery codes once, at sign-up: download or copy them and keep them safe. If you forget your password, "Recover account" takes your username, one recovery code and a new password, and each code works once. The account page shows your sessions (sign out any of them, or everywhere else), your hosted links, lets you change your password or get new recovery codes, and deletes the account. Signing in, signing out and deleting an account never touch the boards on your device.
 
+## Cloud boards
+
+With an account, "Save to cloud" in the board menu uploads a copy of the board; the board on your device stays as it was. Cloud boards are listed in the library's Cloud tab, together with invitations from other people. The owner invites people by username as viewers, commenters or editors from "Members" (also in the Share dialog), and can change a role or remove someone at any time.
+
+Commenters and editors can comment on the board or on a shape, edit their own comments and resolve them. Cloud boards keep their own version history ("Cloud version history" in the board menu): preview any of the newest 50 versions and restore one as a new version, which you can undo. The local "Version history" and "Save checkpoint" do not apply to cloud boards, and the save indicator reads "Saved to the cloud".
+
+When the live service is reachable, everyone on a cloud board edits together: changes appear as they are made, and you see who is there with their cursors and selections. Offline, your edits stay in this browser and sync when the connection returns. Each person's undo covers only their own changes.
+
 ## Two tabs
 
 If a board is open in two tabs, only one edits; the other follows along read-only and can take over. If something still gets out of step, Fieldline refuses to overwrite and offers to keep your version as a copy.
