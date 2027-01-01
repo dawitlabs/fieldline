@@ -26,7 +26,8 @@ export const ROOM_DEFAULTS = Object.freeze({
   compactEveryMs: 24 * 3600_000,
 });
 
-const PALETTE = ["#d9480f", "#1971c2", "#2f9e44", "#ae3ec9", "#e8590c", "#0c8599", "#c2255c", "#5f3dc4"];
+// No oranges: the editor draws its own selection in orange, a collaborator must never look like it.
+const PALETTE = ["#1971c2", "#2f9e44", "#ae3ec9", "#0c8599", "#c2255c", "#5f3dc4", "#5c940d", "#862e9c"];
 
 export function colorFor(userId) {
   let h = 2166136261;

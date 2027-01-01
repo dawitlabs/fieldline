@@ -4,6 +4,7 @@ import { signRequest, signTicket, verifyRequest, verifyTicket } from "../../real
 import { registerBuiltins } from "../../src/engine/entities/builtins.js";
 import { Registry } from "../../src/engine/entities/registry.js";
 import { normalizeElement } from "../../src/engine/state/schema.js";
+import { colorFor } from "../../realtime/src/room.js";
 import { MemoryRoom } from "../support/memory-room.js";
 
 const SECRET = "room-secret-room-secret-room-secret-0123";
@@ -72,6 +73,13 @@ describe("room tickets", () => {
 });
 
 describe("room core", () => {
+  it("gives each user a stable color that never matches the editor's own selection orange", () => {
+    const colors = new Set(Array.from({ length: 500 }, (_, i) => colorFor(`user-${i}`)));
+    assert.ok(colors.size >= 6);
+    assert.equal(colors.has("#e8590c"), false);
+    assert.equal(colorFor("user-7"), colorFor("user-7"));
+  });
+
   it("refuses bad, expired, foreign and reused tickets", async () => {
     const room = new MemoryRoom({ ticketSecret: SECRET });
     const bad = rawClient(room);
