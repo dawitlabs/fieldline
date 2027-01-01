@@ -43,6 +43,8 @@ export function mountNavigator(app, view) {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const W = map.clientWidth;
     const H = map.clientHeight;
+    // CSS hides the minimap on small screens and while presenting; a 0-size layer cannot be drawn.
+    if (!W || !H) return;
     if (canvas.width !== Math.round(W * dpr)) {
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
